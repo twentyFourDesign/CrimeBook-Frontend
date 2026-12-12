@@ -8,8 +8,7 @@
       "developmentClient": true,
       "distribution": "internal",
       "env": {
-        "EXPO_PUBLIC_API_BASE_URL": "https://crimebook.vercel.app",
-        "EXPO_PUBLIC_GOOGLE_MAPS_API_KEY": "AIzaSyB3yYXsHP0kKeBg1dgf97Ux6RTPh2x8Tvk"
+        "EXPO_PUBLIC_API_BASE_URL": "https://crimebook.vercel.app"
       }
     },
     "preview": {
@@ -18,14 +17,12 @@
         "buildType": "apk"
       },
       "env": {
-        "EXPO_PUBLIC_API_BASE_URL": "https://crimebook.vercel.app",
-        "EXPO_PUBLIC_GOOGLE_MAPS_API_KEY": "AIzaSyB3yYXsHP0kKeBg1dgf97Ux6RTPh2x8Tvk"
+        "EXPO_PUBLIC_API_BASE_URL": "https://crimebook.vercel.app"
       }
     },
     "production": {
       "env": {
-        "EXPO_PUBLIC_API_BASE_URL": "https://crimebook.vercel.app",
-        "EXPO_PUBLIC_GOOGLE_MAPS_API_KEY": "AIzaSyB3yYXsHP0kKeBg1dgf97Ux6RTPh2x8Tvk"
+        "EXPO_PUBLIC_API_BASE_URL": "https://crimebook.vercel.app"
       }
     }
   },
