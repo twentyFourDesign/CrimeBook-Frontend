@@ -401,6 +401,77 @@ export function fetchFeedReports(segment: FeedSegment = "all") {
   });
 }
 
+export type ArchiveIncident = {
+  id: string;
+  startDate: string;
+  endDate: string;
+  datePrecision: "DAY" | "RANGE" | "MONTH";
+  state: string;
+  lga: string | null;
+  place: string | null;
+  eventType: string;
+  perpetrator: string;
+  attributionBasis: string;
+  deathsMin: number | null;
+  deathsMax: number | null;
+  injuredMin: number | null;
+  injuredMax: number | null;
+  abductedMin: number | null;
+  abductedMax: number | null;
+  summary: string;
+  note: string | null;
+  reviewStatus: "UNREVIEWED" | "CONFIRMED";
+  compiledOn: string;
+  sources: { url: string; publisher: string; title: string | null; publishedOn: string | null }[];
+};
+
+export function fetchArchive(page: number) {
+  return requestAuthenticated<{ incidents: ArchiveIncident[]; total: number; totalPages: number }>(
+    `/api/archive?page=${page}`,
+    { method: "GET" }
+  );
+}
+
+export type OpenPilot = {
+  slug: string;
+  name: string;
+  state: string;
+  lgas: string[];
+  consentVersion: string;
+  consentText: string;
+};
+
+// The three pilot calls use `request`, not `requestAuthenticated`, on purpose:
+// sending the access token would tie an anonymous report to an account.
+export function fetchOpenPilots() {
+  return request<{ pilots: OpenPilot[] }>("/api/pilot", { method: "GET" });
+}
+
+export function sendPilotReport(
+  slug: string,
+  input: {
+    consent: true;
+    consentVersion: string;
+    eventDate: string;
+    eventType: string;
+    targetType: string;
+    reporterRole: "SAW_IT" | "WAS_TOLD";
+    lga: string;
+  }
+) {
+  return request<{ receipt: string }>(`/api/pilot/${encodeURIComponent(slug)}/reports`, {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
+}
+
+export function withdrawPilotReport(receipt: string) {
+  return request<undefined>("/api/pilot/withdraw", {
+    method: "POST",
+    body: JSON.stringify({ receipt }),
+  });
+}
+
 export function fetchPoliceCases() {
   return requestAuthenticated<{ cases: PoliceCaseItem[] }>("/api/police/cases", {
     method: "GET",

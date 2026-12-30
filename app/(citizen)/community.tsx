@@ -1,4 +1,4 @@
-import { useCallback } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   Dimensions,
   RefreshControl,
@@ -13,7 +13,7 @@ import { useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { CitizenShell } from "../../src/components/citizen/CitizenShell";
 import { useReportDraft } from "../../src/report/ReportDraftContext";
-import { fetchCitizenAppeals, fetchCommunityGroups } from "../../src/auth/api";
+import { fetchCitizenAppeals, fetchCommunityGroups, fetchOpenPilots } from "../../src/auth/api";
 import { useAppDataCache } from "../../src/cache/AppDataCacheContext";
 import { useCachedData } from "../../src/hooks/useCachedData";
 import { useFeedSegment } from "../../src/hooks/useFeedSegment";
@@ -63,6 +63,13 @@ export default function CommunityHub() {
   const router = useRouter();
   const { resetDraft } = useReportDraft();
   const { setCommunityGroups, setPublicAppeals } = useAppDataCache();
+
+  const [pilotOpen, setPilotOpen] = useState(false);
+  useEffect(() => {
+    fetchOpenPilots()
+      .then((r) => setPilotOpen(r.pilots.length > 0))
+      .catch(() => setPilotOpen(false));
+  }, []);
 
   const { data: liveReports } = useFeedSegment("live");
   const { data: verifiedReports } = useFeedSegment("verified");
@@ -167,11 +174,28 @@ export default function CommunityHub() {
           <View style={styles.archiveTextWrap}>
             <Text style={styles.archiveTitle}>Historical Crime Archive</Text>
             <Text style={styles.archiveSubtitle}>
-              Nigeria violence records 2010–2026 (police-sourced data)
+              Past incidents, each with links to its sources
             </Text>
           </View>
           <Ionicons name="chevron-forward" size={20} color="#0F766E" />
         </TouchableOpacity>
+
+        {pilotOpen && (
+          <TouchableOpacity
+            style={[styles.archiveBanner, { marginTop: 12 }]}
+            onPress={() => router.push("/research-pilot")}
+            activeOpacity={0.85}
+          >
+            <View style={styles.archiveIcon}>
+              <Ionicons name="document-text-outline" size={22} color="#0F766E" />
+            </View>
+            <View style={styles.archiveTextWrap}>
+              <Text style={styles.archiveTitle}>Research reporting pilot</Text>
+              <Text style={styles.archiveSubtitle}>Report an incident anonymously for a study</Text>
+            </View>
+            <Ionicons name="chevron-forward" size={20} color="#0F766E" />
+          </TouchableOpacity>
+        )}
       </ScrollView>
     </CitizenShell>
   );
