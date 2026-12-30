@@ -6,11 +6,14 @@ import { StatusBar } from "expo-status-bar";
 import { Feather } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Platform } from "react-native";
-import MapView, { Heatmap, PROVIDER_GOOGLE } from "react-native-maps";
+import MapView, { Heatmap, Marker, PROVIDER_GOOGLE } from "react-native-maps";
 import { CitizenShell } from "../../src/components/citizen/CitizenShell";
-import { fetchHeatmapReports } from "../../src/auth/api";
+import { useRouter } from "expo-router";
+import { fetchArchiveMap, fetchHeatmapReports, type ArchiveArea } from "../../src/auth/api";
 
 type HeatmapPoint = { id: string; latitude: number; longitude: number; weight: number };
+
+const NIGERIA = { latitude: 9.1, longitude: 8.7, latitudeDelta: 11, longitudeDelta: 12 };
 
 export default function MapScreen() {
   if (Platform.OS === "web") {
@@ -30,8 +33,29 @@ export default function MapScreen() {
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [showFilters, setShowFilters] = useState(false);
   const [points, setPoints] = useState<HeatmapPoint[]>([]);
+  const router = useRouter();
+  const [layer, setLayer] = useState<"live" | "archive">("live");
+  const [archive, setArchive] = useState<{ total: number; areas: ArchiveArea[] } | null>(null);
+  const [archiveError, setArchiveError] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  const showArchive = async () => {
+    setLayer("archive");
+    setShowFilters(false);
+    mapRef.current?.animateToRegion(NIGERIA, 600);
+    setArchiveError(false);
+    try {
+      setArchive(await fetchArchiveMap());
+    } catch {
+      setArchiveError(true);
+    }
+  };
+
+  const showLive = () => {
+    setLayer("live");
+    mapRef.current?.animateToRegion(initialRegion, 600);
+  };
 
   const toggleFilters = () => {
     LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
@@ -65,6 +89,7 @@ export default function MapScreen() {
 
   // Initial fetch and continuous polling
   useEffect(() => {
+    if (layer !== "live") return;
     setLoading(true);
     fetchData();
 
@@ -74,11 +99,11 @@ export default function MapScreen() {
     }, 10000);
 
     return () => clearInterval(interval);
-  }, [fetchData]);
+  }, [fetchData, layer]);
 
   // Refetch when map is moved/panned so we fetch data in new bounds
   const onRegionChangeComplete = () => {
-    fetchData();
+    if (layer === "live") fetchData();
   };
 
   const initialRegion = {
@@ -119,7 +144,7 @@ export default function MapScreen() {
           initialRegion={initialRegion}
           onRegionChangeComplete={onRegionChangeComplete}
         >
-          {heatmapPoints.length > 0 && (
+          {layer === "live" && heatmapPoints.length > 0 && (
             <Heatmap
               points={heatmapPoints}
               radius={40}
@@ -127,6 +152,26 @@ export default function MapScreen() {
               gradient={gradient}
             />
           )}
+          {layer === "archive" &&
+            archive?.areas.map((a) => (
+              <Marker
+                key={a.key}
+                coordinate={{ latitude: a.latitude, longitude: a.longitude }}
+                anchor={{ x: 0.5, y: 0.5 }}
+                zIndex={a.level === "LGA" ? 2 : 1}
+                accessibilityLabel={`${a.name}, ${a.count} archive ${a.count === 1 ? "record" : "records"}`}
+                onPress={() =>
+                  router.push({
+                    pathname: "/(citizen)/crime-archive",
+                    params: { state: a.state, lga: a.level === "LGA" ? a.name : "none" },
+                  })
+                }
+              >
+                <View style={[styles.archiveMarker, a.level === "LGA" && styles.archiveMarkerSmall]}>
+                  <Text style={styles.archiveMarkerText}>{a.count}</Text>
+                </View>
+              </Marker>
+            ))}
         </MapView>
 
         {/* Floating Header */}
@@ -134,19 +179,47 @@ export default function MapScreen() {
           <View style={styles.headerTopRow}>
             <View>
               <View style={styles.headerContent}>
-                <Text style={styles.title}>Live Safety Map</Text>
-                {loading && <CrimeBookLoader size="small" ballColor="#2563EB" />}
+                <Text style={styles.title}>{layer === "live" ? "Live Safety Map" : "Past incidents"}</Text>
+                {(layer === "live" ? loading : !archive && !archiveError) && <CrimeBookLoader size="small" ballColor="#2563EB" />}
               </View>
               <Text style={styles.subtitle}>
-                {points.length > 0
+                {layer === "archive"
+                  ? archiveError
+                    ? "Could not load the archive"
+                    : `${archive?.total ?? 0} records, 2010 to now, from published sources`
+                  : points.length > 0
                   ? `${points.length} incident${points.length === 1 ? "" : "s"} visible`
                   : "No recent incidents in this area"}
               </Text>
             </View>
-            <TouchableOpacity onPress={toggleFilters} style={styles.filterToggleButton}>
-              <Feather name="filter" size={20} color={showFilters ? "#2563EB" : "#64748B"} />
-            </TouchableOpacity>
+            {layer === "live" && (
+              <TouchableOpacity onPress={toggleFilters} style={styles.filterToggleButton}>
+                <Feather name="filter" size={20} color={showFilters ? "#2563EB" : "#64748B"} />
+              </TouchableOpacity>
+            )}
           </View>
+
+          <View style={styles.layerRow}>
+            {([["live", "Live reports", showLive], ["archive", "Archive", showArchive]] as const).map(
+              ([id, label, onPress]) => (
+                <TouchableOpacity
+                  key={id}
+                  style={[styles.filterPill, layer === id && styles.filterPillActive]}
+                  onPress={onPress}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: layer === id }}
+                >
+                  <Text style={[styles.filterPillText, layer === id && styles.filterPillTextActive]}>{label}</Text>
+                </TouchableOpacity>
+              )
+            )}
+          </View>
+          {layer === "archive" && (
+            <Text style={styles.subtitle}>
+              Each circle is the middle of a state (large) or local government area (small), not the exact place.
+              Tap one to read its records. The archive is incomplete.
+            </Text>
+          )}
 
           {showFilters && (
             <View style={styles.expandedFilters}>
@@ -237,7 +310,7 @@ export default function MapScreen() {
           )}
         </View>
 
-        {error ? (
+        {layer === "live" && error ? (
           <View style={styles.errorOverlay}>
             <Text style={styles.errorText}>{error}</Text>
           </View>
@@ -279,6 +352,18 @@ const styles = StyleSheet.create({
     color: "#64748B",
     marginTop: 4,
     fontWeight: "500" },
+  layerRow: { flexDirection: "row", gap: 8, marginTop: 12 },
+  archiveMarker: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: "#0F766E",
+    borderWidth: 2,
+    borderColor: "#FFFFFF",
+    alignItems: "center",
+    justifyContent: "center" },
+  archiveMarkerSmall: { width: 28, height: 28, borderRadius: 14 },
+  archiveMarkerText: { color: "#FFFFFF", fontSize: 13, fontWeight: "700" },
   filterToggleButton: {
     padding: 8,
     backgroundColor: "#F1F5F9",
