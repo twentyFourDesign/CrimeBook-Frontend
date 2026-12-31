@@ -43,7 +43,6 @@ import { ProgressLine, reportStages } from "../../../src/components/common/Line"
 import { ScreenTitle } from "../../../src/components/common/ScreenTitle";
 import { Slab } from "../../../src/components/common/Slab";
 import { crimeLabel, dateTime, sentenceCase, shortDate, statusLabel } from "../../../src/constants/labels";
-import { HEADING_FONT } from "../../../src/theme/fonts";
 
 function openMaps(lat: number, lng: number) {
   const url = `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
@@ -848,7 +847,7 @@ const useStyles = themed((ui) => ({
   accordionSummary: { fontSize: 16, color: ui.textSecondary, lineHeight: 23 },
   accordionBody: { paddingBottom: 24 },
   sectionHeaderText: { flex: 1 },
-  sectionHeaderTitle: { fontSize: 24, lineHeight: 30, fontFamily: HEADING_FONT, color: ui.text },
+  sectionHeaderTitle: { fontSize: 24, lineHeight: 30, fontWeight: "700", color: ui.text },
   divider: {
     height: StyleSheet.hairlineWidth,
     backgroundColor: ui.borderStrong,

@@ -14,7 +14,6 @@ import { ScreenTitle } from "../../src/components/common/ScreenTitle";
 import { sentenceCase, shortDate } from "../../src/constants/labels";
 import { themed } from "../../src/theme/themed";
 import { useTheme } from "../../src/theme/ThemeContext";
-import { HEADING_FONT } from "../../src/theme/fonts";
 
 export default function InvitesScreen() {
   const styles = useStyles();
@@ -142,7 +141,7 @@ export default function InvitesScreen() {
 
 const useStyles = themed((ui) => ({
   container: { paddingHorizontal: 20, paddingBottom: 32 },
-  sectionTitle: { fontSize: 26, lineHeight: 32, fontFamily: HEADING_FONT, color: ui.text, marginTop: 24, marginBottom: 14 },
+  sectionTitle: { fontSize: 26, lineHeight: 32, fontWeight: "700", color: ui.text, marginTop: 24, marginBottom: 14 },
   inviteCard: { borderTopWidth: 1, borderTopColor: ui.border, paddingVertical: 16, flexDirection: "row", alignItems: "center", gap: 12 },
   inviteInfo: { flex: 1 },
   inviteGroupName: { fontSize: 18, lineHeight: 24, fontWeight: "700", color: ui.text },

@@ -1,27 +1,33 @@
+import { Platform } from "react-native";
 import { useFonts } from "expo-font";
 
-/** Gilda Display is the closest open-licence match to the lettering in the CrimeBook logo. */
-export const HEADING_FONT = "GildaDisplay-Regular";
+/**
+ * iPhones use San Francisco, their own system font. Apple does not allow it to be bundled with an app
+ * (https://developer.apple.com/fonts/), so everything else uses Inter, an open-licence font close to it.
+ */
+const SYSTEM_FONT = Platform.OS === "ios";
 
-const FILES = {
-  [HEADING_FONT]: require("../../assets/fonts/GildaDisplay-Regular.ttf"),
-  "Commissioner-Regular": require("@expo-google-fonts/commissioner/400Regular/Commissioner_400Regular.ttf"),
-  "Commissioner-Medium": require("@expo-google-fonts/commissioner/500Medium/Commissioner_500Medium.ttf"),
-  "Commissioner-SemiBold": require("@expo-google-fonts/commissioner/600SemiBold/Commissioner_600SemiBold.ttf"),
-  "Commissioner-Bold": require("@expo-google-fonts/commissioner/700Bold/Commissioner_700Bold.ttf"),
-};
+const FILES: Record<string, number> =
+  Platform.OS === "ios"
+    ? {}
+    : {
+        "Inter-Regular": require("@expo-google-fonts/inter/400Regular/Inter_400Regular.ttf"),
+        "Inter-Medium": require("@expo-google-fonts/inter/500Medium/Inter_500Medium.ttf"),
+        "Inter-SemiBold": require("@expo-google-fonts/inter/600SemiBold/Inter_600SemiBold.ttf"),
+        "Inter-Bold": require("@expo-google-fonts/inter/700Bold/Inter_700Bold.ttf"),
+      };
 
 /** False until the fonts are ready. Screens show in the system font meanwhile, so SOS never waits on one. */
 export function useAppFonts() {
   const [ready] = useFonts(FILES);
-  return ready;
+  return ready && !SYSTEM_FONT;
 }
 
 /** Custom fonts need one family per weight, because Android ignores fontWeight on them. */
 export function bodyFont(weight: unknown): string {
   const w = weight === "bold" ? 700 : Number(weight) || 400;
-  if (w >= 700) return "Commissioner-Bold";
-  if (w >= 600) return "Commissioner-SemiBold";
-  if (w >= 500) return "Commissioner-Medium";
-  return "Commissioner-Regular";
+  if (w >= 700) return "Inter-Bold";
+  if (w >= 600) return "Inter-SemiBold";
+  if (w >= 500) return "Inter-Medium";
+  return "Inter-Regular";
 }

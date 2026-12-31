@@ -4,7 +4,6 @@ import { Text } from "../common/Text";
 import { Icon } from "../common/Icon";
 import { themed } from "../../theme/themed";
 import { useTheme } from "../../theme/ThemeContext";
-import { HEADING_FONT } from "../../theme/fonts";
 
 interface PinKeypadProps {
   visible: boolean;
@@ -185,7 +184,7 @@ const useStyles = themed((ui) => ({
   sheet: { backgroundColor: ui.bg, paddingTop: 28, paddingBottom: 28, alignItems: "center" },
   headerRow: { flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", width: "100%", paddingHorizontal: 24, marginBottom: 24 },
   headerTextBlock: { flex: 1 },
-  title: { fontSize: 30, lineHeight: 36, fontFamily: HEADING_FONT, color: ui.text },
+  title: { fontSize: 22, lineHeight: 28, fontWeight: "700", color: ui.text },
   subtitle: { fontSize: 17, lineHeight: 25, color: ui.textSecondary, marginTop: 6 },
   cancelBtn: { width: 44, height: 44, justifyContent: "center", alignItems: "center", marginRight: -10 },
   dots: {

@@ -7,10 +7,10 @@ import {
   type TextProps,
   type TextStyle,
 } from "react-native";
-import { HEADING_FONT, bodyFont } from "../../theme/fonts";
+import { bodyFont } from "../../theme/fonts";
 import { useTheme } from "../../theme/ThemeContext";
 
-/** Set by the root layout once the CrimeBook fonts have loaded. */
+/** Set by the root layout once Inter has loaded. Stays false on iPhones, which use San Francisco. */
 export const FontsReady = createContext(false);
 const InsideText = createContext(false);
 
@@ -22,7 +22,7 @@ function withFont(style: TextProps["style"], ready: boolean, inherits: boolean):
   return { ...flat, fontFamily: bodyFont(flat?.fontWeight), fontWeight: undefined };
 }
 
-/** Use this instead of React Native's Text, so words are set in the CrimeBook font and theme colour. */
+/** Use this instead of React Native's Text, so words are set in the app's font and theme colour. */
 export const Text = forwardRef<RNText, TextProps>(function Text({ style, ...props }, ref) {
   const ready = useContext(FontsReady);
   const nested = useContext(InsideText);
@@ -34,7 +34,7 @@ export const Text = forwardRef<RNText, TextProps>(function Text({ style, ...prop
   );
 });
 
-/** The logo's lettering. Use for screen titles and section titles, never for small text. */
+/** Screen titles and section titles. */
 export const Heading = forwardRef<RNText, TextProps & { size?: number }>(function Heading(
   { style, size = 26, ...props },
   ref,
@@ -44,7 +44,7 @@ export const Heading = forwardRef<RNText, TextProps & { size?: number }>(functio
       ref={ref}
       accessibilityRole="header"
       {...props}
-      style={[{ fontFamily: HEADING_FONT, fontSize: size, lineHeight: Math.round(size * 1.2) }, style]}
+      style={[{ fontWeight: "700", fontSize: size, lineHeight: Math.round(size * 1.2) }, style]}
     />
   );
 });

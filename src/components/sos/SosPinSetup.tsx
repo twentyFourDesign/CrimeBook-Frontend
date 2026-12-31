@@ -16,7 +16,6 @@ import { setSosPins } from "../../auth/api";
 import { ReportProgress } from "../../report/ReportProgress";
 import { themed } from "../../theme/themed";
 import { useTheme } from "../../theme/ThemeContext";
-import { HEADING_FONT } from "../../theme/fonts";
 
 type Step =
   | "cancel_enter"
@@ -175,5 +174,5 @@ const useStyles = themed((ui) => ({
   setupBody: { fontSize: 17, color: ui.text, lineHeight: 26, marginBottom: 20 },
   error: { color: ui.danger, fontSize: 16, fontWeight: "600", marginBottom: 8 },
   doneBox: { paddingVertical: 24, gap: 6 },
-  doneTitle: { fontSize: 24, lineHeight: 30, fontFamily: HEADING_FONT, color: ui.text },
+  doneTitle: { fontSize: 24, lineHeight: 30, fontWeight: "700", color: ui.text },
   doneSub: { fontSize: 17, color: ui.textSecondary } }));

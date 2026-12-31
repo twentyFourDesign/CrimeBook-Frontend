@@ -15,7 +15,6 @@ import {
 } from "../../../src/components/community/archive-helpers";
 import { themed } from "../../../src/theme/themed";
 import { useTheme } from "../../../src/theme/ThemeContext";
-import { HEADING_FONT } from "../../../src/theme/fonts";
 
 function Row({ label, value }: { label: string; value: string }) {
   const styles = useStyles();
@@ -107,10 +106,10 @@ const useStyles = themed((ui) => ({
   container: { paddingHorizontal: 20, paddingBottom: 32, gap: 12 },
   back: { marginTop: 8 },
   credit: { fontSize: 15, fontWeight: "700", color: ui.accent },
-  title: { fontSize: 34, lineHeight: 41, fontFamily: HEADING_FONT, color: ui.text },
+  title: { fontSize: 34, lineHeight: 41, fontWeight: "700", color: ui.text },
   body: { fontSize: 18, color: ui.text, lineHeight: 28 },
   warning: { fontSize: 16, lineHeight: 23, color: ui.warning, backgroundColor: ui.warningBg, padding: 12 },
-  heading: { fontSize: 26, lineHeight: 32, fontFamily: HEADING_FONT, color: ui.text, marginTop: 24, marginBottom: 14 },
+  heading: { fontSize: 26, lineHeight: 32, fontWeight: "700", color: ui.text, marginTop: 24, marginBottom: 14 },
   card: { borderTopWidth: 1, borderTopColor: ui.border, paddingTop: 4 },
   row: { flexDirection: "row", gap: 16, paddingVertical: 11, borderBottomWidth: 1, borderBottomColor: ui.border },
   label: { flex: 2, fontSize: 16, lineHeight: 23, color: ui.textSecondary },

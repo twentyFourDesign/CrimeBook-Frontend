@@ -9,7 +9,6 @@ import { useVerificationDraft } from "../../../src/verification/VerificationDraf
 import { useAuth } from "../../../src/auth/AuthContext";
 import { themed } from "../../../src/theme/themed";
 import { useTheme } from "../../../src/theme/ThemeContext";
-import { HEADING_FONT } from "../../../src/theme/fonts";
 
 export default function CitizenStep3() {
   const styles = useStyles();
@@ -63,7 +62,7 @@ export default function CitizenStep3() {
 const useStyles = themed((ui) => ({
   wrapper: { flex: 1, backgroundColor: ui.bg },
   container: { paddingHorizontal: 20, paddingTop: 52, paddingBottom: 40 },
-  sectionTitle: { fontSize: 24, lineHeight: 30, fontFamily: HEADING_FONT, color: ui.text, marginTop: 20, marginBottom: 6 },
+  sectionTitle: { fontSize: 24, lineHeight: 30, fontWeight: "700", color: ui.text, marginTop: 20, marginBottom: 6 },
   sectionDesc: { fontSize: 16, color: ui.textSecondary, lineHeight: 24, marginBottom: 18 },
   summaryLine: { fontSize: 18, lineHeight: 26, fontWeight: "600", color: ui.text, marginBottom: 16 },
   summaryLabel: { fontSize: 15, color: ui.textSecondary },
