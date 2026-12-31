@@ -2,7 +2,8 @@ import { View, Text, StyleSheet, TouchableOpacity, ScrollView, TextInput } from 
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { StatusBar } from "expo-status-bar";
-import { Icon, type IconName } from "../../src/components/common/Icon";
+import { Icon } from "../../src/components/common/Icon";
+import { crimeIcon, type CrimeCategory } from "../../src/constants/crimeIcons";
 import { useReportDraft } from "../../src/report/ReportDraftContext";
 import { ReportProgress } from "../../src/report/ReportProgress";
 import { useReportScreenLayout } from "../../src/report/reportScreenLayout";
@@ -12,28 +13,28 @@ import { ReportFooter } from "../../src/components/report/ReportFooter";
 
 
 
-const crimes: { id: string; label: string; icon: IconName }[] = [
-  { id: "homicide", label: "Homicide", icon: "skull-outline" },
-  { id: "assault", label: "Assault", icon: "flash-outline" },
-  { id: "robbery", label: "Robbery", icon: "cash-outline" },
-  { id: "burglary", label: "Burglary", icon: "home-outline" },
-  { id: "theft", label: "Theft", icon: "bag-handle-outline" },
-  { id: "vehicle", label: "Vehicle Crime", icon: "car-sport-outline" },
-  { id: "arson", label: "Arson", icon: "flame-outline" },
-  { id: "vandalism", label: "Vandalism", icon: "hammer-outline" },
-  { id: "drugs", label: "Drug Activity", icon: "medkit-outline" },
-  { id: "fraud", label: "Fraud", icon: "card-outline" },
-  { id: "cyber", label: "Cybercrime", icon: "desktop-outline" },
-  { id: "kidnapping", label: "Kidnapping", icon: "people-outline" },
-  { id: "missing", label: "Missing Person", icon: "person-outline" },
-  { id: "domestic", label: "Domestic Violence", icon: "heart-dislike-outline" },
-  { id: "harassment", label: "Harassment", icon: "chatbox-ellipses-outline" },
-  { id: "stalking", label: "Stalking", icon: "glasses-outline" },
-  { id: "traffic", label: "Traffic Crime", icon: "car-outline" },
-  { id: "disturbance", label: "Disturbance", icon: "megaphone-outline" },
-  { id: "suspicious", label: "Suspicious", icon: "eye-outline" },
-  { id: "weapon", label: "Weapon Violation", icon: "warning-outline" },
-  { id: "other", label: "Other", icon: "ellipsis-horizontal-circle-outline" },
+const crimes: { id: string; label: string; category: CrimeCategory }[] = [
+  { id: "homicide", label: "Homicide", category: "HOMICIDE" },
+  { id: "assault", label: "Assault", category: "ASSAULT" },
+  { id: "robbery", label: "Robbery", category: "ROBBERY" },
+  { id: "burglary", label: "Burglary", category: "BURGLARY" },
+  { id: "theft", label: "Theft", category: "THEFT" },
+  { id: "vehicle", label: "Vehicle Crime", category: "VEHICLE_CRIME" },
+  { id: "arson", label: "Arson", category: "ARSON" },
+  { id: "vandalism", label: "Vandalism", category: "VANDALISM" },
+  { id: "drugs", label: "Drug Activity", category: "DRUG_ACTIVITY" },
+  { id: "fraud", label: "Fraud", category: "FRAUD" },
+  { id: "cyber", label: "Cybercrime", category: "CYBERCRIME" },
+  { id: "kidnapping", label: "Kidnapping", category: "KIDNAPPING" },
+  { id: "missing", label: "Missing Person", category: "MISSING_PERSON" },
+  { id: "domestic", label: "Domestic Violence", category: "DOMESTIC_VIOLENCE" },
+  { id: "harassment", label: "Harassment", category: "HARASSMENT" },
+  { id: "stalking", label: "Stalking", category: "STALKING" },
+  { id: "traffic", label: "Traffic Crime", category: "TRAFFIC_CRIME" },
+  { id: "disturbance", label: "Disturbance", category: "DISTURBANCE" },
+  { id: "suspicious", label: "Suspicious", category: "SUSPICIOUS_ACTIVITY" },
+  { id: "weapon", label: "Weapon Violation", category: "WEAPON_VIOLATION" },
+  { id: "other", label: "Other", category: "OTHER" },
 ];
 
 const ACTIVE = "#095497";
@@ -76,7 +77,7 @@ export default function ReportStep1() {
                 onPress={() => setSelected(crime.id)}
               >
                 <View style={styles.crimeIconWrap}>
-                  <Icon name={crime.icon} size={30} color={on ? ACTIVE : ICON_DIM} />
+                  <Icon name={crimeIcon(crime.category, "outline")} size={30} color={on ? ACTIVE : ICON_DIM} />
                 </View>
                 <Text style={[styles.crimeLabel, on && styles.crimeLabelActive]} numberOfLines={2}>
                   {crime.label}

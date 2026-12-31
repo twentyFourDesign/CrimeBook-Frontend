@@ -45,10 +45,10 @@ export function PoliceTabBar() {
     >
       <View style={styles.row}>
         <TabItem label="Home"      icon="home-outline"         iconFocused="home"            active={onDashboard} onPress={() => router.replace(ROUTE_DASHBOARD)} colors={colors} />
-        <TabItem label="Incidents" icon="alert-circle-outline" iconFocused="alert-circle"    active={onIncidents} onPress={() => router.replace(ROUTE_INCIDENTS)} colors={colors} />
+        <TabItem label="Incidents" icon="incident-outline"     iconFocused="incident"        active={onIncidents} onPress={() => router.replace(ROUTE_INCIDENTS)} colors={colors} />
         <TabItem label="Map"       icon="map-outline"          iconFocused="map"             active={onMap}       onPress={() => router.replace(ROUTE_MAP)}       colors={colors} />
         <TabItem label="Feed"      icon="newspaper-outline"    iconFocused="newspaper"       active={onFeed}      onPress={() => router.replace(ROUTE_FEED)}      colors={colors} />
-        <TabItem label="Cases"     icon="briefcase-outline"    iconFocused="briefcase"       active={onCases}     onPress={() => router.replace(ROUTE_CASES)}     colors={colors} />
+        <TabItem label="Cases"     icon="case-file-outline"    iconFocused="case-file"       active={onCases}     onPress={() => router.replace(ROUTE_CASES)}     colors={colors} />
       </View>
     </Animated.View>
   );

@@ -11,6 +11,7 @@ import { LoadingState } from "../../src/components/common/LoadingState";
 import { useMemo } from "react";
 import { useRouter } from "expo-router";
 import { Icon } from "../../src/components/common/Icon";
+import { crimeIcon } from "../../src/constants/crimeIcons";
 import { PoliceShell } from "../../src/components/police/PoliceShell";
 import { fetchPoliceIncidentsForMap } from "../../src/auth/api";
 import type { PoliceIncidentForMap } from "../../src/auth/types";
@@ -44,12 +45,6 @@ function timeAgo(iso: string) {
   if (diff < 1440) return `${Math.floor(diff / 60)}h ago`;
   return `${Math.floor(diff / 1440)}d ago`;
 }
-
-const CATEGORY_ICONS: Record<string, string> = {
-  ROBBERY: "bag-remove", ASSAULT: "body", KIDNAPPING: "person-remove",
-  DOMESTIC_VIOLENCE: "home", DRUG_ACTIVITY: "medical", TRAFFIC_CRIME: "car",
-  FRAUD: "card", MISSING_PERSON: "search", VANDALISM: "hammer",
-  SUSPICIOUS_ACTIVITY: "eye", OTHER: "alert-circle" };
 
 export default function PoliceHome() {
   const router = useRouter();
@@ -139,7 +134,7 @@ export default function PoliceHome() {
         <Animated.View style={[styles.sosBannerWrap, { backgroundColor: animSosBg, borderColor: animSosBorder }]}>
           <TouchableOpacity style={styles.sosBannerInner} activeOpacity={0.85} onPress={() => router.push("/(police)/sos-active")}>
             <View style={styles.sosLeft}>
-              <View style={styles.sosDot} />
+              <Icon name="siren" size={26} color={isDark ? "#F87171" : "#B91C1C"} />
               <View>
                 <Text style={[styles.sosTitle, { color: isDark ? "#F87171" : "#881337" }]}>SOS Alerts Active</Text>
                 <Text style={[styles.sosSub, { color: isDark ? "#FCA5A5" : "#BE123C" }]}>Tap to view emergency requests</Text>
@@ -173,7 +168,7 @@ export default function PoliceHome() {
           {priorityAlerts.map((inc, idx) => {
             const level = levelFromStatus(inc.status);
             const conf = getConfidence(inc.credibilityScore);
-            const icon = (CATEGORY_ICONS[inc.crimeCategory] ?? "alert-circle") as any;
+            const icon = crimeIcon(inc.crimeCategory);
             return (
               <TouchableOpacity
                 key={inc.id}
@@ -216,7 +211,7 @@ export default function PoliceHome() {
           ) : null}
           {nearbyIncidents.map((inc, idx) => {
             const level = levelFromStatus(inc.status);
-            const icon = (CATEGORY_ICONS[inc.crimeCategory] ?? "alert-circle") as any;
+            const icon = crimeIcon(inc.crimeCategory);
             const dist = distKm(inc);
             return (
               <TouchableOpacity
@@ -267,7 +262,6 @@ const styles = StyleSheet.create({
   sosBannerWrap: { borderRadius: 14, marginBottom: 28, borderWidth: 1, overflow: "hidden" },
   sosBannerInner: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingVertical: 13, paddingHorizontal: 16 },
   sosLeft: { flexDirection: "row", alignItems: "center", gap: 12 },
-  sosDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: "#F43F5E" },
   sosTitle: { fontSize: 14, fontWeight: "700" },
   sosSub: { fontSize: 12, marginTop: 1 },
   sectionRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 10 },

@@ -1,11 +1,11 @@
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { Icon, type IconName } from "../common/Icon";
+import { Icon } from "../common/Icon";
+import { crimeIcon } from "../../constants/crimeIcons";
 import { useRouter } from "expo-router";
 import { LoadingState } from "../common/LoadingState";
 import type { FeedReportItem, VoteType } from "../../auth/types";
 import {
   CATEGORY_COLORS,
-  CATEGORY_ICONS,
   getCategoryLabel,
   getCategoryMeta,
 } from "./feed-helpers";
@@ -44,7 +44,7 @@ export function IncidentFeedList({
   return (
     <>
       {reports.map((item) => {
-        const iconName = (CATEGORY_ICONS[item.crimeCategory] ?? "document-text-outline") as IconName;
+        const iconName = crimeIcon(item.crimeCategory, "outline");
         const colors = CATEGORY_COLORS[item.crimeCategory] ?? CATEGORY_COLORS.OTHER;
 
         return (

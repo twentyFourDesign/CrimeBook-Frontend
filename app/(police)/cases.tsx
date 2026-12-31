@@ -71,7 +71,7 @@ export default function PoliceCasesScreen() {
           <View style={styles.header}>
             <View style={styles.headerContent}>
               <View style={[styles.headerIcon, { backgroundColor: colors.accentSoft, borderColor: colors.accentMuted }]}>
-                <Icon name="briefcase" size={24} color={colors.accent} />
+                <Icon name="case-file" size={24} color={colors.accent} />
               </View>
               <View>
                 <Text style={[styles.heading, { color: colors.text }]}>Case Management</Text>

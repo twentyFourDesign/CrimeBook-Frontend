@@ -4,21 +4,6 @@ export function formatEnum(s: string) {
   return s.replace(/_/g, " ");
 }
 
-export const CATEGORY_ICONS: Record<string, string> = {
-  HOMICIDE: "skull-outline",
-  ROBBERY: "wallet-outline",
-  ASSAULT: "hand-left-outline",
-  KIDNAPPING: "person-outline",
-  DOMESTIC_VIOLENCE: "home-outline",
-  DRUG_ACTIVITY: "medkit-outline",
-  TRAFFIC_CRIME: "car-outline",
-  FRAUD: "card-outline",
-  MISSING_PERSON: "search-outline",
-  VANDALISM: "construct-outline",
-  SUSPICIOUS_ACTIVITY: "eye-outline",
-  OTHER: "document-text-outline",
-};
-
 export const CATEGORY_COLORS: Record<string, { bg: string; fg: string }> = {
   HOMICIDE: { bg: "#FEF2F2", fg: "#991B1B" },
   ROBBERY: { bg: "#FEF2F2", fg: "#DC2626" },

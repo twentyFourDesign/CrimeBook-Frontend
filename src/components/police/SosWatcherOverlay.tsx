@@ -78,7 +78,7 @@ export function SosWatcherOverlay() {
       <View style={[styles.card, visiblePrimary.isDuressActive && styles.cardDuress]}>
         <View style={styles.headerRow}>
           <View style={styles.titleRow}>
-            <Icon name="warning" size={20} color="#fff" />
+            <Icon name="siren" size={20} color="#fff" />
             <Text style={styles.title}>
               {visiblePrimary.isDuressActive ? "DURESS SOS ACTIVE" : "SOS ACTIVE"}
             </Text>

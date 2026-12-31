@@ -257,7 +257,7 @@ export default function CitizenSosScreen() {
                 <CrimeBookLoader size="small" barColor="#fff" ballColor="#93C5FD" />
               ) : (
                 <>
-                  <Icon name="alert-circle" size={20} color="#fff" />
+                  <Icon name="siren" size={20} color="#fff" />
                   <Text style={styles.dangerBtnText}>Start SOS</Text>
                 </>
               )}

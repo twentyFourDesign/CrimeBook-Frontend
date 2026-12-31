@@ -77,7 +77,7 @@ export default function CitizenHome() {
         <TouchableOpacity onPress={() => router.push("/(citizen)/sos")} activeOpacity={0.85}>
           <Animated.View style={[styles.sosBanner, { backgroundColor: animSosBg, borderColor: animSosBorder }]}>
             <View style={styles.sosLeft}>
-              <View style={styles.sosDot} />
+              <Icon name="siren" size={26} color={isDark ? "#F87171" : "#B91C1C"} />
               <View>
                 <Text style={[styles.sosBannerTitle, { color: isDark ? "#F87171" : "#B91C1C" }]}>Emergency SOS</Text>
                 <Text style={[styles.sosBannerSub, { color: isDark ? "#FCA5A5" : "#991B1B" }]}>Share live location with responders</Text>
@@ -198,7 +198,6 @@ const styles = StyleSheet.create({
   subtitle: { fontSize: 13, marginTop: 4, lineHeight: 18 },
   sosBanner: { borderWidth: 1, borderRadius: 14, padding: 14, marginBottom: 24, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   sosLeft: { flexDirection: "row", alignItems: "center", gap: 12 },
-  sosDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: "#F43F5E" },
   sosBannerTitle: { fontSize: 15, fontWeight: "700" },
   sosBannerSub: { fontSize: 12, marginTop: 2 },
   errorBox: { flexDirection: "row", alignItems: "center", gap: 8, padding: 12, borderRadius: 12, marginBottom: 12 },

@@ -11,6 +11,7 @@ import { LoadingState } from "../../src/components/common/LoadingState";
 import { StatusBar } from "expo-status-bar";
 import { useRouter } from "expo-router";
 import { Icon } from "../../src/components/common/Icon";
+import { crimeIcon } from "../../src/constants/crimeIcons";
 import { PoliceShell } from "../../src/components/police/PoliceShell";
 import { fetchPoliceIncidentsForMap } from "../../src/auth/api";
 import type { PoliceIncidentForMap } from "../../src/auth/types";
@@ -27,16 +28,6 @@ const STATUS_META: Record<string, { label: string; color: string; bg: string; da
   POLICE_RESOLVED: { label: "Resolved", color: "#16A34A", bg: "#DCFCE7", darkBg: "#0A2010" },
   RESOLVED: { label: "Closed", color: "#94A3B8", bg: "#F1F5F9", darkBg: "#141414" },
   REJECTED: { label: "Rejected", color: "#DC2626", bg: "#FEE2E2", darkBg: "#200805" } };
-
-const CATEGORY_ICONS: Record<string, string> = {
-  HOMICIDE: "skull", ASSAULT: "body", ROBBERY: "bag-remove",
-  BURGLARY: "home", THEFT: "wallet", VEHICLE_CRIME: "car",
-  ARSON: "flame", VANDALISM: "hammer", DRUG_ACTIVITY: "medical",
-  FRAUD: "card", CYBERCRIME: "globe", KIDNAPPING: "person-remove",
-  MISSING_PERSON: "search", DOMESTIC_VIOLENCE: "heart-dislike", 
-  HARASSMENT: "chatbox-ellipses", STALKING: "eye", TRAFFIC_CRIME: "speedometer",
-  DISTURBANCE: "volume-high", SUSPICIOUS_ACTIVITY: "help-circle",
-  WEAPON_VIOLATION: "shield-half", OTHER: "alert-circle" };
 
 const CATEGORY_COLORS: Record<string, string> = {
   HOMICIDE: "#000000", ASSAULT: "#F97316", ROBBERY: "#EF4444",
@@ -167,7 +158,7 @@ export default function PoliceIncidentsScreen() {
                 {items.map((inc, idx) => {
                   const statusMeta = STATUS_META[inc.status] ?? STATUS_META["SUBMITTED"];
                   const color = CATEGORY_COLORS[inc.crimeCategory] ?? "#64748B";
-                  const icon = (CATEGORY_ICONS[inc.crimeCategory] ?? "alert-circle") as any;
+                  const icon = crimeIcon(inc.crimeCategory);
                   const conf = getConfidence(inc.credibilityScore);
                   const dist = distKm(inc);
                   const pillBg = isDark ? statusMeta.darkBg : statusMeta.bg;
