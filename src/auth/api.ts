@@ -403,6 +403,10 @@ export function fetchFeedReports(segment: FeedSegment = "all") {
 
 export type ArchiveIncident = {
   id: string;
+  reference: string;
+  title: string;
+  reportedBy: string;
+  mapLevel: "STATE" | "LGA" | null;
   startDate: string;
   endDate: string;
   datePrecision: "DAY" | "RANGE" | "MONTH";
@@ -425,11 +429,34 @@ export type ArchiveIncident = {
   sources: { url: string; publisher: string; title: string | null; publishedOn: string | null }[];
 };
 
-export function fetchArchive(page: number) {
+export function fetchArchive(page: number, area?: { state?: string; lga?: string }) {
+  const params = new URLSearchParams({ page: String(page) });
+  if (area?.state) params.set("state", area.state);
+  if (area?.lga) params.set("lga", area.lga);
   return requestAuthenticated<{ incidents: ArchiveIncident[]; total: number; totalPages: number }>(
-    `/api/archive?page=${page}`,
+    `/api/archive?${params.toString()}`,
     { method: "GET" }
   );
+}
+
+export function fetchArchiveReport(id: string) {
+  return requestAuthenticated<{ report: ArchiveIncident }>(`/api/archive/${encodeURIComponent(id)}`, {
+    method: "GET",
+  });
+}
+
+export type ArchiveArea = {
+  key: string;
+  level: "STATE" | "LGA";
+  name: string;
+  state: string;
+  latitude: number;
+  longitude: number;
+  count: number;
+};
+
+export function fetchArchiveMap() {
+  return requestAuthenticated<{ total: number; areas: ArchiveArea[] }>("/api/archive/map", { method: "GET" });
 }
 
 export type OpenPilot = {

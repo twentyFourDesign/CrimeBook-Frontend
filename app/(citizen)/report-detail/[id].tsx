@@ -7,19 +7,18 @@ import {
   RefreshControl,
   ScrollView,
   StyleSheet,
-  Text,
-  TextInput,
   TouchableOpacity,
-  View } from "react-native";
+  View,
+} from "react-native";
+import { Text, TextInput } from "../../../src/components/common/Text";
 import { CrimeBookLoader } from "../../../src/components/common/CrimeBookLoader";
 import { LoadingState } from "../../../src/components/common/LoadingState";
 import MapView, { Marker, PROVIDER_GOOGLE } from "react-native-maps";
 import { Audio, ResizeMode, Video } from "expo-av";
-import { Ionicons } from "@expo/vector-icons";
+import { Icon } from "../../../src/components/common/Icon";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { CitizenShell } from "../../../src/components/citizen/CitizenShell";
 import { Skeleton } from "../../../src/components/common/Skeleton";
-import { ScreenBackButton } from "../../../src/components/common/ScreenBackButton";
 import { 
   fetchReportDetail, 
   fetchReportMessages, 
@@ -37,10 +36,14 @@ import type {
   IncidentComment,
   VoteType } from "../../../src/auth/types";
 import { ForensicBreakdown } from "../../../src/components/report/ForensicBreakdown";
-
-function formatEnum(s: string) {
-  return s.replace(/_/g, " ");
-}
+import { themed } from "../../../src/theme/themed";
+import { useTheme } from "../../../src/theme/ThemeContext";
+import { MAP_DARK, MAP_LIGHT } from "../../../src/theme/mapStyle";
+import { ProgressLine, reportStages } from "../../../src/components/common/Line";
+import { ScreenTitle } from "../../../src/components/common/ScreenTitle";
+import { Slab } from "../../../src/components/common/Slab";
+import { crimeLabel, dateTime, sentenceCase, shortDate, statusLabel } from "../../../src/constants/labels";
+import { HEADING_FONT } from "../../../src/theme/fonts";
 
 function openMaps(lat: number, lng: number) {
   const url = `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
@@ -67,12 +70,11 @@ function isPoliceSenderRole(role: string) {
   return role === "POLICE_OFFICER" || role === "POLICE_COMMAND";
 }
 
-type SectionKey = "status" | "details" | "content" | "forensics" | "police" | "messages" | "social";
+type SectionKey = "details" | "content" | "forensics" | "police" | "messages" | "social";
 
 const defaultExpanded = (): Record<SectionKey, boolean> => ({
-  status: false,
   details: false,
-  content: false,
+  content: true,
   forensics: false,
   police: false,
   messages: false,
@@ -81,22 +83,20 @@ const defaultExpanded = (): Record<SectionKey, boolean> => ({
 function CollapsibleSection({
   sectionKey,
   title,
-  subtitle,
-  icon,
   expanded,
   onToggle,
   children,
   summary }: {
   sectionKey: SectionKey;
   title: string;
-  subtitle?: string;
-  icon: keyof typeof Ionicons.glyphMap;
   expanded: boolean;
   onToggle: (key: SectionKey) => void;
   children: ReactNode;
   /** One line when collapsed (e.g. status text) */
   summary?: string;
 }) {
+  const styles = useStyles();
+  const { colors: ui } = useTheme();
   return (
     <View style={styles.accordionOuter}>
       <TouchableOpacity
@@ -106,19 +106,15 @@ function CollapsibleSection({
         accessibilityRole="button"
         accessibilityState={{ expanded }}
       >
-        <View style={styles.sectionHeaderIconWrap}>
-          <Ionicons name={icon} size={18} color="#1D4ED8" />
-        </View>
-        <View style={styles.sectionHeaderText}>
+                <View style={styles.sectionHeaderText}>
           <Text style={styles.sectionHeaderTitle}>{title}</Text>
-          {subtitle ? <Text style={styles.sectionHeaderSubtitle}>{subtitle}</Text> : null}
           {!expanded && summary ? (
             <Text style={styles.accordionSummary} numberOfLines={2}>
               {summary}
             </Text>
           ) : null}
         </View>
-        <Ionicons name={expanded ? "chevron-up" : "chevron-down"} size={22} color="#64748B" />
+        <Icon name={expanded ? "chevron-up" : "chevron-down"} size={22} color={ui.textSecondary} />
       </TouchableOpacity>
       {expanded ? <View style={styles.accordionBody}>{children}</View> : null}
     </View>
@@ -126,6 +122,7 @@ function CollapsibleSection({
 }
 
 function Row({ label, value }: { label: string; value: string }) {
+  const styles = useStyles();
   return (
     <View style={styles.row}>
       <Text style={styles.rowLabel}>{label}</Text>
@@ -135,6 +132,7 @@ function Row({ label, value }: { label: string; value: string }) {
 }
 
 function Subheading({ children }: { children: string }) {
+  const styles = useStyles();
   return <Text style={styles.subheading}>{children}</Text>;
 }
 
@@ -148,6 +146,8 @@ function CitizenMediaCard({
   playKey: string;
   onPlayPause: (key: string, uri: string) => void;
 }) {
+  const styles = useStyles();
+  const { colors: ui } = useTheme();
   const target = `${m.fileName} ${m.fileUrl}`;
   const showImage = m.mediaType === "PHOTO" || isLikelyImage(target);
   const showVideo = m.mediaType === "VIDEO" || isLikelyVideo(target);
@@ -156,7 +156,7 @@ function CitizenMediaCard({
   return (
     <View style={styles.previewCard}>
       <Text style={styles.previewFileName}>{m.fileName}</Text>
-      <Text style={styles.previewMeta}>{formatEnum(m.mediaType)}</Text>
+      <Text style={styles.previewMeta}>{sentenceCase(m.mediaType)}</Text>
 
       {showImage ? (
         <TouchableOpacity activeOpacity={0.9} onPress={() => openUrl(m.fileUrl)}>
@@ -179,10 +179,10 @@ function CitizenMediaCard({
           activeOpacity={0.85}
           onPress={() => onPlayPause(playKey, m.fileUrl)}
         >
-          <Ionicons
+          <Icon
             name={playingKey === playKey ? "pause-circle-outline" : "play-circle-outline"}
             size={20}
-            color="#1D4ED8"
+            color={ui.accent}
           />
           <Text style={styles.audioBtnText}>{playingKey === playKey ? "Pause" : "Play audio"}</Text>
         </TouchableOpacity>
@@ -207,6 +207,8 @@ function PoliceEvidenceCard({
   playKey: string;
   onPlayPause: (key: string, uri: string) => void;
 }) {
+  const styles = useStyles();
+  const { colors: ui } = useTheme();
   const et = item.evidenceType.toUpperCase();
   const target = `${item.fileName} ${item.fileUrl}`;
   const showImage = et === "PHOTO" || isLikelyImage(target);
@@ -217,7 +219,7 @@ function PoliceEvidenceCard({
     <View style={styles.previewCard}>
       <Text style={styles.previewFileName}>{item.fileName}</Text>
       <Text style={styles.previewMeta}>
-        {formatEnum(item.evidenceType)} • {new Date(item.capturedAt).toLocaleString()}
+        {sentenceCase(item.evidenceType)}, {dateTime(item.capturedAt)}
       </Text>
 
       {showImage ? (
@@ -241,10 +243,10 @@ function PoliceEvidenceCard({
           activeOpacity={0.85}
           onPress={() => onPlayPause(playKey, item.fileUrl)}
         >
-          <Ionicons
+          <Icon
             name={playingKey === playKey ? "pause-circle-outline" : "play-circle-outline"}
             size={20}
-            color="#1D4ED8"
+            color={ui.accent}
           />
           <Text style={styles.audioBtnText}>{playingKey === playKey ? "Pause" : "Play audio"}</Text>
         </TouchableOpacity>
@@ -260,6 +262,9 @@ function PoliceEvidenceCard({
 }
 
 export default function ReportDetailScreen() {
+  const styles = useStyles();
+  const { colors: ui } = useTheme();
+  const { isDark } = useTheme();
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const [report, setReport] = useState<ReportDetailPayload | null>(null);
@@ -451,10 +456,6 @@ export default function ReportDetailScreen() {
   const showPoliceSection =
     !!report && (hasPoliceInvestigation || !!(report.caseId || report.caseNumber));
 
-  const statusSummary = report
-    ? `${formatEnum(report.status)}${report.caseNumber ? ` · ${report.caseNumber}` : ""}`
-    : "";
-
   const contentSummary = report
     ? [
       `${report.description.slice(0, 52)}${report.description.length > 52 ? "…" : ""}`,
@@ -468,7 +469,7 @@ export default function ReportDetailScreen() {
       ? `${threadMessages.length} message${threadMessages.length === 1 ? "" : "s"}`
       : report?.caseId
         ? "Chat with officers on this case"
-        : "Messages — officers see this after a case is opened";
+        : "Officers see these once a case is open";
 
   if (loading && !report) {
     return (
@@ -485,12 +486,11 @@ export default function ReportDetailScreen() {
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => load("refresh")} />}
       >
-        <View style={styles.header}>
-          <ScreenBackButton />
-          <Text style={styles.title} numberOfLines={2}>
-            Report
-          </Text>
-        </View>
+        <ScreenTitle
+          title={report ? crimeLabel(report) : "Report"}
+          subtitle={report ? report.locationLabel || report.locationAddress || undefined : undefined}
+          back="/(citizen)/my-reports"
+        />
 
         {error && (
           <View style={styles.errBox}>
@@ -506,99 +506,43 @@ export default function ReportDetailScreen() {
 
         {report && (
           <>
-            <CollapsibleSection
-              sectionKey="status"
-              icon="pulse-outline"
-              title="Incident status"
-              subtitle="Current handling state and case reference"
-              expanded={expanded.status}
-              onToggle={toggleSection}
-              summary={statusSummary}
-            >
-              <View style={styles.statusBadgeLarge}>
-                <Text style={styles.statusBadgeLargeText}>{formatEnum(report.status)}</Text>
-              </View>
-              {report.caseNumber ? <Row label="Case number" value={report.caseNumber} /> : null}
-              {report.caseId ? <Row label="Case ID" value={report.caseId} /> : null}
-              {!report.caseNumber && !report.caseId ? (
-                <Text style={styles.mutedInline}>No police case linked yet.</Text>
-              ) : null}
-              <View style={styles.divider} />
-              <Row label="Police verified" value={report.isPoliceVerified ? "Yes" : "No"} />
+            <ProgressLine stages={reportStages(report)} />
+            <View style={{ marginTop: 8, marginBottom: 24 }}>
+              <Row label="Case number" value={report.caseNumber ?? "No case opened yet"} />
               {report.assignedOfficer ? (
                 <Row
-                  label="Assigned officer"
-                  value={`${report.assignedOfficer.name}${report.assignedOfficer.badgeNumber ? ` (${report.assignedOfficer.badgeNumber})` : ""
-                    }`}
+                  label="Officer"
+                  value={`${report.assignedOfficer.name}${report.assignedOfficer.badgeNumber ? ` (${report.assignedOfficer.badgeNumber})` : ""}`}
                 />
-              ) : (
-                <Row label="Assigned officer" value="—" />
-              )}
-              {report.statusHistory && report.statusHistory.length > 0 ? (
-                <>
-                  <View style={styles.divider} />
-                  <Subheading>Status history</Subheading>
-                  {report.statusHistory.map((h) => (
-                    <View key={h.id} style={styles.historyRow}>
-                      <Text style={styles.historyMeta}>
-                        {new Date(h.createdAt).toLocaleString()}
-                      </Text>
-                      <Text style={styles.historyLine}>
-                        {h.fromStatus ? `${formatEnum(h.fromStatus)} → ` : ""}
-                        {formatEnum(h.toStatus)}
-                      </Text>
-                      {h.notes ? <Text style={styles.historyNotes}>{h.notes}</Text> : null}
-                    </View>
-                  ))}
-                </>
               ) : null}
-            </CollapsibleSection>
+              {report.statusHistory?.filter((h) => h.notes).map((h) => (
+                <Row key={h.id} label={statusLabel(h.toStatus)} value={h.notes!} />
+              ))}
+            </View>
 
             <CollapsibleSection
               sectionKey="details"
-              icon="document-text-outline"
-              title="Report details"
-              subtitle="Category, timeline, and how you submitted"
+              title="How you sent it"
               expanded={expanded.details}
               onToggle={toggleSection}
-              summary={report.title?.trim() || 
-                       (report.crimeCategory === "OTHER" && report.otherCrimeType 
-                         ? `Other: ${report.otherCrimeType}` 
-                         : formatEnum(report.crimeCategory))}
+              summary={`${report.isAnonymous ? "Without your name" : "With your name"}, ${sentenceCase(report.visibility).toLowerCase()}`}
             >
-              <Text style={styles.reportTitle}>
-                {report.title?.trim() || 
-                 (report.crimeCategory === "OTHER" && report.otherCrimeType 
-                   ? `Other: ${report.otherCrimeType}` 
-                   : formatEnum(report.crimeCategory))}
-              </Text>
-              <Text style={styles.reportCategory}>
-                {report.crimeCategory === "OTHER" && report.otherCrimeType 
-                  ? `Other: ${report.otherCrimeType}` 
-                  : formatEnum(report.crimeCategory)}
-              </Text>
-              <View style={styles.divider} />
-              <Subheading>Timeline</Subheading>
-              <Row label="Submitted" value={new Date(report.createdAt).toLocaleString()} />
-              <Row label="Last updated" value={new Date(report.updatedAt).toLocaleString()} />
-              <Row label="Incident time" value={new Date(report.incidentTime).toLocaleString()} />
+                            <Row label="Submitted" value={dateTime(report.createdAt)} />
+              <Row label="Last updated" value={dateTime(report.updatedAt)} />
+              <Row label="Incident time" value={dateTime(report.incidentTime)} />
               <Row label="Happening now" value={report.isHappeningNow ? "Yes" : "No"} />
-              <View style={styles.divider} />
-              <Subheading>Submission</Subheading>
-              <Row label="Visibility" value={formatEnum(report.visibility)} />
-              <Row label="Anonymous submission" value={report.isAnonymous ? "Yes" : "No"} />
-              <Row label="Community confirmations" value={String(report.communityConfirmCount)} />
-              <Row label="Location precision" value={formatEnum(report.locationPrecision)} />
+                            <Row label="Who can see it" value={sentenceCase(report.visibility)} />
+              <Row label="Your name" value={report.isAnonymous ? "Hidden" : "Shown"} />
+              <Row label="Confirmed by" value={`${report.communityConfirmCount} ${report.communityConfirmCount === 1 ? "person" : "people"}`} />
+              <Row label="Location precision" value={sentenceCase(report.locationPrecision)} />
             </CollapsibleSection>
 
             <CollapsibleSection
               sectionKey="social"
-              icon="people-outline"
-              title="Community Feedback"
-              subtitle="Reactions and community comments"
+              title="What neighbours say"
               expanded={expanded.social}
               onToggle={toggleSection}
-              summary={`${upvotes} 👍 · ${downvotes} 👎 · ${comments.length} comment${comments.length === 1 ? "" : "s"}`}
+              summary={comments.length || upvotes || downvotes ? `${upvotes} agree, ${downvotes} disagree, ${comments.length} comment${comments.length === 1 ? "" : "s"}` : "Votes and comments"}
             >
               <View style={styles.socialActionRow}>
                 <TouchableOpacity 
@@ -606,10 +550,10 @@ export default function ReportDetailScreen() {
                   onPress={() => handleVote("UPVOTE")}
                   activeOpacity={0.7}
                 >
-                  <Ionicons 
+                  <Icon 
                     name={myVote === "UPVOTE" ? "thumbs-up" : "thumbs-up-outline"} 
                     size={20} 
-                    color={myVote === "UPVOTE" ? "#fff" : "#1D4ED8"} 
+                    color={myVote === "UPVOTE" ? ui.onFill : ui.accent} 
                   />
                   <Text style={[styles.voteBtnText, myVote === "UPVOTE" && styles.voteBtnTextActive]}>
                     {upvotes}
@@ -621,10 +565,10 @@ export default function ReportDetailScreen() {
                   onPress={() => handleVote("DOWNVOTE")}
                   activeOpacity={0.7}
                 >
-                  <Ionicons 
+                  <Icon 
                     name={myVote === "DOWNVOTE" ? "thumbs-down" : "thumbs-down-outline"} 
                     size={20} 
-                    color={myVote === "DOWNVOTE" ? "#fff" : "#B91C1C"} 
+                    color={myVote === "DOWNVOTE" ? ui.onFill : ui.danger} 
                   />
                   <Text style={[styles.voteBtnText, myVote === "DOWNVOTE" && styles.voteBtnTextActive]}>
                     {downvotes}
@@ -638,7 +582,7 @@ export default function ReportDetailScreen() {
                 <TextInput
                   style={styles.commentInput}
                   placeholder="Add a comment…"
-                  placeholderTextColor="#9CA3AF"
+                  placeholderTextColor={ui.textTertiary}
                   value={commentInput}
                   onChangeText={setCommentInput}
                   multiline
@@ -650,16 +594,16 @@ export default function ReportDetailScreen() {
                   disabled={!commentInput.trim() || commentSending}
                 >
                   {commentSending ? (
-                    <CrimeBookLoader size="small" barColor="#fff" ballColor="#93C5FD" />
+                    <CrimeBookLoader size="small" barColor={ui.onFill} ballColor={ui.onFillSoft} />
                   ) : (
-                    <Ionicons name="send" size={16} color="#fff" />
+                    <Icon name="send" size={16} color={ui.onFill} />
                   )}
                 </TouchableOpacity>
               </View>
 
               <View style={styles.commentList}>
                 {commentsLoading && comments.length === 0 ? (
-                  <CrimeBookLoader size="small" ballColor="#1D4ED8" />
+                  <CrimeBookLoader size="small" ballColor={ui.accent} />
                 ) : null}
                 
                 {comments.map((c) => (
@@ -677,7 +621,7 @@ export default function ReportDetailScreen() {
                       <View>
                         <Text style={styles.commentUser}>{c.user.name}</Text>
                         <Text style={styles.commentDate}>
-                          {new Date(c.createdAt).toLocaleDateString()}
+                          {shortDate(c.createdAt)}
                         </Text>
                       </View>
                     </View>
@@ -693,21 +637,15 @@ export default function ReportDetailScreen() {
 
             <CollapsibleSection
               sectionKey="content"
-              icon="layers-outline"
-              title="Your description, files & location"
-              subtitle="What you reported, evidence you attached, and where it happened"
+              title="What you reported"
               expanded={expanded.content}
               onToggle={toggleSection}
               summary={contentSummary}
             >
-              <Subheading>Your description</Subheading>
-              <Text style={styles.description}>{report.description}</Text>
+                            <Text style={styles.description}>{report.description}</Text>
 
               <View style={styles.mergedDivider} />
-              <Subheading>Your photos & files</Subheading>
-              <Text style={styles.mergedHint}>
-                {report.media.length === 0 ? "No files attached." : `${report.media.length} attached`}
-              </Text>
+              <Subheading>{report.media.length ? "Files you added" : "You added no files"}</Subheading>
               {report.media.length === 0 ? null : (
                 report.media.map((m) => (
                   <CitizenMediaCard
@@ -722,14 +660,14 @@ export default function ReportDetailScreen() {
 
               <View style={styles.mergedDivider} />
               <Subheading>Location</Subheading>
-              <Text style={styles.mergedHint}>Where the incident occurred</Text>
-              {report.locationLabel ? <Text style={styles.bodyText}>{report.locationLabel}</Text> : null}
+                            {report.locationLabel ? <Text style={styles.bodyText}>{report.locationLabel}</Text> : null}
               {report.locationAddress ? <Text style={styles.bodyText}>{report.locationAddress}</Text> : null}
               <Text style={styles.coords}>
                 {report.latitude.toFixed(5)}, {report.longitude.toFixed(5)}
               </Text>
               <View style={styles.mapContainer}>
                 <MapView
+                  customMapStyle={isDark ? MAP_DARK : MAP_LIGHT}
                   style={styles.map}
                   provider={Platform.OS === "android" ? PROVIDER_GOOGLE : undefined}
                   pointerEvents="none"
@@ -739,24 +677,19 @@ export default function ReportDetailScreen() {
                     latitudeDelta: 0.01,
                     longitudeDelta: 0.01 }}
                 >
-                  <Marker coordinate={{ latitude: report.latitude, longitude: report.longitude }} />
+                  <Marker coordinate={{ latitude: report.latitude, longitude: report.longitude }} pinColor={ui.fillAlt} />
                 </MapView>
               </View>
-              <TouchableOpacity style={styles.mapBtn} onPress={() => openMaps(report.latitude, report.longitude)}>
-                <Ionicons name="open-outline" size={16} color="#fff" style={styles.mapBtnIcon} />
-                <Text style={styles.mapBtnText}>Open in Maps</Text>
-              </TouchableOpacity>
+              <Slab label="Open in Maps" icon="open-outline" tone="quiet" onPress={() => openMaps(report.latitude, report.longitude)} />
             </CollapsibleSection>
 
             {report.authenticityAnalysis ? (
               <CollapsibleSection
                 sectionKey="forensics"
-                icon="hardware-chip-outline"
-                title="Forensic Authenticity"
-                subtitle="AI-calculated reliability and forensic signals"
+                title="Automatic checks"
                 expanded={expanded.forensics}
                 onToggle={toggleSection}
-                summary={`Score: ${report.authenticityAnalysis.finalScore}/100 · ${report.authenticityAnalysis.grade}`}
+                summary={`${report.authenticityAnalysis.finalScore} out of 100`}
               >
                 <ForensicBreakdown analysis={report.authenticityAnalysis} />
               </CollapsibleSection>
@@ -765,29 +698,25 @@ export default function ReportDetailScreen() {
             {showPoliceSection ? (
               <CollapsibleSection
                 sectionKey="police"
-                icon="shield-checkmark-outline"
-                title="Police investigation"
-                subtitle="Updates, tags, and notes from officers"
+                title="From the police"
                 expanded={expanded.police}
                 onToggle={toggleSection}
                 summary={
                   hasPoliceInvestigation
-                    ? "Media, tags, or notes from officers"
-                    : "No updates shared yet"
+                    ? "Files and notes from officers"
+                    : "Nothing shared yet"
                 }
               >
                 {!hasPoliceInvestigation ? (
                   <Text style={styles.muted}>
-                    No shared investigation updates yet. When officers add media, tags, or notes, they will appear
-                    here.
+                    Files and notes from officers will show here.
                   </Text>
                 ) : (
                   <>
                     {(report.policeMedia?.length ?? 0) > 0 ? (
                       <>
-                        <Text style={styles.investigationSubLabel}>Investigation media</Text>
-                        <Text style={styles.investigationSubHint}>Previews of files added by officers.</Text>
-                        {report.policeMedia!.map((p) => (
+                        <Text style={styles.investigationSubLabel}>Files</Text>
+                                                {report.policeMedia!.map((p) => (
                           <PoliceEvidenceCard
                             key={p.id}
                             item={p}
@@ -801,7 +730,7 @@ export default function ReportDetailScreen() {
 
                     {(report.suspectTags?.length ?? 0) > 0 ? (
                       <>
-                        <Text style={[styles.investigationSubLabel, { marginTop: 8 }]}>Suspect information</Text>
+                        <Text style={[styles.investigationSubLabel, { marginTop: 8 }]}>Suspects</Text>
                         <View style={styles.tagsWrap}>
                           {report.suspectTags!.map((tag) => (
                             <View key={tag.id} style={styles.tagChip}>
@@ -814,13 +743,13 @@ export default function ReportDetailScreen() {
 
                     {(report.policeNotes?.length ?? 0) > 0 ? (
                       <>
-                        <Text style={[styles.investigationSubLabel, { marginTop: 12 }]}>Investigation notes</Text>
+                        <Text style={[styles.investigationSubLabel, { marginTop: 12 }]}>Notes</Text>
                         {report.policeNotes!.map((n) => (
                           <View key={n.id} style={styles.noteCard}>
                             <Text style={styles.noteAuthor}>{n.officerName}</Text>
                             <Text style={styles.noteContent}>{n.content}</Text>
                             <Text style={styles.noteMeta}>
-                              {formatEnum(n.noteType)} • {new Date(n.createdAt).toLocaleString()}
+                              {sentenceCase(n.noteType)}, {dateTime(n.createdAt)}
                             </Text>
                           </View>
                         ))}
@@ -833,9 +762,7 @@ export default function ReportDetailScreen() {
 
             <CollapsibleSection
               sectionKey="messages"
-              icon="chatbubbles-outline"
               title="Messages"
-              subtitle="Chat with officers assigned to your case"
               expanded={expanded.messages}
               onToggle={toggleSection}
               summary={messagesSummary}
@@ -869,10 +796,10 @@ export default function ReportDetailScreen() {
                     >
                       <View style={[styles.msgBubble, fromPolice ? styles.msgBubblePolice : styles.msgBubbleYou]}>
                         <Text style={styles.msgSender}>
-                          {fromPolice ? m.senderName : "You"} · {formatEnum(m.senderRole)}
+                          {fromPolice ? m.senderName : "You"}
                         </Text>
                         <Text style={styles.msgBody}>{m.body}</Text>
-                        <Text style={styles.msgTime}>{new Date(m.createdAt).toLocaleString()}</Text>
+                        <Text style={styles.msgTime}>{dateTime(m.createdAt)}</Text>
                       </View>
                     </View>
                   );
@@ -882,7 +809,7 @@ export default function ReportDetailScreen() {
                 <TextInput
                   style={styles.threadInput}
                   placeholder="Write a message…"
-                  placeholderTextColor="#9CA3AF"
+                  placeholderTextColor={ui.textTertiary}
                   value={threadInput}
                   onChangeText={setThreadInput}
                   multiline
@@ -896,9 +823,9 @@ export default function ReportDetailScreen() {
                   activeOpacity={0.85}
                 >
                   {threadSending ? (
-                    <CrimeBookLoader size="small" barColor="#fff" ballColor="#93C5FD" />
+                    <CrimeBookLoader size="small" barColor={ui.onFill} ballColor={ui.onFillSoft} />
                   ) : (
-                    <Ionicons name="send" size={18} color="#FFFFFF" />
+                    <Icon name="send" size={18} color={ui.onFill} />
                   )}
                 </TouchableOpacity>
               </View>
@@ -910,309 +837,119 @@ export default function ReportDetailScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: { paddingHorizontal: 20, paddingBottom: 48, paddingTop: 4 },
-  header: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 20 },
-  title: { fontSize: 20, fontWeight: "700", color: "#111", flex: 1 },
-  centerRow: { paddingVertical: 32, alignItems: "center" },
+const useStyles = themed((ui) => ({
+  container: { paddingHorizontal: 20, paddingBottom: 48 },
   errBox: { marginBottom: 12 },
-  errText: { color: "#B91C1C", fontSize: 14 },
+  errText: { color: ui.danger, fontSize: 16 },
   retry: { marginTop: 8, alignSelf: "flex-start" },
-  retryText: { color: "#2563EB", fontWeight: "600" },
-  accordionOuter: {
-    marginBottom: 12,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: "#E2E8F0",
-    backgroundColor: "#FFFFFF",
-    overflow: "hidden" },
-  accordionHeader: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    gap: 10,
-    paddingHorizontal: 14,
-    paddingVertical: 14,
-    backgroundColor: "#F8FAFC" },
-  accordionSummary: {
-    fontSize: 12,
-    color: "#64748B",
-    marginTop: 6,
-    lineHeight: 17 },
-  accordionBody: {
-    paddingHorizontal: 16,
-    paddingTop: 4,
-    paddingBottom: 16,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: "#E2E8F0",
-    backgroundColor: "#FAFBFC" },
-  sectionHeaderIconWrap: {
-    width: 36,
-    height: 36,
-    borderRadius: 10,
-    backgroundColor: "#EFF6FF",
-    alignItems: "center",
-    justifyContent: "center" },
+  retryText: { color: ui.accent, fontWeight: "600" },
+  accordionOuter: { borderTopWidth: 1, borderTopColor: ui.border },
+  accordionHeader: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 72, paddingVertical: 14 },
+  accordionSummary: { fontSize: 16, color: ui.textSecondary, lineHeight: 23 },
+  accordionBody: { paddingBottom: 24 },
   sectionHeaderText: { flex: 1 },
-  sectionHeaderTitle: { fontSize: 16, fontWeight: "800", color: "#0F172A", letterSpacing: 0.2 },
-  sectionHeaderSubtitle: { fontSize: 12, color: "#64748B", marginTop: 4, lineHeight: 17 },
-  statusBadgeLarge: {
-    alignSelf: "flex-start",
-    backgroundColor: "#DBEAFE",
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: 12,
-    marginBottom: 14 },
-  statusBadgeLargeText: { fontSize: 15, fontWeight: "800", color: "#1D4ED8" },
-  mutedInline: { fontSize: 13, color: "#94A3B8", marginBottom: 8 },
-  historyRow: { marginBottom: 12 },
-  historyMeta: { fontSize: 11, color: "#94A3B8" },
-  historyLine: { fontSize: 14, color: "#0F172A", fontWeight: "600", marginTop: 2 },
-  historyNotes: { fontSize: 12, color: "#64748B", marginTop: 4 },
-  reportTitle: { fontSize: 18, fontWeight: "700", color: "#0F172A", marginBottom: 6 },
-  reportCategory: { fontSize: 14, color: "#64748B", marginBottom: 4 },
+  sectionHeaderTitle: { fontSize: 24, lineHeight: 30, fontFamily: HEADING_FONT, color: ui.text },
   divider: {
     height: StyleSheet.hairlineWidth,
-    backgroundColor: "#CBD5E1",
+    backgroundColor: ui.borderStrong,
     marginVertical: 14 },
-  subheading: {
-    fontSize: 11,
-    fontWeight: "800",
-    color: "#64748B",
-    textTransform: "uppercase",
-    letterSpacing: 0.6,
-    marginBottom: 8 },
-  mergedDivider: {
-    height: StyleSheet.hairlineWidth,
-    backgroundColor: "#CBD5E1",
-    marginVertical: 18 },
-  mergedHint: { fontSize: 12, color: "#64748B", marginBottom: 10 },
-  row: { flexDirection: "row", justifyContent: "space-between", gap: 12, alignItems: "flex-start", marginBottom: 10 },
-  rowLabel: { fontSize: 13, color: "#64748B", flex: 1 },
-  rowValue: { fontSize: 13, color: "#0F172A", fontWeight: "600", flex: 1, textAlign: "right" },
-  bodyText: { fontSize: 14, color: "#334155", lineHeight: 22, marginBottom: 8 },
+  subheading: { fontSize: 17, fontWeight: "700", color: ui.text, marginBottom: 8 },
+  mergedDivider: { height: 24 },
+  row: { flexDirection: "row", gap: 16, paddingVertical: 11, borderTopWidth: 1, borderTopColor: ui.border },
+  rowLabel: { fontSize: 16, lineHeight: 23, color: ui.textSecondary, flex: 2 },
+  rowValue: { fontSize: 16, lineHeight: 23, color: ui.text, fontWeight: "600", flex: 3 },
+  bodyText: { fontSize: 16, color: ui.text, lineHeight: 23, marginBottom: 8 },
   coords: {
-    fontSize: 12,
-    color: "#64748B",
-    fontFamily: Platform.select({ ios: "Menlo", android: "monospace" }),
+    fontSize: 14,
+    color: ui.textSecondary,
     marginBottom: 12 },
-  mapContainer: {
-    height: 200,
-    borderRadius: 14,
-    overflow: "hidden",
-    borderWidth: 1,
-    borderColor: "#E2E8F0" },
+  mapContainer: { height: 200, marginBottom: 12 },
   map: { flex: 1 },
-  mapBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-    alignSelf: "flex-start",
-    marginTop: 14,
-    backgroundColor: "#2563EB",
-    paddingHorizontal: 16,
-    paddingVertical: 11,
-    borderRadius: 12,
-    gap: 6 },
-  mapBtnIcon: { marginTop: 1 },
-  mapBtnText: { color: "#fff", fontWeight: "700", fontSize: 14 },
-  description: { fontSize: 15, color: "#334155", lineHeight: 24 },
-  muted: { fontSize: 14, color: "#94A3B8" },
+  description: { fontSize: 17, color: ui.text, lineHeight: 26 },
+  muted: { fontSize: 16, color: ui.textTertiary },
   previewCard: {
     marginBottom: 16,
     paddingBottom: 4 },
-  previewFileName: { fontSize: 13, fontWeight: "700", color: "#0F172A" },
-  previewMeta: { fontSize: 11, color: "#64748B", marginTop: 4, marginBottom: 8 },
+  previewFileName: { fontSize: 15, fontWeight: "700", color: ui.text },
+  previewMeta: { fontSize: 13, color: ui.textSecondary, marginTop: 4, marginBottom: 8 },
   imagePreview: {
     width: "100%",
     height: 200,
-    borderRadius: 12,
-    backgroundColor: "#E2E8F0" },
+    backgroundColor: ui.surfaceFaint },
   videoPreview: {
     width: "100%",
     height: 220,
-    borderRadius: 12,
-    backgroundColor: "#0F172A" },
-  audioBtn: {
-    marginTop: 4,
-    borderWidth: 1,
-    borderColor: "#BFDBFE",
-    backgroundColor: "#EFF6FF",
-    borderRadius: 12,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10 },
-  audioBtnText: { color: "#1D4ED8", fontSize: 14, fontWeight: "600" },
-  openBtn: {
-    alignSelf: "flex-start",
-    marginTop: 8,
-    borderWidth: 1,
-    borderColor: "#E2E8F0",
-    borderRadius: 999,
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    backgroundColor: "#F8FAFC" },
-  openBtnText: { color: "#334155", fontSize: 13, fontWeight: "600" },
-  investigationSubLabel: {
-    fontSize: 13,
-    fontWeight: "800",
-    color: "#0F172A",
-    marginBottom: 6 },
-  investigationSubHint: { fontSize: 12, color: "#64748B", marginBottom: 12 },
-  tagsWrap: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  tagChip: { backgroundColor: "#EFF6FF", borderRadius: 999, paddingHorizontal: 10, paddingVertical: 6 },
-  tagText: { fontSize: 12, color: "#1E40AF", fontWeight: "600" },
-  noteCard: {
-    borderWidth: 1,
-    borderColor: "#E2E8F0",
-    backgroundColor: "#FFFFFF",
-    borderRadius: 12,
-    padding: 12,
-    marginBottom: 10 },
-  noteAuthor: { fontSize: 13, fontWeight: "700", color: "#0F172A" },
-  noteContent: { fontSize: 14, color: "#334155", marginTop: 8, lineHeight: 22 },
-  noteMeta: { fontSize: 11, color: "#64748B", marginTop: 10 },
-  threadHint: { fontSize: 12, color: "#64748B", marginBottom: 10, lineHeight: 18 },
-  threadError: { fontSize: 12, color: "#B91C1C", marginBottom: 8 },
+    backgroundColor: ui.fill },
+  audioBtn: { backgroundColor: ui.surfaceFaint, paddingHorizontal: 16, minHeight: 52, flexDirection: "row", alignItems: "center", gap: 12 },
+  audioBtnText: { color: ui.accent, fontSize: 16, fontWeight: "600" },
+  openBtn: { backgroundColor: ui.surfaceFaint, paddingHorizontal: 16, minHeight: 48, justifyContent: "center", alignSelf: "flex-start" },
+  openBtnText: { color: ui.text, fontSize: 15, fontWeight: "600" },
+  investigationSubLabel: { fontSize: 17, fontWeight: "700", color: ui.text, marginBottom: 8 },
+  tagsWrap: { gap: 4 },
+  tagChip: {},
+  tagText: { fontSize: 16, color: ui.text, lineHeight: 24 },
+  noteCard: { borderLeftWidth: 4, borderLeftColor: ui.line, paddingLeft: 14, marginBottom: 18 },
+  noteAuthor: { fontSize: 15, fontWeight: "700", color: ui.text },
+  noteContent: { fontSize: 16, color: ui.text, marginTop: 8, lineHeight: 23 },
+  noteMeta: { fontSize: 13, color: ui.textSecondary, marginTop: 10 },
+  threadHint: { fontSize: 16, color: ui.textSecondary, marginBottom: 14, lineHeight: 23 },
+  threadError: { fontSize: 14, color: ui.danger, marginBottom: 8 },
   threadList: { marginBottom: 12 },
   msgRow: { marginBottom: 8, flexDirection: "row" },
   msgRowYou: { justifyContent: "flex-end" },
   msgRowPolice: { justifyContent: "flex-start" },
   msgBubble: {
     maxWidth: "88%",
-    borderRadius: 12,
     paddingHorizontal: 12,
     paddingVertical: 10 },
-  msgBubbleYou: { backgroundColor: "#DBEAFE", borderWidth: 1, borderColor: "#BFDBFE" },
-  msgBubblePolice: { backgroundColor: "#F1F5F9", borderWidth: 1, borderColor: "#E2E8F0" },
-  msgSender: { fontSize: 11, fontWeight: "700", color: "#475569", marginBottom: 4 },
-  msgBody: { fontSize: 14, color: "#0F172A", lineHeight: 20 },
-  msgTime: { fontSize: 10, color: "#94A3B8", marginTop: 6 },
+  msgBubbleYou: { backgroundColor: ui.accentSoft },
+  msgBubblePolice: { backgroundColor: ui.surfaceFaint },
+  msgSender: { fontSize: 14, fontWeight: "700", color: ui.textSecondary, marginBottom: 4 },
+  msgBody: { fontSize: 16, color: ui.text, lineHeight: 23 },
+  msgTime: { fontSize: 13, color: ui.textTertiary, marginTop: 6 },
   threadComposer: { flexDirection: "row", alignItems: "flex-end", gap: 8 },
-  threadInput: {
-    flex: 1,
-    minHeight: 44,
-    maxHeight: 120,
-    borderWidth: 1,
-    borderColor: "#E2E8F0",
-    borderRadius: 12,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    fontSize: 14,
-    color: "#0F172A",
-    backgroundColor: "#FFFFFF" },
-  threadSendBtn: {
-    width: 44,
-    height: 44,
-    borderRadius: 12,
-    backgroundColor: "#2563EB",
-    alignItems: "center",
-    justifyContent: "center" },
+  threadInput: { flex: 1, minHeight: 52, maxHeight: 120, backgroundColor: ui.surfaceFaint, borderBottomWidth: 2, borderBottomColor: ui.borderStrong, paddingHorizontal: 14, paddingVertical: 14, fontSize: 17, color: ui.text },
+  threadSendBtn: { width: 52, height: 52, backgroundColor: ui.fill, alignItems: "center", justifyContent: "center" },
   threadSendBtnDisabled: { opacity: 0.6 },
   socialActionRow: {
     flexDirection: "row",
     gap: 12,
     marginTop: 8,
     marginBottom: 4 },
-  voteBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: "#EFF6FF",
-    borderWidth: 1,
-    borderColor: "#BFDBFE",
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    borderRadius: 12,
-    gap: 8,
-    minWidth: 90,
-    justifyContent: "center" },
-  voteBtnActive: {
-    backgroundColor: "#1D4ED8",
-    borderColor: "#1D4ED8" },
-  voteBtnActiveDown: {
-    backgroundColor: "#B91C1C",
-    borderColor: "#B91C1C" },
-  voteBtnText: {
-    fontSize: 14,
-    fontWeight: "700",
-    color: "#1D4ED8" },
+  voteBtn: { flex: 1, flexDirection: "row", alignItems: "center", backgroundColor: ui.surfaceFaint, paddingHorizontal: 18, minHeight: 56, gap: 12 },
+  voteBtnActive: { backgroundColor: ui.fill },
+  voteBtnActiveDown: { backgroundColor: ui.sos },
+  voteBtnText: { fontSize: 18, fontWeight: "700", color: ui.text },
   voteBtnTextActive: {
-    color: "#fff" },
+    color: ui.onFill },
   commentComposer: {
     flexDirection: "row",
     alignItems: "flex-end",
     gap: 8,
     marginBottom: 16 },
-  commentInput: {
-    flex: 1,
-    minHeight: 44,
-    maxHeight: 120,
-    borderWidth: 1,
-    borderColor: "#E2E8F0",
-    borderRadius: 12,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    fontSize: 14,
-    color: "#0F172A",
-    backgroundColor: "#FFFFFF" },
-  commentSendBtn: {
-    width: 44,
-    height: 44,
-    borderRadius: 12,
-    backgroundColor: "#2563EB",
-    alignItems: "center",
-    justifyContent: "center" },
-  commentSendBtnDisabled: {
-    backgroundColor: "#94A3B8" },
+  commentInput: { flex: 1, minHeight: 52, maxHeight: 120, backgroundColor: ui.surfaceFaint, borderBottomWidth: 2, borderBottomColor: ui.borderStrong, paddingHorizontal: 14, paddingVertical: 14, fontSize: 17, color: ui.text },
+  commentSendBtn: { width: 52, height: 52, backgroundColor: ui.fill, alignItems: "center", justifyContent: "center" },
+  commentSendBtnDisabled: { backgroundColor: ui.fillDisabled },
   commentList: {
     marginTop: 4 },
-  commentCard: {
-    backgroundColor: "#FFFFFF",
-    borderRadius: 12,
-    padding: 12,
-    marginBottom: 10,
-    borderWidth: 1,
-    borderColor: "#F1F5F9",
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 2,
-    elevation: 2 },
+  commentCard: { borderTopWidth: 1, borderTopColor: ui.border, paddingVertical: 14 },
   commentHeader: {
     flexDirection: "row",
     alignItems: "center",
     gap: 10,
     marginBottom: 8 },
-  commentAvatar: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: "#E2E8F0" },
-  commentAvatarPlaceholder: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: "#E0E7FF",
-    alignItems: "center",
-    justifyContent: "center" },
-  commentAvatarText: {
-    fontSize: 14,
-    fontWeight: "700",
-    color: "#4338CA" },
+  commentAvatar: { width: 36, height: 36 },
+  commentAvatarPlaceholder: { width: 36, height: 36, backgroundColor: ui.fillAlt, alignItems: "center", justifyContent: "center" },
+  commentAvatarText: { fontSize: 17, fontWeight: "700", color: ui.onFill },
   commentUser: {
-    fontSize: 13,
+    fontSize: 15,
     fontWeight: "700",
-    color: "#0F172A" },
+    color: ui.text },
   commentDate: {
-    fontSize: 11,
-    color: "#94A3B8" },
-  commentContent: {
-    fontSize: 14,
-    color: "#334155",
-    lineHeight: 20 },
-  noComments: {
-    textAlign: "center",
     fontSize: 13,
-    color: "#94A3B8",
-    marginTop: 12,
-    fontStyle: "italic" } });
+    color: ui.textTertiary },
+  commentContent: {
+    fontSize: 16,
+    color: ui.text,
+    lineHeight: 23 },
+  noComments: { fontSize: 16, color: ui.textSecondary } }));

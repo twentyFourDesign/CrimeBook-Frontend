@@ -1,15 +1,19 @@
 import { Pressable, StyleSheet } from "react-native";
 import { useRouter, type Href } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
+import { Icon } from "./Icon";
+import { useTheme } from "../../theme/ThemeContext";
 
 type Props = {
   /** When `router.canGoBack()` is false (e.g. after `replace`), navigate here instead of calling `back()`. */
   fallbackHref?: Href;
+  /** For use on top of a map */
+  solid?: boolean;
 };
 
 /** Shared back control — use with Stack so iOS edge swipe + this stay aligned. */
-export function ScreenBackButton({ fallbackHref }: Props) {
+export function ScreenBackButton({ fallbackHref, solid }: Props) {
   const router = useRouter();
+  const { colors } = useTheme();
   const onPress = () => {
     if (router.canGoBack()) {
       router.back();
@@ -22,23 +26,16 @@ export function ScreenBackButton({ fallbackHref }: Props) {
   return (
     <Pressable
       onPress={onPress}
-      style={styles.backBtn}
-      hitSlop={12}
+      style={[styles.btn, solid && { backgroundColor: colors.bg, marginLeft: 0 }]}
+      hitSlop={6}
       accessibilityRole="button"
       accessibilityLabel="Go back"
     >
-      <Ionicons name="chevron-back" size={22} color="#111" />
+      <Icon name="arrow-back" size={24} color={colors.text} />
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  backBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 10,
-    backgroundColor: "#F0F4FF",
-    justifyContent: "center",
-    alignItems: "center",
-  },
+  btn: { width: 44, height: 44, marginLeft: -10, justifyContent: "center", alignItems: "center" },
 });

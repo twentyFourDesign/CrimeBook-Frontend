@@ -1,19 +1,11 @@
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  ScrollView,
-  TextInput,
-  Alert,
-  Image } from "react-native";
-import { CrimeBookLoader } from "../../src/components/common/CrimeBookLoader";
-import { LoadingState } from "../../src/components/common/LoadingState";
+import { View, TouchableOpacity, ScrollView, Alert, Image } from "react-native";
+import { Slab } from "../../src/components/common/Slab";
+import { Text, TextInput } from "../../src/components/common/Text";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import * as ImagePicker from "expo-image-picker";
 import { StatusBar } from "expo-status-bar";
-import { Ionicons } from "@expo/vector-icons";
+import { Icon } from "../../src/components/common/Icon";
 import { useReportDraft } from "../../src/report/ReportDraftContext";
 import { ReportProgress } from "../../src/report/ReportProgress";
 import { uploadCrimeMediaFile } from "../../src/auth/api";
@@ -21,10 +13,14 @@ import { ReportScreenHeader } from "../../src/components/report/ReportScreenHead
 import { ReportContinueButton } from "../../src/components/report/ReportContinueButton";
 import { ReportFooter } from "../../src/components/report/ReportFooter";
 import { useReportScreenLayout } from "../../src/report/reportScreenLayout";
+import { themed } from "../../src/theme/themed";
+import { useTheme } from "../../src/theme/ThemeContext";
 
 const MAX_FILES = 8;
 
 export default function ReportStep5() {
+  const styles = useStyles();
+  const { colors: ui } = useTheme();
   const router = useRouter();
   const layout = useReportScreenLayout();
   const { draft, updateDraft, setDraft } = useReportDraft();
@@ -98,52 +94,22 @@ export default function ReportStep5() {
 
   return (
     <View style={styles.wrapper}>
-      <StatusBar style="dark" />
+      <StatusBar style="auto" />
       <ScrollView
         contentContainerStyle={layout.scrollContentStyle}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
-        <ReportScreenHeader step={5} />
+        <ReportScreenHeader step={5} title="Add photos or video" />
 
         <ReportProgress currentStep={5} />
-
-        <Text style={styles.sectionTitle}>Evidence (optional)</Text>
         <Text style={styles.sectionDesc}>
-          Photos and videos are uploaded securely, then linked to your report.
+          You can skip this step.
         </Text>
 
         <View style={styles.uploadRow}>
-          <TouchableOpacity
-            style={[styles.uploadCard, busy && styles.uploadDisabled]}
-            activeOpacity={0.85}
-            disabled={busy}
-            onPress={() => addFromPicker("camera")}
-          >
-            {busy ? (
-              <CrimeBookLoader size="medium" />
-            ) : (
-              <>
-                <Ionicons name="camera-outline" size={36} color="#2563EB" style={styles.uploadIcon} />
-                <Text style={styles.uploadLabel}>Take photo / video</Text>
-              </>
-            )}
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={[styles.uploadCard, busy && styles.uploadDisabled]}
-            activeOpacity={0.85}
-            disabled={busy}
-            onPress={() => addFromPicker("library")}
-          >
-            {busy ? (
-              <CrimeBookLoader size="medium" />
-            ) : (
-              <>
-                <Ionicons name="images-outline" size={36} color="#2563EB" style={styles.uploadIcon} />
-                <Text style={styles.uploadLabel}>Library</Text>
-              </>
-            )}
-          </TouchableOpacity>
+          <Slab tall label="Take one now" icon="camera" onPress={() => addFromPicker("camera")} busy={busy} style={{ flex: 1 }} labelSize={20} />
+          <Slab tall tone="quiet" label="Choose from phone" icon="images" onPress={() => addFromPicker("library")} busy={busy} style={{ flex: 1 }} labelSize={20} />
         </View>
 
         {draft.media.length > 0 && (
@@ -152,24 +118,23 @@ export default function ReportStep5() {
               <View key={`${m.path}-${i}`} style={styles.thumbWrap}>
                 {m.mimeType.startsWith("video/") ? (
                   <View style={styles.videoPlaceholder}>
-                    <Ionicons name="videocam" size={28} color="#93C5FD" />
+                    <Icon name="videocam" size={28} color={ui.onFill} />
                   </View>
                 ) : (
                   <Image source={{ uri: m.url }} style={styles.thumb} />
                 )}
                 <TouchableOpacity style={styles.removeX} onPress={() => removeAt(i)} hitSlop={8}>
-                  <Ionicons name="close" size={16} color="#fff" />
+                  <Icon name="close" size={16} color={ui.onFill} />
                 </TouchableOpacity>
               </View>
             ))}
           </View>
         )}
 
-        <Text style={styles.fieldLabel}>Notes</Text>
+        <Text style={styles.fieldLabel}>What do they show?</Text>
         <TextInput
           style={styles.input}
-          placeholder="Optional: describe evidence"
-          placeholderTextColor="#BBB"
+          accessibilityLabel="What do they show?"
           value={note}
           onChangeText={setNote}
           multiline
@@ -188,54 +153,14 @@ export default function ReportStep5() {
   );
 }
 
-const styles = StyleSheet.create({
-  wrapper: { flex: 1, backgroundColor: "#fff" },
-  sectionTitle: { fontSize: 18, fontWeight: "700", color: "#111", marginBottom: 4 },
-  sectionDesc: { fontSize: 13, color: "#888", marginBottom: 20 },
-  uploadRow: { flexDirection: "row", gap: 16, marginBottom: 16 },
-  uploadCard: {
-    flex: 1,
-    minHeight: 120,
-    backgroundColor: "#F8FAFF",
-    borderRadius: 16,
-    justifyContent: "center",
-    alignItems: "center",
-    borderWidth: 1.5,
-    borderColor: "#E2E8F0",
-    borderStyle: "dashed" },
-  uploadDisabled: { opacity: 0.6 },
-  uploadIcon: { marginBottom: 10 },
-  uploadLabel: { fontSize: 13, fontWeight: "600", color: "#555", textAlign: "center" },
+const useStyles = themed((ui) => ({
+  wrapper: { flex: 1, backgroundColor: ui.bg },
+  sectionDesc: { fontSize: 17, lineHeight: 25, color: ui.textSecondary, marginBottom: 20 },
+  uploadRow: { flexDirection: "row", gap: 4, marginHorizontal: -20, marginBottom: 24 },
   thumbRow: { flexDirection: "row", flexWrap: "wrap", gap: 10, marginBottom: 16 },
   thumbWrap: { position: "relative" },
-  thumb: { width: 72, height: 72, borderRadius: 10, backgroundColor: "#E2E8F0" },
-  videoPlaceholder: {
-    width: 72,
-    height: 72,
-    borderRadius: 10,
-    backgroundColor: "#1E293B",
-    justifyContent: "center",
-    alignItems: "center" },
-  removeX: {
-    position: "absolute",
-    top: -6,
-    right: -6,
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    backgroundColor: "#DC2626",
-    justifyContent: "center",
-    alignItems: "center" },
-  fieldLabel: { fontSize: 13, fontWeight: "600", color: "#333", marginBottom: 8 },
-  input: {
-    borderWidth: 1,
-    borderColor: "#E2E8F0",
-    borderRadius: 10,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    fontSize: 14,
-    color: "#111",
-    minHeight: 80,
-    textAlignVertical: "top",
-    marginBottom: 28,
-    backgroundColor: "#FAFAFA" } });
+  thumb: { width: 88, height: 88, backgroundColor: ui.surfaceFaint },
+  videoPlaceholder: { width: 88, height: 88, backgroundColor: ui.fill, justifyContent: "center", alignItems: "center" },
+  removeX: { position: "absolute", top: 0, right: 0, width: 30, height: 30, backgroundColor: ui.fill, justifyContent: "center", alignItems: "center" },
+  fieldLabel: { fontSize: 17, fontWeight: "700", color: ui.text, marginBottom: 8 },
+  input: { backgroundColor: ui.surfaceFaint, borderBottomWidth: 2, borderBottomColor: ui.borderStrong, padding: 14, fontSize: 17, lineHeight: 25, color: ui.text, minHeight: 100, textAlignVertical: "top" } }));

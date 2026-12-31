@@ -1,7 +1,6 @@
 import { Redirect } from "expo-router";
 import { View } from "react-native";
 import { CrimeBookLoader } from "../src/components/common/CrimeBookLoader";
-import { LoadingState } from "../src/components/common/LoadingState";
 import { useAuth } from "../src/auth/AuthContext";
 import { getPostAuthRoute } from "../src/auth/routing";
 

@@ -1,6 +1,5 @@
 import { Redirect, Stack } from "expo-router";
 import { View } from "react-native";
-import { CrimeBookLoader } from "../../src/components/common/CrimeBookLoader";
 import { LoadingState } from "../../src/components/common/LoadingState";
 import { useAuth } from "../../src/auth/AuthContext";
 import { SosWatcherOverlay } from "../../src/components/police/SosWatcherOverlay";
@@ -19,8 +18,8 @@ export default function PoliceLayout() {
 
   return (
     <View style={{ flex: 1 }}>
-      <Stack screenOptions={{ headerShown: false, gestureEnabled: true, animation: "slide_from_right" }} />
       <SosWatcherOverlay />
+      <Stack screenOptions={{ headerShown: false, gestureEnabled: true, animation: "slide_from_right" }} />
     </View>
   );
 }

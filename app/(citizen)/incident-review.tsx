@@ -1,8 +1,14 @@
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Image } from "react-native";
+import { View, ScrollView } from "react-native";
+import { Text } from "../../src/components/common/Text";
 import { StatusBar } from "expo-status-bar";
 import { ScreenBackButton } from "../../src/components/common/ScreenBackButton";
+import { Icon } from "../../src/components/common/Icon";
+import { themed } from "../../src/theme/themed";
+import { useTheme } from "../../src/theme/ThemeContext";
 
 export default function IncidentReview() {
+  const styles = useStyles();
+  const { colors: ui } = useTheme();
   return (
     <View style={styles.wrapper}>
       <StatusBar style="dark" />
@@ -23,7 +29,7 @@ export default function IncidentReview() {
         {/* Incident Title Card */}
         <View style={styles.titleCard}>
           <View style={styles.incidentIconBox}>
-            <Text style={{ fontSize: 20 }}>🔒</Text>
+            <Icon name="lock-closed" size={22} color={ui.danger} />
           </View>
           <View>
             <Text style={styles.incidentTitle}>Armed Robbery</Text>
@@ -34,23 +40,23 @@ export default function IncidentReview() {
         {/* Location */}
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
-            <Text style={styles.sectionIcon}>📍</Text>
+            <Icon name="location" size={16} color={ui.accent} />
             <Text style={styles.sectionTitle}>Location</Text>
           </View>
           {/* Map Placeholder */}
           <View style={styles.mapPlaceholder}>
-            <Text style={styles.mapText}>🗺️</Text>
+            <Icon name="map-outline" size={48} color={ui.accent} />
           </View>
           <View style={styles.locationRow}>
-            <Text style={styles.locationText}>📍 Main St & 5th Ave</Text>
-            <Text style={styles.timeText}>🕐 8 min ago</Text>
+            <Text style={styles.locationText}><Icon name="location-outline" size={12} /> Main St & 5th Ave</Text>
+            <Text style={styles.timeText}><Icon name="time-outline" size={12} /> 8 min ago</Text>
           </View>
         </View>
 
         {/* Description */}
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
-            <Text style={styles.sectionIcon}>📋</Text>
+            <Icon name="document-text" size={16} color={ui.accent} />
             <Text style={styles.sectionTitle}>Description</Text>
           </View>
           <Text style={styles.descText}>
@@ -61,19 +67,19 @@ export default function IncidentReview() {
         {/* Evidence */}
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
-            <Text style={styles.sectionIcon}>📷</Text>
+            <Icon name="camera" size={16} color={ui.accent} />
             <Text style={styles.sectionTitle}>Evidence</Text>
           </View>
           <View style={styles.evidenceRow}>
-            <View style={styles.evidenceBox}><Text style={{ fontSize: 28 }}>📷</Text></View>
-            <View style={styles.evidenceBox}><Text style={{ fontSize: 28 }}>📷</Text></View>
+            <View style={styles.evidenceBox}><Icon name="camera-outline" size={28} color={ui.accent} /></View>
+            <View style={styles.evidenceBox}><Icon name="camera-outline" size={28} color={ui.accent} /></View>
           </View>
         </View>
 
         {/* Anonymous Reporter */}
         <View style={styles.reporterRow}>
           <View style={styles.reporterLeft}>
-            <Text style={{ fontSize: 18 }}>👤</Text>
+            <Icon name="person" size={18} color={ui.textSecondary} />
             <Text style={styles.reporterText}>Anonymous Reporter</Text>
           </View>
           <Text style={styles.reporterConfidence}>● 72%</Text>
@@ -84,32 +90,30 @@ export default function IncidentReview() {
   );
 }
 
-const styles = StyleSheet.create({
-  wrapper: { flex: 1, backgroundColor: '#F8FAFF' },
+const useStyles = themed((ui) => ({
+  wrapper: { flex: 1, backgroundColor: ui.surfaceFaint },
   container: { paddingHorizontal: 20, paddingTop: 52, paddingBottom: 32 },
   header: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 16 },
-  heading: { fontSize: 17, fontWeight: '700', color: '#111', flex: 1 },
-  reportNo: { fontSize: 12, color: '#888' },
-  pendingBadge: { backgroundColor: '#FEF9C3', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 20 },
-  pendingText: { fontSize: 11, fontWeight: '700', color: '#CA8A04' },
-  titleCard: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#fff', borderRadius: 14, padding: 16, marginBottom: 16, shadowColor: '#000', shadowOpacity: 0.04, shadowRadius: 6, elevation: 2 },
-  incidentIconBox: { width: 44, height: 44, borderRadius: 10, backgroundColor: '#FEE2E2', justifyContent: 'center', alignItems: 'center' },
-  incidentTitle: { fontSize: 15, fontWeight: '700', color: '#111' },
-  incidentMeta: { fontSize: 12, color: '#888', marginTop: 2 },
-  section: { backgroundColor: '#fff', borderRadius: 14, padding: 16, marginBottom: 14, shadowColor: '#000', shadowOpacity: 0.04, shadowRadius: 6, elevation: 2 },
+  heading: { fontSize: 18, fontWeight: '700', color: ui.text, flex: 1 },
+  reportNo: { fontSize: 14, color: ui.textSecondary },
+  pendingBadge: { backgroundColor: ui.warningBg, paddingHorizontal: 10, paddingVertical: 4, },
+  pendingText: { fontSize: 13, fontWeight: '700', color: ui.warning },
+  titleCard: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: ui.surface, padding: 16, marginBottom: 16, },
+  incidentIconBox: { width: 44, height: 44, backgroundColor: ui.dangerBg, justifyContent: 'center', alignItems: 'center' },
+  incidentTitle: { fontSize: 16, fontWeight: '700', color: ui.text },
+  incidentMeta: { fontSize: 14, color: ui.textSecondary, marginTop: 2 },
+  section: { backgroundColor: ui.surface, padding: 16, marginBottom: 14, },
   sectionHeader: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 12 },
-  sectionIcon: { fontSize: 15 },
-  sectionTitle: { fontSize: 14, fontWeight: '700', color: '#111' },
-  mapPlaceholder: { height: 140, backgroundColor: '#E8F0FE', borderRadius: 10, justifyContent: 'center', alignItems: 'center', marginBottom: 10 },
-  mapText: { fontSize: 48 },
+  sectionTitle: { fontSize: 16, fontWeight: '700', color: ui.text },
+  mapPlaceholder: { height: 140, backgroundColor: ui.surfaceFaint, justifyContent: 'center', alignItems: 'center', marginBottom: 10 },
   locationRow: { flexDirection: 'row', justifyContent: 'space-between' },
-  locationText: { fontSize: 12, color: '#555' },
-  timeText: { fontSize: 12, color: '#888' },
-  descText: { fontSize: 13, color: '#444', lineHeight: 21 },
+  locationText: { fontSize: 14, color: ui.textSecondary },
+  timeText: { fontSize: 14, color: ui.textSecondary },
+  descText: { fontSize: 15, color: ui.text, lineHeight: 22 },
   evidenceRow: { flexDirection: 'row', gap: 12 },
-  evidenceBox: { width: 80, height: 80, backgroundColor: '#F0F4FF', borderRadius: 12, justifyContent: 'center', alignItems: 'center' },
-  reporterRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: '#fff', borderRadius: 14, padding: 16, shadowColor: '#000', shadowOpacity: 0.04, shadowRadius: 6, elevation: 2 },
+  evidenceBox: { width: 80, height: 80, backgroundColor: ui.surfaceFaint, justifyContent: 'center', alignItems: 'center' },
+  reporterRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: ui.surface, padding: 16, },
   reporterLeft: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  reporterText: { fontSize: 13, fontWeight: '600', color: '#333' },
-  reporterConfidence: { fontSize: 13, color: '#22C55E', fontWeight: '600' },
-});
+  reporterText: { fontSize: 15, fontWeight: '600', color: ui.text },
+  reporterConfidence: { fontSize: 15, color: ui.success, fontWeight: '600' },
+}));

@@ -1,6 +1,8 @@
 import React from "react";
-import { StyleSheet, Text, View, ViewStyle } from "react-native";
+import { View, ViewStyle } from "react-native";
+import { Text } from "./Text";
 import { CrimeBookLoader } from "./CrimeBookLoader";
+import { themed } from "../../theme/themed";
 
 type Props = {
   message?: string;
@@ -21,6 +23,7 @@ export function LoadingState({
   barColor,
   ballColor,
 }: Props) {
+  const styles = useStyles();
   const content = (
     <View style={[styles.inner, inline && styles.inline, style]}>
       <CrimeBookLoader size={size} barColor={barColor} ballColor={ballColor} />
@@ -35,14 +38,8 @@ export function LoadingState({
   return content;
 }
 
-const styles = StyleSheet.create({
-  fullScreen: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: "#F8FAFF",
-    paddingHorizontal: 24,
-  },
+const useStyles = themed((ui) => ({
+  fullScreen: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: ui.bg, paddingHorizontal: 24 },
   inner: {
     alignItems: "center",
     justifyContent: "center",
@@ -55,10 +52,10 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   message: {
-    fontSize: 14,
+    fontSize: 16,
     fontWeight: "600",
-    color: "#64748B",
+    color: ui.textSecondary,
     textAlign: "center",
     marginTop: 4,
   },
-});
+}));

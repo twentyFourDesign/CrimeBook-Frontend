@@ -1,23 +1,23 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import {
-  Alert,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View } from "react-native";
+import { Alert, TouchableOpacity, View } from "react-native";
+import { Text, TextInput } from "../common/Text";
 import { CrimeBookLoader } from "../../../src/components/common/CrimeBookLoader";
 import { LoadingState } from "../../../src/components/common/LoadingState";
-import { Ionicons } from "@expo/vector-icons";
+import { Icon } from "../common/Icon";
 import {
   addSosTrustedContact,
   fetchSosTrustedContacts,
   removeSosTrustedContact,
   type SosTrustedContactItem } from "../../auth/api";
+import { HEADING_FONT } from "../../theme/fonts";
+import { themed } from "../../theme/themed";
+import { useTheme } from "../../theme/ThemeContext";
 
 export function SosTrustedContactsSection() {
+  const styles = useStyles();
+  const { colors: ui } = useTheme();
   const [contacts, setContacts] = useState<SosTrustedContactItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [name, setName] = useState("");
@@ -89,22 +89,17 @@ export function SosTrustedContactsSection() {
 
   return (
     <View style={styles.card}>
-      <View style={styles.headerRow}>
-        <Ionicons name="people-outline" size={20} color="#2563EB" />
-        <Text style={styles.title}>Family & Friends Alerts</Text>
-      </View>
+      <Text style={styles.title}>People we tell</Text>
       <Text style={styles.body}>
-        Add family or friends by email. They do not need a CrimeBook account — they will receive an email with SOS
-        details, a live location track link, and how to download the app. Contacts on CrimeBook also get a push
-        notification.
+        When you start an SOS, we email these people a link that shows where you are. They do not need the app. If they have it, they also get a notification.
       </Text>
 
       <TextInput
         style={styles.input}
         value={name}
         onChangeText={setName}
-        placeholder="Name (optional)"
-        placeholderTextColor="#94A3B8"
+        placeholder="Name"
+        placeholderTextColor={ui.textTertiary}
         autoCapitalize="words"
         editable={!adding}
       />
@@ -114,8 +109,8 @@ export function SosTrustedContactsSection() {
           style={[styles.input, styles.inputFlex]}
           value={email}
           onChangeText={setEmail}
-          placeholder="friend@email.com"
-          placeholderTextColor="#94A3B8"
+          placeholder="name@example.com"
+          placeholderTextColor={ui.textTertiary}
           autoCapitalize="none"
           autoCorrect={false}
           keyboardType="email-address"
@@ -127,7 +122,7 @@ export function SosTrustedContactsSection() {
           disabled={adding}
         >
           {adding ? (
-            <CrimeBookLoader size="small" barColor="#fff" ballColor="#93C5FD" />
+            <CrimeBookLoader size="small" barColor={ui.onFill} ballColor={ui.onFillSoft} />
           ) : (
             <Text style={styles.addBtnText}>Add</Text>
           )}
@@ -137,7 +132,7 @@ export function SosTrustedContactsSection() {
       {loading ? (
         <LoadingState size="small" message="Loading contacts…" />
       ) : contacts.length === 0 ? (
-        <Text style={styles.empty}>No emergency contacts added yet.</Text>
+        <Text style={styles.empty}>You have not added anyone yet.</Text>
       ) : (
         <View style={styles.list}>
           {contacts.map((contact) => (
@@ -148,17 +143,9 @@ export function SosTrustedContactsSection() {
               <View style={styles.contactInfo}>
                 <View style={styles.nameRow}>
                   <Text style={styles.contactName}>{contact.name}</Text>
-                  {contact.onApp ? (
-                    <View style={styles.appBadge}>
-                      <Text style={styles.appBadgeText}>On app</Text>
-                    </View>
-                  ) : (
-                    <View style={styles.emailBadge}>
-                      <Text style={styles.emailBadgeText}>Email alert</Text>
-                    </View>
-                  )}
+                  {null}
                 </View>
-                <Text style={styles.contactEmail}>{contact.email}</Text>
+                <Text style={styles.contactEmail}>{contact.email}{contact.onApp ? ", uses CrimeBook" : ""}</Text>
               </View>
               <TouchableOpacity
                 style={styles.removeBtn}
@@ -166,9 +153,9 @@ export function SosTrustedContactsSection() {
                 disabled={removingId === contact.id}
               >
                 {removingId === contact.id ? (
-                  <CrimeBookLoader size="small" ballColor="#B91C1C" />
+                  <CrimeBookLoader size="small" ballColor={ui.accent} />
                 ) : (
-                  <Ionicons name="trash-outline" size={18} color="#B91C1C" />
+                  <Icon name="trash-outline" size={24} color={ui.danger} />
                 )}
               </TouchableOpacity>
             </View>
@@ -179,77 +166,23 @@ export function SosTrustedContactsSection() {
   );
 }
 
-const styles = StyleSheet.create({
-  card: {
-    backgroundColor: "#F8FAFC",
-    borderRadius: 16,
-    padding: 20,
-    borderWidth: 1,
-    borderColor: "#E2E8F0",
-    gap: 12,
-    marginTop: 20 },
-  headerRow: { flexDirection: "row", alignItems: "center", gap: 8 },
-  title: { fontSize: 16, fontWeight: "800", color: "#0F172A" },
-  body: { fontSize: 13, color: "#64748B", lineHeight: 20 },
-  inputRow: { flexDirection: "row", gap: 8, marginTop: 4 },
-  input: {
-    backgroundColor: "#fff",
-    borderWidth: 1,
-    borderColor: "#CBD5E1",
-    borderRadius: 10,
-    paddingHorizontal: 12,
-    paddingVertical: 12,
-    fontSize: 15,
-    color: "#0F172A" },
-  inputFlex: { flex: 1 },
-  addBtn: {
-    backgroundColor: "#2563EB",
-    borderRadius: 10,
-    paddingHorizontal: 16,
-    justifyContent: "center",
-    alignItems: "center",
-    minWidth: 64 },
+const useStyles = themed((ui) => ({
+  card: { gap: 12, marginTop: 28 },
+  title: { fontSize: 24, lineHeight: 30, fontFamily: HEADING_FONT, color: ui.text },
+  body: { fontSize: 17, color: ui.textSecondary, lineHeight: 25 },
+  inputRow: { flexDirection: "row", gap: 4 },
+  input: { backgroundColor: ui.surfaceFaint, borderBottomWidth: 2, borderBottomColor: ui.borderStrong, paddingHorizontal: 14, paddingVertical: 14, minHeight: 52, fontSize: 17, color: ui.text },
+  inputFlex: { flex: 1, minWidth: 0 },
+  addBtn: { backgroundColor: ui.fill, paddingHorizontal: 20, justifyContent: "center", alignItems: "center", minWidth: 76 },
   addBtnDisabled: { opacity: 0.7 },
-  addBtnText: { color: "#fff", fontWeight: "700", fontSize: 14 },
-  empty: { fontSize: 13, color: "#94A3B8", fontStyle: "italic", marginTop: 4 },
-  list: { gap: 10, marginTop: 4 },
-  contactRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-    backgroundColor: "#fff",
-    borderRadius: 12,
-    padding: 12,
-    borderWidth: 1,
-    borderColor: "#E2E8F0" },
-  avatar: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: "#DBEAFE",
-    alignItems: "center",
-    justifyContent: "center" },
-  avatarText: { color: "#1D4ED8", fontWeight: "800", fontSize: 14 },
+  addBtnText: { color: ui.onFill, fontWeight: "700", fontSize: 18 },
+  empty: { fontSize: 17, color: ui.textSecondary },
+  list: { marginTop: 4 },
+  contactRow: { flexDirection: "row", alignItems: "center", gap: 14, borderTopWidth: 1, borderTopColor: ui.border, paddingVertical: 14 },
+  avatar: { width: 48, height: 48, backgroundColor: ui.fillAlt, alignItems: "center", justifyContent: "center" },
+  avatarText: { color: ui.onFill, fontWeight: "700", fontSize: 22 },
   contactInfo: { flex: 1 },
   nameRow: { flexDirection: "row", alignItems: "center", gap: 6, flexWrap: "wrap" },
-  contactName: { fontSize: 14, fontWeight: "700", color: "#0F172A" },
-  contactEmail: { fontSize: 12, color: "#64748B", marginTop: 2 },
-  appBadge: {
-    backgroundColor: "#DCFCE7",
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 6 },
-  appBadgeText: { fontSize: 10, fontWeight: "700", color: "#15803D" },
-  emailBadge: {
-    backgroundColor: "#DBEAFE",
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 6 },
-  emailBadgeText: { fontSize: 10, fontWeight: "700", color: "#1D4ED8" },
-  removeBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 10,
-    backgroundColor: "#FEF2F2",
-    alignItems: "center",
-    justifyContent: "center" } });
+  contactName: { fontSize: 18, fontWeight: "700", color: ui.text },
+  contactEmail: { fontSize: 16, lineHeight: 23, color: ui.textSecondary },
+  removeBtn: { width: 48, height: 48, alignItems: "center", justifyContent: "center" } }));

@@ -1,14 +1,9 @@
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  TextInput,
-  ScrollView,
-  Alert,
-  Image } from "react-native";
+import { View, TouchableOpacity, ScrollView, Alert, Image } from "react-native";
+import { Slab } from "../../../src/components/common/Slab";
+import { ReportProgress } from "../../../src/report/ReportProgress";
+import { ReportScreenHeader } from "../../../src/components/report/ReportScreenHeader";
+import { Text, TextInput } from "../../../src/components/common/Text";
 import { CrimeBookLoader } from "../../../src/components/common/CrimeBookLoader";
-import { LoadingState } from "../../../src/components/common/LoadingState";
 import { useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import * as ImagePicker from "expo-image-picker";
@@ -16,7 +11,10 @@ import { useState } from "react";
 import { useVerificationDraft } from "../../../src/verification/VerificationDraftContext";
 import type { IdDocumentType } from "../../../src/auth/types";
 import { uploadCrimeMediaFile } from "../../../src/auth/api";
-import { ScreenBackButton } from "../../../src/components/common/ScreenBackButton";
+import { Icon } from "../../../src/components/common/Icon";
+import { themed } from "../../../src/theme/themed";
+import { useTheme } from "../../../src/theme/ThemeContext";
+import { HEADING_FONT } from "../../../src/theme/fonts";
 
 const DOC_TYPES: { key: IdDocumentType; label: string }[] = [
   { key: "national_id", label: "National ID" },
@@ -25,6 +23,8 @@ const DOC_TYPES: { key: IdDocumentType; label: string }[] = [
 ];
 
 export default function CitizenStep1() {
+  const styles = useStyles();
+  const { colors: ui } = useTheme();
   const router = useRouter();
   const { draft, setDraft } = useVerificationDraft();
   const [uploading, setUploading] = useState(false);
@@ -73,31 +73,13 @@ export default function CitizenStep1() {
 
   return (
     <View style={styles.wrapper}>
-      <StatusBar style="dark" />
+      <StatusBar style="auto" />
       <ScrollView contentContainerStyle={styles.container} showsVerticalScrollIndicator={false}>
-        <View style={styles.header}>
-          <ScreenBackButton />
-          <View>
-            <Text style={styles.heading}>Identification Verification</Text>
-            <Text style={styles.step}>Step 1 of 3</Text>
-          </View>
-        </View>
+        <ReportScreenHeader step={1} totalSteps={3} title="Verify who you are" />
+        <ReportProgress currentStep={1} totalSteps={3} />
 
-        <View style={styles.progressRow}>
-          <View style={[styles.progressSegment, styles.progressActive]} />
-          <View style={styles.progressSegment} />
-          <View style={styles.progressSegment} />
-        </View>
-
-        <View style={styles.infoBanner}>
-          <Text style={styles.infoIcon}>🔒</Text>
-          <Text style={styles.infoText}>
-            Verification helps maintain community trust. Your details are stored securely.
-          </Text>
-        </View>
-
-        <Text style={styles.sectionTitle}>Government-issued ID</Text>
-        <Text style={styles.sectionDesc}>Choose ID type and enter details as shown on the document.</Text>
+                <Text style={styles.sectionTitle}>Government-issued ID</Text>
+        <Text style={styles.sectionDesc}>Pick your ID and type the details as they appear on it.</Text>
 
         <Text style={styles.fieldLabel}>ID type</Text>
         <View style={styles.chipRow}>
@@ -130,9 +112,9 @@ export default function CitizenStep1() {
             </>
           ) : (
             <>
-              <Text style={styles.uploadIcon}>📎</Text>
+              <Icon name="attach" size={28} color={ui.accent} style={styles.uploadIcon} />
               <Text style={styles.uploadText}>Tap to upload ID photo</Text>
-              <Text style={styles.uploadHint}>Stored in your Supabase crime-media bucket</Text>
+              <Text style={styles.uploadHint}>Show the whole document in one clear photo</Text>
             </>
           )}
         </TouchableOpacity>
@@ -141,7 +123,7 @@ export default function CitizenStep1() {
         <TextInput
           style={styles.input}
           placeholder="As shown on ID"
-          placeholderTextColor="#AAA"
+          placeholderTextColor={ui.textTertiary}
           value={draft.fullName}
           onChangeText={(fullName) => setDraft((d) => ({ ...d, fullName }))}
         />
@@ -150,84 +132,36 @@ export default function CitizenStep1() {
         <TextInput
           style={styles.input}
           placeholder="Enter ID number"
-          placeholderTextColor="#AAA"
+          placeholderTextColor={ui.textTertiary}
           value={draft.idNumber}
           onChangeText={(idNumber) => setDraft((d) => ({ ...d, idNumber }))}
         />
 
-        <TouchableOpacity style={styles.button} onPress={onContinue}>
-          <Text style={styles.buttonText}>Continue →</Text>
-        </TouchableOpacity>
+        <Slab label="Continue" trailing="arrow-forward" onPress={onContinue} />
       </ScrollView>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  wrapper: { flex: 1, backgroundColor: "#fff" },
+const useStyles = themed((ui) => ({
+  wrapper: { flex: 1, backgroundColor: ui.bg },
   container: { paddingHorizontal: 20, paddingTop: 52, paddingBottom: 40 },
-  header: { flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 16 },
-  heading: { fontSize: 16, fontWeight: "700", color: "#111" },
-  step: { fontSize: 12, color: "#888", marginTop: 1 },
-  progressRow: { flexDirection: "row", gap: 6, marginBottom: 16 },
-  progressSegment: { flex: 1, height: 5, borderRadius: 4, backgroundColor: "#E2E8F0" },
-  progressActive: { backgroundColor: "#2563EB" },
-  infoBanner: {
-    flexDirection: "row",
-    backgroundColor: "#F8FAFF",
-    borderRadius: 10,
-    padding: 12,
-    gap: 10,
-    marginBottom: 24,
-    alignItems: "flex-start" },
-  infoIcon: { fontSize: 14 },
-  infoText: { flex: 1, fontSize: 12, color: "#555", lineHeight: 18 },
-  sectionTitle: { fontSize: 18, fontWeight: "700", color: "#111", marginBottom: 6 },
-  sectionDesc: { fontSize: 13, color: "#666", lineHeight: 20, marginBottom: 16 },
+  sectionTitle: { fontSize: 24, lineHeight: 30, fontFamily: HEADING_FONT, color: ui.text, marginTop: 20, marginBottom: 6 },
+  sectionDesc: { fontSize: 16, color: ui.textSecondary, lineHeight: 24, marginBottom: 18 },
   chipRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 16 },
-  chip: {
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: "#CBD5E1",
-    backgroundColor: "#FAFAFA" },
-  chipOn: { borderColor: "#2563EB", backgroundColor: "#EFF6FF" },
-  chipText: { fontSize: 12, color: "#475569", fontWeight: "600" },
-  chipTextOn: { color: "#2563EB" },
-  uploadBox: {
-    borderWidth: 1.5,
-    borderColor: "#CBD5E1",
-    borderStyle: "dashed",
-    borderRadius: 12,
-    paddingVertical: 24,
-    alignItems: "center",
-    marginBottom: 20,
-    backgroundColor: "#FAFAFA" },
-  uploadIcon: { fontSize: 28, marginBottom: 8 },
-  uploadText: { fontSize: 14, fontWeight: "600", color: "#333" },
-  uploadHint: { fontSize: 12, color: "#999", marginTop: 4, textAlign: "center", paddingHorizontal: 12 },
+  chip: { paddingHorizontal: 14, minHeight: 44, justifyContent: "center", backgroundColor: ui.surfaceFaint },
+  chipOn: { backgroundColor: ui.fill },
+  chipText: { fontSize: 16, color: ui.text, fontWeight: "600" },
+  chipTextOn: { color: ui.onFill },
+  uploadBox: { paddingVertical: 28, paddingHorizontal: 18, marginBottom: 20, backgroundColor: ui.accentSoft },
+  uploadIcon: { marginBottom: 8 },
+  uploadText: { fontSize: 18, fontWeight: "700", color: ui.text },
+  uploadHint: { fontSize: 15, color: ui.textSecondary, marginTop: 2 },
   idPreview: {
     width: "100%",
     height: 160,
-    borderRadius: 10,
     marginBottom: 8,
     resizeMode: "cover" },
-  fieldLabel: { fontSize: 13, fontWeight: "600", color: "#333", marginBottom: 6 },
-  input: {
-    borderWidth: 1,
-    borderColor: "#E2E8F0",
-    borderRadius: 10,
-    paddingHorizontal: 14,
-    paddingVertical: 13,
-    fontSize: 14,
-    color: "#111",
-    marginBottom: 16,
-    backgroundColor: "#FAFAFA" },
-  button: {
-    backgroundColor: "#2563EB",
-    paddingVertical: 16,
-    borderRadius: 12,
-    alignItems: "center",
-    marginTop: 8 },
-  buttonText: { color: "#fff", fontSize: 16, fontWeight: "600" } });
+  fieldLabel: { fontSize: 16, fontWeight: "600", color: ui.text, marginBottom: 6 },
+  input: { backgroundColor: ui.surfaceFaint, borderBottomWidth: 2, borderBottomColor: ui.borderStrong, paddingHorizontal: 14, paddingVertical: 14, minHeight: 52, fontSize: 17, color: ui.text, marginBottom: 16 },
+ }));

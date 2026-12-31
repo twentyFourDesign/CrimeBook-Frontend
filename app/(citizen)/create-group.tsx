@@ -1,22 +1,20 @@
 import { useState, useEffect } from "react";
-import {
-  Alert,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View } from "react-native";
-import { CrimeBookLoader } from "../../src/components/common/CrimeBookLoader";
-import { LoadingState } from "../../src/components/common/LoadingState";
+import { Alert, ScrollView } from "react-native";
+import { Text } from "../../src/components/common/Text";
 import * as Location from "expo-location";
 import { useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { CitizenShell } from "../../src/components/citizen/CitizenShell";
-import { ScreenBackButton } from "../../src/components/common/ScreenBackButton";
 import { createCommunityGroup } from "../../src/auth/api";
+import { ScreenTitle } from "../../src/components/common/ScreenTitle";
+import { Slab } from "../../src/components/common/Slab";
+import { Field } from "../../src/components/common/Field";
+import { themed } from "../../src/theme/themed";
+import { useTheme } from "../../src/theme/ThemeContext";
 
 export default function CreateGroupScreen() {
+  const styles = useStyles();
+  const { colors: ui } = useTheme();
   const router = useRouter();
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
@@ -78,109 +76,22 @@ export default function CreateGroupScreen() {
 
   return (
     <CitizenShell>
-      <StatusBar style="dark" />
+      <StatusBar style="auto" />
       <ScrollView contentContainerStyle={styles.container} showsVerticalScrollIndicator={false}>
-        <View style={styles.header}>
-          <ScreenBackButton />
-          <Text style={styles.title}>Create Group</Text>
-        </View>
+        <ScreenTitle title="Start a group" back="/(citizen)/communities" />
 
-        <Text style={styles.subtitle}>Start a new neighborhood group to keep your community safe and informed.</Text>
-
-        <View style={styles.form}>
-          <View style={styles.field}>
-            <Text style={styles.label}>Group Name</Text>
-            <TextInput
-              style={styles.input}
-              placeholder="e.g. Oak Ridge Neighbors"
-              value={name}
-              onChangeText={setName}
-            />
-          </View>
-
-          <View style={styles.field}>
-            <Text style={styles.label}>Description (Optional)</Text>
-            <TextInput
-              style={[styles.input, styles.textArea]}
-              placeholder="What is this group about?"
-              multiline
-              numberOfLines={4}
-              value={description}
-              onChangeText={setDescription}
-            />
-          </View>
-
-          <View style={styles.field}>
-            <Text style={styles.label}>Monitoring Radius (km)</Text>
-            <TextInput
-              style={styles.input}
-              placeholder="2"
-              keyboardType="decimal-pad"
-              value={radiusKm}
-              onChangeText={setRadiusKm}
-            />
-            <Text style={styles.hint}>Reports within this distance will be prioritized for members.</Text>
-          </View>
-
-          <View style={styles.locationCard}>
-            <Text style={styles.locationLabel}>Group Location</Text>
-            {locLoading ? (
-              <CrimeBookLoader size="small" ballColor="#2563EB" />
-            ) : location ? (
-              <Text style={styles.locationValue}>
-                📌 {location.latitude.toFixed(4)}, {location.longitude.toFixed(4)} (Current)
-              </Text>
-            ) : (
-              <Text style={styles.locationError}>Location not acquired</Text>
-            )}
-          </View>
-
-          <TouchableOpacity
-            style={[styles.createBtn, (loading || locLoading || !location) && styles.btnDisabled]}
-            onPress={handleCreate}
-            disabled={loading || locLoading || !location}
-          >
-            {loading ? <CrimeBookLoader size="small" barColor="#fff" ballColor="#93C5FD" /> : <Text style={styles.createBtnText}>Create Group</Text>}
-          </TouchableOpacity>
-        </View>
+        <Field label="Name" placeholder="Allen Avenue neighbours" value={name} onChangeText={setName} />
+        <Field label="What is it for?" value={description} onChangeText={setDescription} multiline />
+        <Field label="How far does it reach, in km?" hint="Members see reports from inside this distance first." keyboardType="decimal-pad" value={radiusKm} onChangeText={setRadiusKm} />
+        <Text style={{ fontSize: 16, lineHeight: 23, color: locLoading || location ? ui.textSecondary : ui.danger, marginBottom: 16 }}>
+          {locLoading ? "Finding where you are…" : location ? "The group will be centred on where you are now." : "We could not find where you are. Turn on location and try again."}
+        </Text>
+        <Slab label="Start group" trailing="arrow-forward" onPress={handleCreate} busy={loading} disabled={locLoading || !location} />
       </ScrollView>
     </CitizenShell>
   );
 }
 
-const styles = StyleSheet.create({
-  container: { padding: 20, paddingBottom: 40 },
-  header: { flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 12 },
-  title: { fontSize: 22, fontWeight: "800", color: "#1E293B" },
-  subtitle: { fontSize: 14, color: "#64748B", marginBottom: 24, lineHeight: 20 },
-  form: { gap: 20 },
-  field: { gap: 8 },
-  label: { fontSize: 14, fontWeight: "700", color: "#334155" },
-  input: {
-    backgroundColor: "#fff",
-    borderWidth: 1,
-    borderColor: "#E2E8F0",
-    borderRadius: 12,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    fontSize: 15,
-    color: "#1E293B" },
-  textArea: { minHeight: 100, textAlignVertical: "top" },
-  hint: { fontSize: 12, color: "#94A3B8" },
-  locationCard: {
-    backgroundColor: "#F8FAFF",
-    borderRadius: 12,
-    padding: 16,
-    borderWidth: 1,
-    borderColor: "#DBEAFE" },
-  locationLabel: { fontSize: 12, fontWeight: "700", color: "#2563EB", marginBottom: 4, textTransform: "uppercase" },
-  locationValue: { fontSize: 14, color: "#1E293B" },
-  locationError: { fontSize: 14, color: "#EF4444" },
-  createBtn: {
-    backgroundColor: "#2563EB",
-    borderRadius: 14,
-    paddingVertical: 16,
-    alignItems: "center",
-    marginTop: 10 },
-  createBtnText: { color: "#fff", fontWeight: "700", fontSize: 16 },
-  btnDisabled: { opacity: 0.6 } });
+const useStyles = themed((ui) => ({
+  container: { paddingHorizontal: 20, paddingBottom: 32 },
+ }));

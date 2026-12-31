@@ -1,7 +1,9 @@
+import { Alert } from "react-native";
+import { AuthFrame } from "../../src/components/common/AuthFrame";
+import { Field, TextLink } from "../../src/components/common/Field";
+import { Slab } from "../../src/components/common/Slab";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { StatusBar } from "expo-status-bar";
 import { useState } from "react";
-import { Alert, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { useAuth } from "../../src/auth/AuthContext";
 
 type OtpMode = "signup" | "signin";
@@ -59,35 +61,19 @@ export default function OtpScreen() {
   };
 
   return (
-    <View style={styles.container}>
-      <StatusBar style="dark" />
-      <Text style={styles.title}>Enter OTP</Text>
-      <Text style={styles.subtitle}>We sent a 6-digit code to {email}</Text>
-      <TextInput
-        style={styles.input}
+    <AuthFrame title="Enter your code">
+      <Field
+        label={`We sent a 6-digit code to ${email}`}
         keyboardType="number-pad"
         maxLength={6}
         value={code}
         onChangeText={setCode}
-        placeholder="123456"
-        placeholderTextColor="#94A3B8"
+        autoComplete="one-time-code"
+        textContentType="oneTimeCode"
+        style={{ fontSize: 26, letterSpacing: 6 }}
       />
-      <TouchableOpacity style={styles.button} onPress={onVerify} disabled={loading}>
-        <Text style={styles.buttonText}>{loading ? "Verifying..." : "Verify OTP"}</Text>
-      </TouchableOpacity>
-      <TouchableOpacity onPress={onResend} disabled={resending}>
-        <Text style={styles.resend}>{resending ? "Sending…" : "Resend OTP"}</Text>
-      </TouchableOpacity>
-    </View>
+      <Slab label="Continue" trailing="arrow-forward" onPress={onVerify} busy={loading} />
+      <TextLink label={resending ? "Sending…" : "Send a new code"} onPress={onResend} disabled={resending} />
+    </AuthFrame>
   );
 }
-
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#fff", alignItems: "center", justifyContent: "center", paddingHorizontal: 24 },
-  title: { fontSize: 24, fontWeight: "700", color: "#111", marginBottom: 8 },
-  subtitle: { fontSize: 14, color: "#666", textAlign: "center", marginBottom: 20 },
-  input: { width: "100%", borderWidth: 1, borderColor: "#CBD5E1", borderRadius: 12, paddingVertical: 16, paddingHorizontal: 14, fontSize: 18, textAlign: "center", letterSpacing: 6, marginBottom: 16 },
-  button: { width: "100%", backgroundColor: "#2563EB", borderRadius: 12, alignItems: "center", paddingVertical: 16, marginBottom: 12 },
-  buttonText: { color: "#fff", fontSize: 16, fontWeight: "600" },
-  resend: { color: "#2563EB", fontSize: 14, fontWeight: "600" },
-});

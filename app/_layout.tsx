@@ -1,6 +1,8 @@
 import { Slot } from "expo-router";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { LogBox } from "react-native";
+import { useAppFonts } from "../src/theme/fonts";
+import { FontsReady } from "../src/components/common/Text";
 import { AuthProvider } from "../src/auth/AuthContext";
 import { AppDataCacheProvider } from "../src/cache/AppDataCacheContext";
 import { ReportDraftProvider } from "../src/report/ReportDraftContext";
@@ -26,8 +28,11 @@ function PushBootstrapper() {
 }
 
 export default function RootLayout() {
+  const fontsReady = useAppFonts();
+
   return (
     <SafeAreaProvider>
+      <FontsReady.Provider value={fontsReady}>
       <ThemeProvider>
         <AuthProvider>
           <PushBootstrapper />
@@ -40,6 +45,7 @@ export default function RootLayout() {
           </AppDataCacheProvider>
         </AuthProvider>
       </ThemeProvider>
+      </FontsReady.Provider>
     </SafeAreaProvider>
   );
 }

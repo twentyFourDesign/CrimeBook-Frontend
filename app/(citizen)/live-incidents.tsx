@@ -1,14 +1,16 @@
 import { useCallback } from "react";
-import { RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
+import { RefreshControl, ScrollView } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { CitizenShell } from "../../src/components/citizen/CitizenShell";
-import { ScreenBackButton } from "../../src/components/common/ScreenBackButton";
 import { IncidentFeedList } from "../../src/components/community/IncidentFeedList";
 import { submitReportVote } from "../../src/auth/api";
 import type { FeedReportItem, VoteType } from "../../src/auth/types";
 import { useFeedSegment } from "../../src/hooks/useFeedSegment";
+import { ScreenTitle } from "../../src/components/common/ScreenTitle";
+import { themed } from "../../src/theme/themed";
 
 export default function LiveIncidentsScreen() {
+  const styles = useStyles();
   const {
     data: reports,
     loading,
@@ -46,26 +48,19 @@ export default function LiveIncidentsScreen() {
 
   return (
     <CitizenShell>
-      <StatusBar style="dark" />
+      <StatusBar style="auto" />
       <ScrollView
         style={styles.scroll}
         contentContainerStyle={styles.container}
         refreshControl={<RefreshControl refreshing={revalidating} onRefresh={refreshAll} />}
       >
-        <View style={styles.topBar}>
-          <ScreenBackButton fallbackHref="/(citizen)/community" />
-        </View>
-
-        <Text style={styles.title}>Live Incidents</Text>
-        <Text style={styles.subtitle}>
-          All active community reports — excluding resolved cases and historical archive data
-        </Text>
+        <ScreenTitle title="Live incidents" subtitle="Open reports from people around you." back="/(citizen)/community" />
 
         <IncidentFeedList
           reports={(reports ?? []) as FeedReportItem[]}
           loading={loading}
           error={error}
-          emptyMessage="No live incidents right now. Be the first to report something in your area."
+          emptyMessage="Nothing reported right now."
           onVote={handleVote}
         />
       </ScrollView>
@@ -73,10 +68,7 @@ export default function LiveIncidentsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  scroll: { flex: 1, backgroundColor: "#F8FAFF" },
+const useStyles = themed((ui) => ({
+  scroll: { flex: 1 },
   container: { paddingHorizontal: 20, paddingBottom: 32 },
-  topBar: { marginTop: 8, marginBottom: 8 },
-  title: { fontSize: 24, fontWeight: "800", color: "#0F172A" },
-  subtitle: { fontSize: 14, color: "#64748B", marginTop: 4, marginBottom: 20, lineHeight: 20 },
-});
+}));

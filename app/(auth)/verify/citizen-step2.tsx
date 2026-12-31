@@ -1,18 +1,18 @@
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  TextInput,
-  ScrollView,
-  Alert,
-} from "react-native";
+import { View, ScrollView, Alert } from "react-native";
+import { Slab } from "../../../src/components/common/Slab";
+import { ReportProgress } from "../../../src/report/ReportProgress";
+import { ReportScreenHeader } from "../../../src/components/report/ReportScreenHeader";
+import { Text, TextInput } from "../../../src/components/common/Text";
 import { useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { ScreenBackButton } from "../../../src/components/common/ScreenBackButton";
 import { useVerificationDraft } from "../../../src/verification/VerificationDraftContext";
+import { themed } from "../../../src/theme/themed";
+import { useTheme } from "../../../src/theme/ThemeContext";
+import { HEADING_FONT } from "../../../src/theme/fonts";
 
 export default function CitizenStep2() {
+  const styles = useStyles();
+  const { colors: ui } = useTheme();
   const router = useRouter();
   const { draft, setDraft } = useVerificationDraft();
 
@@ -26,37 +26,19 @@ export default function CitizenStep2() {
 
   return (
     <View style={styles.wrapper}>
-      <StatusBar style="dark" />
+      <StatusBar style="auto" />
       <ScrollView contentContainerStyle={styles.container} showsVerticalScrollIndicator={false}>
-        <View style={styles.header}>
-          <ScreenBackButton />
-          <View>
-            <Text style={styles.heading}>Identification Verification</Text>
-            <Text style={styles.step}>Step 2 of 3</Text>
-          </View>
-        </View>
+        <ReportScreenHeader step={2} totalSteps={3} title="Verify who you are" />
+        <ReportProgress currentStep={2} totalSteps={3} />
 
-        <View style={styles.progressRow}>
-          <View style={[styles.progressSegment, styles.progressActive]} />
-          <View style={[styles.progressSegment, styles.progressActive]} />
-          <View style={styles.progressSegment} />
-        </View>
-
-        <View style={styles.infoBanner}>
-          <Text style={styles.infoIcon}>🔒</Text>
-          <Text style={styles.infoText}>
-            Confirm your residential address to establish your community zone.
-          </Text>
-        </View>
-
-        <Text style={styles.sectionTitle}>Address verification</Text>
-        <Text style={styles.sectionDesc}>Use the address on your ID or your current residence.</Text>
+                <Text style={styles.sectionTitle}>Your address</Text>
+        <Text style={styles.sectionDesc}>Where you live now, or the address on your ID. It sets your local area in the app.</Text>
 
         <Text style={styles.fieldLabel}>Street address</Text>
         <TextInput
           style={styles.input}
-          placeholder="123 Main Street"
-          placeholderTextColor="#AAA"
+          placeholder="12 Allen Avenue"
+          placeholderTextColor={ui.textTertiary}
           value={draft.street}
           onChangeText={(street) => setDraft((d) => ({ ...d, street }))}
         />
@@ -67,17 +49,17 @@ export default function CitizenStep2() {
             <TextInput
               style={styles.input}
               placeholder="City"
-              placeholderTextColor="#AAA"
+              placeholderTextColor={ui.textTertiary}
               value={draft.city}
               onChangeText={(city) => setDraft((d) => ({ ...d, city }))}
             />
           </View>
           <View style={{ flex: 1 }}>
-            <Text style={styles.fieldLabel}>Zip code</Text>
+            <Text style={styles.fieldLabel}>Postcode</Text>
             <TextInput
               style={styles.input}
               placeholder="100001"
-              placeholderTextColor="#AAA"
+              placeholderTextColor={ui.textTertiary}
               value={draft.zip}
               onChangeText={(zip) => setDraft((d) => ({ ...d, zip }))}
               keyboardType="numeric"
@@ -89,61 +71,24 @@ export default function CitizenStep2() {
         <TextInput
           style={styles.input}
           placeholder="+234 …"
-          placeholderTextColor="#AAA"
+          placeholderTextColor={ui.textTertiary}
           value={draft.phone}
           onChangeText={(phone) => setDraft((d) => ({ ...d, phone }))}
           keyboardType="phone-pad"
         />
 
-        <TouchableOpacity style={styles.button} onPress={onContinue}>
-          <Text style={styles.buttonText}>Continue →</Text>
-        </TouchableOpacity>
+        <Slab label="Continue" trailing="arrow-forward" onPress={onContinue} />
       </ScrollView>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  wrapper: { flex: 1, backgroundColor: "#fff" },
+const useStyles = themed((ui) => ({
+  wrapper: { flex: 1, backgroundColor: ui.bg },
   container: { paddingHorizontal: 20, paddingTop: 52, paddingBottom: 40 },
-  header: { flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 16 },
-  heading: { fontSize: 16, fontWeight: "700", color: "#111" },
-  step: { fontSize: 12, color: "#888", marginTop: 1 },
-  progressRow: { flexDirection: "row", gap: 6, marginBottom: 16 },
-  progressSegment: { flex: 1, height: 5, borderRadius: 4, backgroundColor: "#E2E8F0" },
-  progressActive: { backgroundColor: "#2563EB" },
-  infoBanner: {
-    flexDirection: "row",
-    backgroundColor: "#F8FAFF",
-    borderRadius: 10,
-    padding: 12,
-    gap: 10,
-    marginBottom: 24,
-    alignItems: "flex-start",
-  },
-  infoIcon: { fontSize: 14 },
-  infoText: { flex: 1, fontSize: 12, color: "#555", lineHeight: 18 },
-  sectionTitle: { fontSize: 18, fontWeight: "700", color: "#111", marginBottom: 6 },
-  sectionDesc: { fontSize: 13, color: "#666", lineHeight: 20, marginBottom: 16 },
-  fieldLabel: { fontSize: 13, fontWeight: "600", color: "#333", marginBottom: 6 },
-  input: {
-    borderWidth: 1,
-    borderColor: "#E2E8F0",
-    borderRadius: 10,
-    paddingHorizontal: 14,
-    paddingVertical: 13,
-    fontSize: 14,
-    color: "#111",
-    marginBottom: 16,
-    backgroundColor: "#FAFAFA",
-  },
+  sectionTitle: { fontSize: 24, lineHeight: 30, fontFamily: HEADING_FONT, color: ui.text, marginTop: 20, marginBottom: 6 },
+  sectionDesc: { fontSize: 16, color: ui.textSecondary, lineHeight: 24, marginBottom: 18 },
+  fieldLabel: { fontSize: 16, fontWeight: "600", color: ui.text, marginBottom: 6 },
+  input: { backgroundColor: ui.surfaceFaint, borderBottomWidth: 2, borderBottomColor: ui.borderStrong, paddingHorizontal: 14, paddingVertical: 14, minHeight: 52, fontSize: 17, color: ui.text, marginBottom: 16 },
   row: { flexDirection: "row" },
-  button: {
-    backgroundColor: "#2563EB",
-    paddingVertical: 16,
-    borderRadius: 12,
-    alignItems: "center",
-    marginTop: 8,
-  },
-  buttonText: { color: "#fff", fontSize: 16, fontWeight: "600" },
-});
+}));

@@ -1,19 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
-import {
-  Modal,
-  RefreshControl,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
-} from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import { Modal, RefreshControl, ScrollView, TouchableOpacity, View } from "react-native";
+import { Text, TextInput } from "../../../src/components/common/Text";
+import { Icon } from "../../../src/components/common/Icon";
 import { useLocalSearchParams } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { CitizenShell } from "../../../src/components/citizen/CitizenShell";
-import { ScreenBackButton } from "../../../src/components/common/ScreenBackButton";
 import { CrimeBookLoader } from "../../../src/components/common/CrimeBookLoader";
 import { LoadingState } from "../../../src/components/common/LoadingState";
 import {
@@ -32,12 +23,16 @@ import type {
   VoteType,
   IncidentComment,
 } from "../../../src/auth/types";
-
-function formatEnum(s: string) {
-  return s.replace(/_/g, " ");
-}
+import { themed } from "../../../src/theme/themed";
+import { useTheme } from "../../../src/theme/ThemeContext";
+import { Fact } from "../../../src/components/common/ProfileParts";
+import { ScreenTitle } from "../../../src/components/common/ScreenTitle";
+import { crimeLabel, dateTime, shortDate } from "../../../src/constants/labels";
+import { HEADING_FONT } from "../../../src/theme/fonts";
 
 export default function CommunityReportDetail() {
+  const styles = useStyles();
+  const { colors: ui } = useTheme();
   const { id } = useLocalSearchParams<{ id: string }>();
   const reportId = String(id ?? "");
 
@@ -182,12 +177,7 @@ export default function CommunityReportDetail() {
 
   return (
     <CitizenShell>
-      <StatusBar style="dark" />
-      <View style={styles.topBar}>
-        <ScreenBackButton fallbackHref="/(citizen)/community" />
-        <Text style={styles.topTitle}>Incident</Text>
-        <View style={{ width: 40 }} />
-      </View>
+      <StatusBar style="auto" />
 
       {loading && !report ? (
         <LoadingState fullScreen message="Loading incident details…" />
@@ -197,59 +187,27 @@ export default function CommunityReportDetail() {
         contentContainerStyle={styles.container}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => load("refresh")} />}
       >
+        <ScreenTitle
+          title={report ? crimeLabel(report) : "Incident"}
+          subtitle={report ? report.locationLabel || report.locationAddress || undefined : undefined}
+          back="/(citizen)/community"
+        />
         {error && !loading && <Text style={styles.errorText}>{error}</Text>}
 
         {report && (
           <>
-            <View style={styles.card}>
-              <Text style={styles.category}>
-                {report.crimeCategory === "OTHER" && report.otherCrimeType 
-                  ? `Other: ${report.otherCrimeType}` 
-                  : formatEnum(report.crimeCategory)}
-              </Text>
-              <Text style={styles.title}>
-                {report.title?.trim() || 
-                 (report.crimeCategory === "OTHER" && report.otherCrimeType 
-                   ? `Other: ${report.otherCrimeType}` 
-                   : formatEnum(report.crimeCategory))}
-              </Text>
-              {report.locationLabel || report.locationAddress ? (
-                <View style={styles.locationCard}>
-                  <View style={styles.locationIconWrap}>
-                    <Ionicons name="location" size={20} color="#2563EB" />
-                  </View>
-                  <View style={styles.locationTextWrap}>
-                    <Text style={styles.locationHeading}>Incident location</Text>
-                    <Text style={styles.loc}>
-                      {report.locationLabel || report.locationAddress}
-                    </Text>
-                  </View>
-                </View>
-              ) : null}
-              <Text style={styles.body}>{report.description}</Text>
-              <View style={styles.metaRow}>
-                <Text style={styles.meta}>
-                  🕐 {new Date(report.incidentTime).toLocaleString()}
-                </Text>
-                {report.isPoliceVerified && (
-                  <View style={styles.verifiedPill}>
-                    <Text style={styles.verifiedPillText}>Police verified</Text>
-                  </View>
-                )}
-              </View>
-              <Text style={styles.confirmLine}>
-                ● {report.communityConfirmCount} community confirmations
-              </Text>
+            <Text style={styles.body}>{report.description}</Text>
+            <View style={{ marginTop: 20, marginBottom: 24 }}>
+              <Fact label="When" value={dateTime(report.incidentTime)} />
+              <Fact label="Confirmed by" value={`${report.communityConfirmCount} ${report.communityConfirmCount === 1 ? "person" : "people"}`} />
+              {report.isPoliceVerified ? <Fact label="Police" value="Verified" /> : null}
             </View>
 
             {report.status === "POLICE_RESOLVED" && report.isOwnReport && (
               <View style={styles.resolvePromptCard}>
-                <View style={styles.resolveHeader}>
-                  <Ionicons name="information-circle" size={24} color="#0369A1" />
-                  <Text style={styles.resolveTitle}>Police Resolution Pending</Text>
-                </View>
+                <Text style={styles.resolveTitle}>Is it settled?</Text>
                 <Text style={styles.resolveText}>
-                  The police have marked this incident as resolved. Do you confirm that the situation is settled?
+                  The police have marked this as resolved.
                 </Text>
                 <View style={styles.resolveActions}>
                   <TouchableOpacity
@@ -260,7 +218,7 @@ export default function CommunityReportDetail() {
                       setResolveModalOpen(true);
                     }}
                   >
-                    <Text style={styles.resolveBtnText}>Yes, Resolved</Text>
+                    <Text style={styles.resolveBtnText}>Yes, it is</Text>
                   </TouchableOpacity>
                   <TouchableOpacity
                     style={[styles.resolveBtn, styles.resolveBtnDispute]}
@@ -270,7 +228,7 @@ export default function CommunityReportDetail() {
                       setResolveModalOpen(true);
                     }}
                   >
-                    <Text style={[styles.resolveBtnText, { color: "#1E293B" }]}>Still Ongoing</Text>
+                    <Text style={[styles.resolveBtnText, { color: ui.text }]}>No, not yet</Text>
                   </TouchableOpacity>
                 </View>
               </View>
@@ -281,10 +239,10 @@ export default function CommunityReportDetail() {
                 style={[styles.voteBtn, myVote === "UPVOTE" && styles.voteBtnActive]} 
                 onPress={() => handleVote("UPVOTE")}
               >
-                <Ionicons 
+                <Icon 
                   name={myVote === "UPVOTE" ? "thumbs-up" : "thumbs-up-outline"} 
                   size={18} 
-                  color={myVote === "UPVOTE" ? "#fff" : "#2563EB"} 
+                  color={myVote === "UPVOTE" ? ui.onFill : ui.accent} 
                 />
                 <Text style={[styles.voteBtnText, myVote === "UPVOTE" && styles.voteBtnTextActive]}>
                   {upvotes}
@@ -295,10 +253,10 @@ export default function CommunityReportDetail() {
                 style={[styles.voteBtn, myVote === "DOWNVOTE" && styles.voteBtnActiveDown]} 
                 onPress={() => handleVote("DOWNVOTE")}
               >
-                <Ionicons 
+                <Icon 
                   name={myVote === "DOWNVOTE" ? "thumbs-down" : "thumbs-down-outline"} 
                   size={18} 
-                  color={myVote === "DOWNVOTE" ? "#fff" : "#DC2626"} 
+                  color={myVote === "DOWNVOTE" ? ui.onFill : ui.danger} 
                 />
                 <Text style={[styles.voteBtnText, myVote === "DOWNVOTE" && styles.voteBtnTextActive]}>
                   {downvotes}
@@ -313,30 +271,30 @@ export default function CommunityReportDetail() {
                   onPress={() => openModal(true)}
                   disabled={submitting}
                 >
-                  <Text style={styles.btnPrimaryText}>Confirm</Text>
+                  <Text style={styles.btnPrimaryText}>I saw this too</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
                   style={[styles.btn, styles.btnOutline]}
                   onPress={() => openModal(false)}
                   disabled={submitting}
                 >
-                  <Text style={styles.btnOutlineText}>Dispute</Text>
+                  <Text style={styles.btnOutlineText}>This is wrong</Text>
                 </TouchableOpacity>
               </View>
             )}
 
             {report.isOwnReport && (
-              <Text style={styles.hint}>This is your report — others can confirm or dispute it.</Text>
+              <Text style={styles.hint}>This is your report. Other people can confirm or dispute it.</Text>
             )}
 
             {report.myConfirmation && (
               <Text style={styles.yourVote}>
-                Your response: {report.myConfirmation.isConfirmed ? "Confirmed" : "Disputed"}
-                {report.myConfirmation.comment ? ` — “${report.myConfirmation.comment}”` : ""}
+                You said: {report.myConfirmation.isConfirmed ? "I saw this too" : "This is wrong"}
+                {report.myConfirmation.comment ? `. “${report.myConfirmation.comment}”` : ""}
               </Text>
             )}
 
-            <Text style={styles.sectionTitle}>Community comments</Text>
+            <Text style={styles.sectionTitle}>What neighbours say</Text>
             <View style={styles.commentComposer}>
               <TextInput
                 style={styles.commentInput}
@@ -351,7 +309,7 @@ export default function CommunityReportDetail() {
                 onPress={handleAddComment}
                 disabled={!commentInput.trim() || commentSending}
               >
-                {commentSending ? <CrimeBookLoader size="small" barColor="#fff" ballColor="#93C5FD" /> : <Ionicons name="send" size={16} color="#fff" />}
+                {commentSending ? <CrimeBookLoader size="small" barColor={ui.onFill} ballColor={ui.onFillSoft} /> : <Icon name="send" size={16} color={ui.onFill} />}
               </TouchableOpacity>
             </View>
 
@@ -367,16 +325,16 @@ export default function CommunityReportDetail() {
                   </View>
                   <View>
                     <Text style={styles.commentUser}>{c.user.name}</Text>
-                    <Text style={styles.commentDate}>{new Date(c.createdAt).toLocaleDateString()}</Text>
+                    <Text style={styles.commentDate}>{shortDate(c.createdAt)}</Text>
                   </View>
                 </View>
                 <Text style={styles.commentContent}>{c.content}</Text>
               </View>
             ))}
 
-            <Text style={[styles.sectionTitle, { marginTop: 20 }]}>Verification log</Text>
+            <Text style={[styles.sectionTitle, { marginTop: 20 }]}>Who confirmed it</Text>
             {confirmations.length === 0 ? (
-              <Text style={styles.muted}>No verifications yet.</Text>
+              <Text style={styles.muted}>Nobody yet.</Text>
             ) : (
               confirmations.map((c) => (
                 <View key={c.id} style={styles.confRow}>
@@ -384,7 +342,7 @@ export default function CommunityReportDetail() {
                   <Text style={styles.confBadge}>{c.isConfirmed ? "Confirmed" : "Disputed"}</Text>
                   {c.comment ? <Text style={styles.confComment}>{c.comment}</Text> : null}
                   <Text style={styles.confTime}>
-                    {new Date(c.createdAt).toLocaleString()}
+                    {dateTime(c.createdAt)}
                   </Text>
                 </View>
               ))
@@ -423,7 +381,7 @@ export default function CommunityReportDetail() {
                 disabled={submitting}
               >
                 {submitting ? (
-                  <CrimeBookLoader size="small" barColor="#fff" ballColor="#93C5FD" />
+                  <CrimeBookLoader size="small" barColor={ui.onFill} ballColor={ui.onFillSoft} />
                 ) : (
                   <Text style={styles.btnPrimaryText}>Submit</Text>
                 )}
@@ -437,12 +395,12 @@ export default function CommunityReportDetail() {
         <View style={styles.modalBackdrop}>
           <View style={styles.modalCard}>
             <Text style={styles.modalTitle}>
-              {resolveStatus === "CONFIRMED" ? "Confirm Resolution" : "Dispute Resolution"}
+              {resolveStatus === "CONFIRMED" ? "It is settled" : "It is not settled"}
             </Text>
             <Text style={styles.modalHint}>
               {resolveStatus === "CONFIRMED"
-                ? "Excellent. Feel free to add any closing comments."
-                : "Please explain why you believe the incident is not yet resolved."}
+                ? "Add anything officers should know. You can leave this empty."
+                : "Tell officers what is still going on."}
             </Text>
             <TextInput
               style={styles.input}
@@ -461,12 +419,12 @@ export default function CommunityReportDetail() {
                 <Text style={styles.btnOutlineText}>Go Back</Text>
               </TouchableOpacity>
               <TouchableOpacity
-                style={[styles.btn, resolveStatus === "CONFIRMED" ? styles.btnPrimary : { backgroundColor: "#B91C1C" }, { flex: 1 }]}
+                style={[styles.btn, resolveStatus === "CONFIRMED" ? styles.btnPrimary : { backgroundColor: ui.sos }, { flex: 1 }]}
                 onPress={onResolve}
                 disabled={isResolving}
               >
                 {isResolving ? (
-                  <CrimeBookLoader size="small" barColor="#fff" ballColor="#93C5FD" />
+                  <CrimeBookLoader size="small" barColor={ui.onFill} ballColor={ui.onFillSoft} />
                 ) : (
                   <Text style={styles.btnPrimaryText}>
                     {resolveStatus === "CONFIRMED" ? "Confirm Solved" : "Send Dispute"}
@@ -481,255 +439,71 @@ export default function CommunityReportDetail() {
   );
 }
 
-const styles = StyleSheet.create({
-  topBar: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: 8,
-    paddingTop: 4,
-    paddingBottom: 8,
-    backgroundColor: "#F8FAFF",
-  },
-  topTitle: { fontSize: 17, fontWeight: "700", color: "#111" },
-  scroll: { flex: 1, backgroundColor: "#F8FAFF" },
+const useStyles = themed((ui) => ({
+  scroll: { flex: 1 },
   container: { paddingHorizontal: 20, paddingBottom: 40 },
-  loadingRow: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 12 },
-  muted: { color: "#888", fontSize: 14 },
-  errorText: { color: "#B91C1C", marginBottom: 12 },
-  card: {
-    backgroundColor: "#fff",
-    borderRadius: 14,
-    padding: 16,
-    marginBottom: 16,
-    shadowColor: "#000",
-    shadowOpacity: 0.05,
-    shadowRadius: 8,
-    elevation: 2,
-  },
-  category: { fontSize: 12, fontWeight: "700", color: "#2563EB", textTransform: "uppercase" },
-  title: { fontSize: 20, fontWeight: "700", color: "#111", marginTop: 4 },
-  locationCard: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    gap: 12,
-    marginTop: 14,
-    marginBottom: 4,
-    padding: 14,
-    borderRadius: 14,
-    backgroundColor: "#EFF6FF",
-    borderWidth: 1,
-    borderColor: "#BFDBFE",
-  },
-  locationIconWrap: {
-    width: 40,
-    height: 40,
-    borderRadius: 12,
-    backgroundColor: "#DBEAFE",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  locationTextWrap: { flex: 1 },
-  locationHeading: {
-    fontSize: 11,
-    fontWeight: "700",
-    color: "#1D4ED8",
-    textTransform: "uppercase",
-    letterSpacing: 0.4,
-    marginBottom: 4,
-  },
-  loc: { fontSize: 14, color: "#1E293B", lineHeight: 20, fontWeight: "500" },
-  body: { fontSize: 15, color: "#333", marginTop: 12, lineHeight: 22 },
-  metaRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    marginTop: 12,
-    flexWrap: "wrap",
-    gap: 8,
-  },
-  meta: { fontSize: 13, color: "#888" },
-  verifiedPill: {
-    backgroundColor: "#DBEAFE",
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 20,
-  },
-  verifiedPillText: { fontSize: 12, fontWeight: "700", color: "#2563EB" },
-  confirmLine: { marginTop: 10, fontSize: 14, fontWeight: "600", color: "#111" },
-  actions: { flexDirection: "row", gap: 12, marginBottom: 16 },
-  btn: {
-    flex: 1,
-    paddingVertical: 14,
-    borderRadius: 12,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  btnPrimary: { backgroundColor: "#2563EB" },
-  btnPrimaryText: { color: "#fff", fontWeight: "700", fontSize: 15 },
-  btnOutline: {
-    backgroundColor: "#fff",
-    borderWidth: 1.5,
-    borderColor: "#CBD5E1",
-  },
-  btnOutlineText: { color: "#334155", fontWeight: "700", fontSize: 15 },
-  hint: { fontSize: 14, color: "#64748B", marginBottom: 12 },
-  yourVote: { fontSize: 14, color: "#0F172A", marginBottom: 16 },
-  sectionTitle: { fontSize: 16, fontWeight: "700", color: "#111", marginBottom: 10 },
-  confRow: {
-    backgroundColor: "#fff",
-    borderRadius: 12,
-    padding: 12,
-    marginBottom: 8,
-    borderWidth: 1,
-    borderColor: "#E2E8F0",
-  },
-  confName: { fontWeight: "700", color: "#111" },
-  confBadge: { fontSize: 12, color: "#2563EB", marginTop: 2 },
-  confComment: { fontSize: 14, color: "#475569", marginTop: 6 },
-  confTime: { fontSize: 12, color: "#94A3B8", marginTop: 4 },
-  modalBackdrop: {
-    flex: 1,
-    backgroundColor: "rgba(0,0,0,0.45)",
-    justifyContent: "center",
-    padding: 24,
-  },
-  modalCard: {
-    backgroundColor: "#fff",
-    borderRadius: 16,
-    padding: 20,
-  },
-  modalTitle: { fontSize: 18, fontWeight: "700", color: "#111" },
-  modalHint: { fontSize: 13, color: "#888", marginTop: 8 },
-  input: {
-    marginTop: 12,
-    minHeight: 80,
-    borderWidth: 1,
-    borderColor: "#E2E8F0",
-    borderRadius: 10,
-    padding: 12,
-    fontSize: 15,
-    textAlignVertical: "top",
-  },
-  modalActions: { flexDirection: "row", gap: 12, marginTop: 16 },
+  muted: { color: ui.textSecondary, fontSize: 16 },
+  errorText: { color: ui.danger, marginBottom: 12 },
+  body: { fontSize: 18, color: ui.text, lineHeight: 28 },
+  actions: { flexDirection: "row", gap: 4, marginBottom: 20 },
+  btn: { flex: 1, minHeight: 60, paddingHorizontal: 18, justifyContent: "center" },
+  btnPrimary: { backgroundColor: ui.fill },
+  btnPrimaryText: { color: ui.onFill, fontWeight: "700", fontSize: 18 },
+  btnOutline: { backgroundColor: ui.surfaceFaint },
+  btnOutlineText: { color: ui.text, fontWeight: "700", fontSize: 18 },
+  hint: { fontSize: 16, lineHeight: 23, color: ui.textSecondary, marginVertical: 14 },
+  yourVote: { fontSize: 16, lineHeight: 23, color: ui.text, marginBottom: 12 },
+  sectionTitle: { fontSize: 26, lineHeight: 32, fontFamily: HEADING_FONT, color: ui.text, marginTop: 12, marginBottom: 14 },
+  confRow: { borderTopWidth: 1, borderTopColor: ui.border, paddingVertical: 14 },
+  confName: { fontSize: 17, fontWeight: "700", color: ui.text },
+  confBadge: { fontSize: 16, color: ui.text },
+  confComment: { fontSize: 16, color: ui.textSecondary, marginTop: 6 },
+  confTime: { fontSize: 15, color: ui.textSecondary, marginTop: 4 },
+  modalBackdrop: { flex: 1, backgroundColor: "rgba(4,24,47,0.6)", justifyContent: "flex-end" },
+  modalCard: { backgroundColor: ui.bg, padding: 24, paddingBottom: 36 },
+  modalTitle: { fontSize: 24, lineHeight: 30, fontFamily: HEADING_FONT, color: ui.text },
+  modalHint: { fontSize: 16, lineHeight: 23, color: ui.textSecondary, marginTop: 6 },
+  input: { marginTop: 14, minHeight: 100, backgroundColor: ui.surfaceFaint, borderBottomWidth: 2, borderBottomColor: ui.borderStrong, padding: 14, fontSize: 17, textAlignVertical: "top" },
+  modalActions: { flexDirection: "row", gap: 4, marginTop: 20 },
 
-  resolvePromptCard: {
-    backgroundColor: "#F0F9FF",
-    borderRadius: 16,
-    padding: 20,
-    marginBottom: 20,
-    borderWidth: 1,
-    borderColor: "#BAE6FD",
-  },
-  resolveHeader: { flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 12 },
-  resolveTitle: { fontSize: 16, fontWeight: "700", color: "#0369A1" },
-  resolveText: { fontSize: 14, color: "#0C4A6E", lineHeight: 20, marginBottom: 16 },
-  resolveActions: { flexDirection: "row", gap: 12 },
-  resolveBtn: {
-    flex: 1,
-    paddingVertical: 12,
-    borderRadius: 10,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  resolveBtnConfirm: { backgroundColor: "#0369A1" },
-  resolveBtnDispute: { backgroundColor: "#fff", borderWidth: 1, borderColor: "#E2E8F0" },
-  resolveBtnText: { color: "#fff", fontWeight: "700", fontSize: 14 },
-  socialActionRow: {
-    flexDirection: "row",
-    gap: 12,
-    marginBottom: 20,
-    marginTop: 8,
-  },
-  voteBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: "#F1F5F9",
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    borderRadius: 12,
-    gap: 8,
-  },
+  resolvePromptCard: { backgroundColor: ui.accentSoft, padding: 20, marginHorizontal: -20, marginBottom: 20 },
+  resolveTitle: { fontSize: 24, lineHeight: 30, fontFamily: HEADING_FONT, color: ui.text },
+  resolveText: { fontSize: 17, color: ui.text, lineHeight: 25, marginTop: 4, marginBottom: 16 },
+  resolveActions: { flexDirection: "row", gap: 4 },
+  resolveBtn: { flex: 1, minHeight: 60, paddingHorizontal: 18, justifyContent: "center" },
+  resolveBtnConfirm: { backgroundColor: ui.fill },
+  resolveBtnDispute: { backgroundColor: ui.bg },
+  resolveBtnText: { color: ui.onFill, fontWeight: "700", fontSize: 18 },
+  socialActionRow: { flexDirection: "row", gap: 4, marginBottom: 4 },
+  voteBtn: { flex: 1, flexDirection: "row", alignItems: "center", backgroundColor: ui.surfaceFaint, paddingHorizontal: 18, minHeight: 56, gap: 12 },
   voteBtnActive: {
-    backgroundColor: "#2563EB",
+    backgroundColor: ui.fill,
   },
   voteBtnActiveDown: {
-    backgroundColor: "#DC2626",
+    backgroundColor: ui.sos,
   },
-  voteBtnText: {
-    fontSize: 14,
-    fontWeight: "700",
-    color: "#475569",
-  },
+  voteBtnText: { fontSize: 18, fontWeight: "700", color: ui.text },
   voteBtnTextActive: {
-    color: "#fff",
+    color: ui.onFill,
   },
   commentComposer: {
     flexDirection: "row",
     gap: 10,
     marginBottom: 20,
   },
-  commentInput: {
-    flex: 1,
-    backgroundColor: "#fff",
-    borderWidth: 1,
-    borderColor: "#E2E8F0",
-    borderRadius: 12,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    fontSize: 14,
-    maxHeight: 100,
-  },
-  commentSendBtn: {
-    width: 44,
-    height: 44,
-    borderRadius: 12,
-    backgroundColor: "#2563EB",
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  commentSendBtnDisabled: {
-    backgroundColor: "#94A3B8",
-  },
-  commentCard: {
-    backgroundColor: "#fff",
-    borderRadius: 14,
-    padding: 16,
-    marginBottom: 12,
-    borderWidth: 1,
-    borderColor: "#F1F5F9",
-  },
+  commentInput: { flex: 1, minHeight: 52, maxHeight: 120, backgroundColor: ui.surfaceFaint, borderBottomWidth: 2, borderBottomColor: ui.borderStrong, paddingHorizontal: 14, paddingVertical: 14, fontSize: 17, color: ui.text },
+  commentSendBtn: { width: 52, height: 52, backgroundColor: ui.fill, alignItems: "center", justifyContent: "center" },
+  commentSendBtnDisabled: { backgroundColor: ui.fillDisabled },
+  commentCard: { borderTopWidth: 1, borderTopColor: ui.border, paddingVertical: 14 },
   commentHeader: {
     flexDirection: "row",
     alignItems: "center",
     gap: 10,
     marginBottom: 8,
   },
-  commentAvatar: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: "#EFF6FF",
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  avatarText: {
-    fontSize: 14,
-    fontWeight: "700",
-    color: "#2563EB",
-  },
-  commentUser: {
-    fontSize: 13,
-    fontWeight: "700",
-    color: "#1E293B",
-  },
-  commentDate: {
-    fontSize: 11,
-    color: "#94A3B8",
-  },
-  commentContent: {
-    fontSize: 14,
-    color: "#475569",
-    lineHeight: 20,
-  },
-});
+  commentAvatar: { width: 40, height: 40, backgroundColor: ui.fillAlt, justifyContent: "center", alignItems: "center" },
+  avatarText: { fontSize: 18, fontWeight: "700", color: ui.onFill },
+  commentUser: { fontSize: 17, fontWeight: "700", color: ui.text },
+  commentDate: { fontSize: 15, color: ui.textSecondary },
+  commentContent: { fontSize: 17, color: ui.text, lineHeight: 25 },
+}));

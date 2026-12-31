@@ -3,17 +3,17 @@ import {
   FlatList,
   RefreshControl,
   StyleSheet,
-  Text,
-  TextInput,
   TouchableOpacity,
   View,
   Modal,
   Alert,
   Image,
-  ScrollView } from "react-native";
+  ScrollView,
+} from "react-native";
+import { Text, TextInput } from "../../../src/components/common/Text";
 import { CrimeBookLoader } from "../../../src/components/common/CrimeBookLoader";
 import { LoadingState } from "../../../src/components/common/LoadingState";
-import { Ionicons, MaterialCommunityIcons, FontAwesome5 } from "@expo/vector-icons";
+import { Icon } from "../../../src/components/common/Icon";
 import * as ImagePicker from "expo-image-picker";
 import * as DocumentPicker from "expo-document-picker";
 import { Audio, ResizeMode, Video } from "expo-av";
@@ -32,6 +32,12 @@ import {
   fetchGroupMessages,
   sendGroupMessage } from "../../../src/auth/api";
 import type { CommunityGroup, GroupPost, GroupMessage } from "../../../src/auth/types";
+import { themed } from "../../../src/theme/themed";
+import { useTheme } from "../../../src/theme/ThemeContext";
+import { Fact } from "../../../src/components/common/ProfileParts";
+import { ScreenTitle } from "../../../src/components/common/ScreenTitle";
+import { dateTime, shortDate } from "../../../src/constants/labels";
+import { HEADING_FONT } from "../../../src/theme/fonts";
 
 function PostMediaGallery({
   media,
@@ -42,6 +48,8 @@ function PostMediaGallery({
   activeMediaId: string | null,
   onPlayAudio: (id: string, uri: string) => void
 }) {
+  const styles = useStyles();
+  const { colors: ui } = useTheme();
   const photos = media.filter(m => m.mediaType === "PHOTO");
   const videos = media.filter(m => m.mediaType === "VIDEO");
   const audios = media.filter(m => m.mediaType === "AUDIO");
@@ -66,7 +74,7 @@ function PostMediaGallery({
 
       {docs.map(d => (
         <TouchableOpacity key={d.id} style={styles.mediaAttachmentItem} onPress={() => Alert.alert("Download", `Opening ${d.fileName}...`)}>
-          <Ionicons name="document-text" size={20} color="#2563EB" />
+          <Icon name="document-text" size={20} color={ui.accent} />
           <Text style={styles.mediaAttachmentName} numberOfLines={1}>{d.fileName}</Text>
         </TouchableOpacity>
       ))}
@@ -75,6 +83,7 @@ function PostMediaGallery({
 }
 
 function PostImageGrid({ images }: { images: any[] }) {
+  const styles = useStyles();
   const count = images.length;
   if (count === 1) {
     return (
@@ -110,6 +119,7 @@ function PostImageGrid({ images }: { images: any[] }) {
 }
 
 function PostVideoPlayer({ video }: { video: any }) {
+  const styles = useStyles();
   return (
     <View style={styles.videoPlayerContainer}>
       <Video
@@ -124,10 +134,12 @@ function PostVideoPlayer({ video }: { video: any }) {
 }
 
 function PostAudioCard({ audio, isPlaying, onToggle }: { audio: any, isPlaying: boolean, onToggle: () => void }) {
+  const styles = useStyles();
+  const { colors: ui } = useTheme();
   return (
     <TouchableOpacity style={styles.audioCard} onPress={onToggle} activeOpacity={0.8}>
       <View style={styles.audioIconContainer}>
-        <Ionicons name={isPlaying ? "pause" : "play"} size={22} color="#fff" />
+        <Icon name={isPlaying ? "pause" : "play"} size={22} color={ui.onFill} />
       </View>
       <View style={styles.audioInfo}>
         <Text style={styles.audioName} numberOfLines={1}>{audio.fileName}</Text>
@@ -138,6 +150,8 @@ function PostAudioCard({ audio, isPlaying, onToggle }: { audio: any, isPlaying: 
 }
 
 export default function GroupDetail() {
+  const styles = useStyles();
+  const { colors: ui } = useTheme();
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const [group, setGroup] = useState<CommunityGroup | null>(null);
@@ -151,7 +165,6 @@ export default function GroupDetail() {
   const [inviteModalVisible, setInviteModalVisible] = useState(false);
   const [inviteEmail, setInviteEmail] = useState("");
   const [isInviting, setIsInviting] = useState(false);
-  const [settingsModalVisible, setSettingsModalVisible] = useState(false);
   const [selectedMedia, setSelectedMedia] = useState<{
     uri: string;
     name: string;
@@ -265,10 +278,10 @@ export default function GroupDetail() {
     try {
       if (group.isMember) {
         await leaveCommunityGroup(group.id);
-        Alert.alert("Left neighborhood", `You are no longer a member of ${group.name}.`);
+        Alert.alert("Left group", `You are no longer in ${group.name}.`);
       } else {
         await joinCommunityGroup(group.id);
-        Alert.alert("Success!", `You have joined ${group.name} neighborhood.`);
+        Alert.alert("Success!", `You have joined ${group.name}.`);
       }
       // Reload group data to update membership status and count
       const res = await fetchGroupDetail(group.id);
@@ -449,22 +462,13 @@ export default function GroupDetail() {
 
   return (
     <CitizenShell>
-      <StatusBar style="dark" />
-      <View style={styles.header}>
-        <TouchableOpacity style={styles.backCircle} onPress={() => router.back()}>
-          <Text style={styles.backIcon}>←</Text>
-        </TouchableOpacity>
-        <View style={styles.headerInfo}>
-          <Text style={styles.groupName}>{group.name}</Text>
-          <Text style={styles.groupSubMeta}>
-            {group.memberCount} members · {group.isMember ? "Active Member" : "Neighborhood"}
-          </Text>
-        </View>
-        {group.isMember && (
-          <TouchableOpacity onPress={() => setActiveTab("info")}>
-            <Ionicons name="information-circle-outline" size={26} color="#475569" />
-          </TouchableOpacity>
-        )}
+      <StatusBar style="auto" />
+      <View style={{ paddingHorizontal: 20 }}>
+        <ScreenTitle
+          title={group.name}
+          subtitle={`${group.memberCount} ${group.memberCount === 1 ? "member" : "members"}${group.isMember ? ", and you" : ""}`}
+          back="/(citizen)/communities"
+        />
       </View>
 
       <View style={styles.segmentContainer}>
@@ -480,7 +484,7 @@ export default function GroupDetail() {
           disabled={!group.isMember}
         >
           <Text style={[styles.segmentText, activeTab === "chat" && styles.segmentTextActive]}>Chat</Text>
-          {!group.isMember && <Ionicons name="lock-closed" size={12} color="#94A3B8" style={{ marginLeft: 4 }} />}
+          {!group.isMember && <Icon name="lock-closed" size={12} color={ui.textTertiary} style={{ marginLeft: 4 }} />}
         </TouchableOpacity>
         <TouchableOpacity
           style={[styles.segmentBtn, activeTab === "info" && styles.segmentBtnActive]}
@@ -502,7 +506,7 @@ export default function GroupDetail() {
                 <View style={styles.postInputCard}>
                   <TextInput
                     style={styles.input}
-                    placeholder="Share something with the neighborhood..."
+                    placeholder="Tell your neighbours something"
                     multiline
                     value={newPostContent}
                     onChangeText={setNewPostContent}
@@ -516,15 +520,15 @@ export default function GroupDetail() {
                             <Image source={{ uri: item.uri }} style={styles.mediaPreviewThumb} />
                           ) : (
                             <View style={[styles.mediaPreviewThumb, styles.mediaPreviewIcon]}>
-                              <Ionicons
+                              <Icon
                                 name={item.type === "VIDEO" ? "videocam" : item.type === "AUDIO" ? "mic" : "document"}
                                 size={24}
-                                color="#64748B"
+                                color={ui.textSecondary}
                               />
                             </View>
                           )}
                           <TouchableOpacity style={styles.removeMediaBtn} onPress={() => removeMedia(index)}>
-                            <Ionicons name="close-circle" size={20} color="#EF4444" />
+                            <Icon name="close-circle" size={20} color={ui.danger} />
                           </TouchableOpacity>
                         </View>
                       ))}
@@ -533,8 +537,8 @@ export default function GroupDetail() {
 
                   <View style={styles.postInputActions}>
                     <TouchableOpacity style={styles.addMediaBtn} onPress={() => setMediaMenuVisible(true)}>
-                      <Ionicons name="add-circle-outline" size={28} color="#2563EB" />
-                      <Text style={styles.addMediaBtnText}>Add Media</Text>
+                      <Icon name="add-circle-outline" size={28} color={ui.accent} />
+                      <Text style={styles.addMediaBtnText}>Add a file</Text>
                     </TouchableOpacity>
 
                     <TouchableOpacity
@@ -543,7 +547,7 @@ export default function GroupDetail() {
                       disabled={isPosting || isUploadingMedia || (!newPostContent.trim() && selectedMedia.length === 0)}
                     >
                       {isPosting || isUploadingMedia ? (
-                        <CrimeBookLoader size="small" barColor="#fff" ballColor="#93C5FD" />
+                        <CrimeBookLoader size="small" barColor={ui.onFill} ballColor={ui.onFillSoft} />
                       ) : (
                         <Text style={styles.postBtnText}>Post</Text>
                       )}
@@ -552,17 +556,14 @@ export default function GroupDetail() {
                 </View>
               ) : (
                 <View style={styles.lockedCard}>
-                  <View style={styles.lockedIconCircle}>
-                    <Ionicons name="lock-closed" size={32} color="#64748B" />
-                  </View>
-                  <Text style={styles.lockedTitle}>Private Neighborhood</Text>
-                  <Text style={styles.lockedText}>Join this group to view posts and participate in the community chat.</Text>
+                  
+                  <Text style={styles.lockedTitle}>Members only</Text>
+                  <Text style={styles.lockedText}>Join to read posts and chat.</Text>
                   <TouchableOpacity style={styles.joinSmallBtn} onPress={handleJoinLeave}>
-                    <Text style={styles.joinSmallBtnText}>Join Community</Text>
+                    <Text style={styles.joinSmallBtnText}>Join this group</Text>
                   </TouchableOpacity>
                 </View>
               )}
-              {posts.length > 0 && <Text style={styles.sectionTitle}>Neighborhood Feed</Text>}
             </>
           }
           renderItem={({ item }) => (
@@ -573,7 +574,7 @@ export default function GroupDetail() {
                 </View>
                 <View>
                   <Text style={styles.authorName}>{item.author.displayName}</Text>
-                  <Text style={styles.postTime}>{new Date(item.createdAt).toLocaleString()}</Text>
+                  <Text style={styles.postTime}>{dateTime(item.createdAt)}</Text>
                 </View>
                 {item.isPinned && (
                   <View style={styles.pinnedBadge}>
@@ -595,10 +596,8 @@ export default function GroupDetail() {
           ListEmptyComponent={
             group.isMember ? (
               <View style={styles.emptyFeed}>
-                <View style={styles.emptyFeedIcon}>
-                  <Ionicons name="chatbubbles-outline" size={40} color="#94A3B8" />
-                </View>
-                <Text style={styles.emptyText}>No posts yet. Be the first to share something with your neighbors!</Text>
+                
+                <Text style={styles.emptyText}>No posts yet. Yours can be the first.</Text>
               </View>
             ) : null
           }
@@ -659,9 +658,9 @@ export default function GroupDetail() {
               disabled={isSending || !newMessage.trim()}
             >
               {isSending ? (
-                <CrimeBookLoader size="small" barColor="#fff" ballColor="#93C5FD" />
+                <CrimeBookLoader size="small" barColor={ui.onFill} ballColor={ui.onFillSoft} />
               ) : (
-                <Ionicons name="send" size={20} color="#fff" />
+                <Icon name="send" size={20} color={ui.onFill} />
               )}
             </TouchableOpacity>
           </View>
@@ -671,41 +670,27 @@ export default function GroupDetail() {
       {activeTab === "info" && (
         <ScrollView contentContainerStyle={styles.infoContainer}>
           <View style={styles.infoSection}>
-            <Text style={styles.infoSectionTitle}>Description</Text>
+            
             <View style={styles.infoCard}>
               <Text style={styles.descriptionText}>
-                {group.description || "No description provided for this neighborhood group."}
+                {group.description || "This group has no description."}
               </Text>
             </View>
           </View>
 
-          <View style={styles.infoSection}>
-            <Text style={styles.infoSectionTitle}>Group Details</Text>
-            <View style={styles.infoGrid}>
-              <View style={styles.infoGridItem}>
-                <Ionicons name="people" size={20} color="#2563EB" />
-                <Text style={styles.infoGridValue}>{group.memberCount}</Text>
-                <Text style={styles.infoGridLabel}>Members</Text>
-              </View>
-              <View style={styles.infoGridItem}>
-                <Ionicons name="location" size={20} color="#2563EB" />
-                <Text style={styles.infoGridValue}>{group.radiusKm} km</Text>
-                <Text style={styles.infoGridLabel}>Radius</Text>
-              </View>
-              <View style={styles.infoGridItem}>
-                <Ionicons name="calendar" size={20} color="#2563EB" />
-                <Text style={styles.infoGridValue}>{new Date(group.createdAt).getFullYear()}</Text>
-                <Text style={styles.infoGridLabel}>Created</Text>
-              </View>
-            </View>
+          <View>
+            <Fact label="Members" value={String(group.memberCount)} />
+            <Fact label="Covers" value={`${group.radiusKm} km around the group`} />
+            <Fact label="Started" value={shortDate(group.createdAt)} />
           </View>
 
+
           <View style={styles.infoSection}>
-            <Text style={styles.infoSectionTitle}>Group Actions</Text>
+            
             <View style={styles.actionList}>
               <TouchableOpacity style={styles.actionBtn} onPress={() => setInviteModalVisible(true)}>
-                <Ionicons name="person-add" size={20} color="#2563EB" />
-                <Text style={styles.actionBtnText}>Invite Neighbors</Text>
+                <Icon name="person-add" size={20} color={ui.accent} />
+                <Text style={styles.actionBtnText}>Invite someone</Text>
               </TouchableOpacity>
 
               <TouchableOpacity
@@ -714,63 +699,24 @@ export default function GroupDetail() {
                 disabled={joinLoading}
               >
                 {joinLoading ? (
-                  <CrimeBookLoader size="small" ballColor="#2563EB" />
+                  <CrimeBookLoader size="small" ballColor={ui.accent} />
                 ) : (
                   <>
-                    <Ionicons
+                    <Icon
                       name={group.isMember ? "log-out" : "enter"}
                       size={20}
-                      color={group.isMember ? "#EF4444" : "#16A34A"}
+                      color={group.isMember ? ui.danger : ui.success}
                     />
-                    <Text style={[styles.actionBtnText, { color: group.isMember ? "#EF4444" : "#16A34A" }]}>
-                      {group.isMember ? "Leave Neighborhood" : "Join Neighborhood"}
+                    <Text style={[styles.actionBtnText, { color: group.isMember ? ui.danger : ui.success }]}>
+                      {group.isMember ? "Leave group" : "Join group"}
                     </Text>
                   </>
                 )}
               </TouchableOpacity>
-
-              {group.isMember && (
-                <TouchableOpacity style={styles.actionBtn} onPress={() => setSettingsModalVisible(true)}>
-                  <Ionicons name="settings" size={20} color="#64748B" />
-                  <Text style={styles.actionBtnText}>Additional Settings</Text>
-                </TouchableOpacity>
-              )}
             </View>
           </View>
         </ScrollView>
       )}
-
-      {/* Settings Modal */}
-      <Modal
-        animationType="slide"
-        transparent={true}
-        visible={settingsModalVisible}
-        onRequestClose={() => setSettingsModalVisible(false)}
-      >
-        <View style={styles.modalOverlay}>
-          <View style={styles.modalContent}>
-            <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>Group Settings</Text>
-              <TouchableOpacity onPress={() => setSettingsModalVisible(false)}>
-                <Ionicons name="close" size={24} color="#64748B" />
-              </TouchableOpacity>
-            </View>
-
-            <View style={styles.settingsList}>
-              <TouchableOpacity
-                style={[styles.settingsItem, styles.leaveSettingItem]}
-                onPress={() => {
-                  setSettingsModalVisible(false);
-                  handleJoinLeave();
-                }}
-              >
-                <Ionicons name="log-out-outline" size={22} color="#EF4444" />
-                <Text style={styles.leaveSettingText}>Leave Neighborhood</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-        </View>
-      </Modal>
 
       {/* Media Pick Menu */}
       <Modal
@@ -785,32 +731,28 @@ export default function GroupDetail() {
           onPress={() => setMediaMenuVisible(false)}
         >
           <View style={styles.mediaMenuContent}>
-            <Text style={styles.mediaMenuTitle}>Attach Media</Text>
+            <Text style={styles.mediaMenuTitle}>Add a file</Text>
             <View style={styles.mediaOptionsGrid}>
               <TouchableOpacity style={styles.mediaOption} onPress={pickImage}>
-                <View style={[styles.mediaOptionIcon, { backgroundColor: "#DBEAFE" }]}>
-                  <Ionicons name="image" size={24} color="#2563EB" />
+                <View style={[styles.mediaOptionIcon, { backgroundColor: ui.fill }]}><Icon name="image" size={28} color={ui.onFill} />
                 </View>
                 <Text style={styles.mediaOptionLabel}>Image</Text>
               </TouchableOpacity>
 
               <TouchableOpacity style={styles.mediaOption} onPress={pickVideo}>
-                <View style={[styles.mediaOptionIcon, { backgroundColor: "#FEE2E2" }]}>
-                  <Ionicons name="videocam" size={24} color="#EF4444" />
+                <View style={[styles.mediaOptionIcon, { backgroundColor: ui.fill }]}><Icon name="videocam" size={28} color={ui.onFill} />
                 </View>
                 <Text style={styles.mediaOptionLabel}>Video</Text>
               </TouchableOpacity>
 
               <TouchableOpacity style={styles.mediaOption} onPress={pickAudio}>
-                <View style={[styles.mediaOptionIcon, { backgroundColor: "#DCFCE7" }]}>
-                  <Ionicons name="mic" size={24} color="#16A34A" />
+                <View style={[styles.mediaOptionIcon, { backgroundColor: ui.fill }]}><Icon name="mic" size={28} color={ui.onFill} />
                 </View>
                 <Text style={styles.mediaOptionLabel}>Audio</Text>
               </TouchableOpacity>
 
               <TouchableOpacity style={styles.mediaOption} onPress={pickDocument}>
-                <View style={[styles.mediaOptionIcon, { backgroundColor: "#FEF3C7" }]}>
-                  <Ionicons name="document" size={24} color="#D97706" />
+                <View style={[styles.mediaOptionIcon, { backgroundColor: ui.fill }]}><Icon name="document" size={28} color={ui.onFill} />
                 </View>
                 <Text style={styles.mediaOptionLabel}>Docs</Text>
               </TouchableOpacity>
@@ -827,11 +769,11 @@ export default function GroupDetail() {
       >
         <View style={styles.modalOverlay}>
           <View style={styles.modalContent}>
-            <Text style={styles.modalTitle}>Invite Neighbors</Text>
+            <Text style={styles.modalTitle}>Invite someone</Text>
             <Text style={styles.modalSubtitle}>Enter an email to invite someone to {group.name}.</Text>
             <TextInput
               style={styles.modalInput}
-              placeholder="neighbor@example.com"
+              placeholder="name@example.com"
               keyboardType="email-address"
               autoCapitalize="none"
               value={inviteEmail}
@@ -853,9 +795,9 @@ export default function GroupDetail() {
                 disabled={isInviting || !inviteEmail.trim()}
               >
                 {isInviting ? (
-                  <CrimeBookLoader size="small" barColor="#fff" ballColor="#93C5FD" />
+                  <CrimeBookLoader size="small" barColor={ui.onFill} ballColor={ui.onFillSoft} />
                 ) : (
-                  <Text style={styles.modalInviteText}>Send Invite</Text>
+                  <Text style={styles.modalInviteText}>Send invite</Text>
                 )}
               </TouchableOpacity>
             </View>
@@ -866,168 +808,39 @@ export default function GroupDetail() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed((ui) => ({
   center: { flex: 1, justifyContent: "center", alignItems: "center", padding: 20 },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingHorizontal: 20,
-    paddingVertical: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: "#E2E8F0",
-    backgroundColor: "#fff" },
-  backCircle: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: "#F1F5F9",
-    justifyContent: "center",
-    alignItems: "center",
-    marginRight: 12 },
-  backIcon: { fontSize: 20, color: "#475569" },
-  headerInfo: { flex: 1 },
-  groupName: { fontSize: 18, fontWeight: "700", color: "#1E293B" },
-  groupSubMeta: { fontSize: 12, color: "#64748B", marginTop: 2 },
-  segmentContainer: {
-    flexDirection: "row",
-    backgroundColor: "#fff",
-    paddingHorizontal: 20,
-    borderBottomWidth: 1,
-    borderBottomColor: "#E2E8F0" },
-  segmentBtn: {
-    paddingVertical: 14,
-    marginRight: 24,
-    borderBottomWidth: 2,
-    borderBottomColor: "transparent",
-    flexDirection: "row",
-    alignItems: "center" },
-  segmentBtnActive: {
-    borderBottomColor: "#2563EB" },
-  segmentText: {
-    fontSize: 14,
-    fontWeight: "600",
-    color: "#64748B" },
-  segmentTextActive: {
-    color: "#2563EB" },
+  segmentContainer: { flexDirection: "row", paddingHorizontal: 20, borderBottomWidth: 1, borderBottomColor: ui.border },
+  segmentBtn: { minHeight: 52, marginRight: 28, borderBottomWidth: 4, borderBottomColor: "transparent", flexDirection: "row", alignItems: "center" },
+  segmentBtnActive: { borderBottomColor: ui.line },
+  segmentText: { fontSize: 18, fontWeight: "600", color: ui.textSecondary },
+  segmentTextActive: { color: ui.text, fontWeight: "700" },
   listContainer: { padding: 20, paddingBottom: 40 },
-  descriptionCard: {
-    backgroundColor: "#fff",
-    borderRadius: 16,
-    padding: 16,
-    marginBottom: 20,
-    shadowColor: "#000",
-    shadowOpacity: 0.05,
-    shadowRadius: 10,
-    elevation: 2 },
-  descriptionLabel: { fontSize: 12, fontWeight: "700", color: "#2563EB", marginBottom: 8, textTransform: "uppercase" },
-  descriptionText: { fontSize: 14, color: "#475569", lineHeight: 20 },
-  postInputCard: {
-    backgroundColor: "#fff",
-    borderRadius: 16,
-    padding: 16,
-    marginBottom: 20,
-    borderWidth: 1,
-    borderColor: "#E2E8F0" },
-  input: {
-    fontSize: 14,
-    color: "#1E293B",
-    minHeight: 60,
-    textAlignVertical: "top",
-    marginBottom: 12 },
-  postBtn: {
-    backgroundColor: "#2563EB",
-    borderRadius: 8,
-    paddingVertical: 10,
-    paddingHorizontal: 20,
-    alignItems: "center" },
-  postBtnDisabled: { backgroundColor: "#94A3B8" },
-  postBtnText: { color: "#fff", fontWeight: "600", fontSize: 14 },
-  lockedCard: {
-    backgroundColor: "#fff",
-    borderRadius: 24,
-    padding: 32,
-    marginBottom: 20,
-    alignItems: "center",
-    borderWidth: 1,
-    borderColor: "#F1F5F9",
-    shadowColor: "#000",
-    shadowOpacity: 0.04,
-    shadowRadius: 12,
-    elevation: 2 },
-  lockedIconCircle: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
-    backgroundColor: "#F8FAFF",
-    justifyContent: "center",
-    alignItems: "center",
-    marginBottom: 20 },
-  lockedTitle: {
-    fontSize: 18,
-    fontWeight: "700",
-    color: "#1E293B",
-    marginBottom: 8 },
-  lockedText: { fontSize: 14, color: "#64748B", textAlign: "center", marginBottom: 24, lineHeight: 22 },
-  joinSmallBtn: {
-    backgroundColor: "#2563EB",
-    paddingHorizontal: 20,
-    paddingVertical: 10,
-    borderRadius: 8 },
-  joinSmallBtnText: {
-    color: "#fff",
-    fontWeight: "700",
-    fontSize: 14 },
-  sectionTitle: { fontSize: 16, fontWeight: "700", color: "#1E293B", marginBottom: 16 },
-  postCard: {
-    backgroundColor: "#fff",
-    borderRadius: 20,
-    padding: 16,
-    marginBottom: 12,
-    shadowColor: "#0F172A",
-    shadowOpacity: 0.05,
-    shadowRadius: 10,
-    elevation: 2,
-    borderWidth: 1,
-    borderColor: "#F1F5F9" },
+  descriptionText: { fontSize: 18, color: ui.text, lineHeight: 28 },
+  postInputCard: { backgroundColor: ui.surfaceFaint, marginHorizontal: -20, marginTop: -20, padding: 20, marginBottom: 4 },
+  input: { fontSize: 17, lineHeight: 25, color: ui.text, minHeight: 64, textAlignVertical: "top" },
+  postBtn: { backgroundColor: ui.fill, minHeight: 48, justifyContent: "center", paddingHorizontal: 24 },
+  postBtnDisabled: { backgroundColor: ui.fillDisabled },
+  postBtnText: { color: ui.onFill, fontWeight: "700", fontSize: 17 },
+  lockedCard: { paddingVertical: 12 },
+  lockedTitle: { fontSize: 24, lineHeight: 30, fontFamily: HEADING_FONT, color: ui.text },
+  lockedText: { fontSize: 17, lineHeight: 25, color: ui.textSecondary, marginTop: 6, marginBottom: 20 },
+  joinSmallBtn: { backgroundColor: ui.fill, paddingHorizontal: 20, minHeight: 60, justifyContent: "center" },
+  joinSmallBtnText: { color: ui.onFill, fontWeight: "700", fontSize: 18 },
+  postCard: { paddingVertical: 20, borderBottomWidth: 1, borderBottomColor: ui.border },
   postHeader: { flexDirection: "row", alignItems: "center", marginBottom: 12 },
-  avatarPlaceholder: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: "#DBEAFE",
-    justifyContent: "center",
-    alignItems: "center",
-    marginRight: 10 },
-  avatarInitial: { color: "#2563EB", fontWeight: "700", fontSize: 14 },
-  authorName: { fontSize: 14, fontWeight: "600", color: "#1E293B" },
-  postTime: { fontSize: 11, color: "#94A3B8", marginTop: 1 },
-  pinnedBadge: {
-    marginLeft: "auto",
-    backgroundColor: "#FEF3C7",
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 12 },
-  pinnedText: { fontSize: 10, color: "#D97706", fontWeight: "700" },
-  postContent: { fontSize: 15, color: "#334155", lineHeight: 24, marginTop: 4 },
-  emptyFeed: { alignItems: "center", paddingVertical: 80 },
-  emptyFeedIcon: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
-    backgroundColor: "#F8FAFF",
-    justifyContent: "center",
-    alignItems: "center",
-    marginBottom: 16 },
-  emptyText: { fontSize: 14, color: "#94A3B8", textAlign: "center", maxWidth: "80%", lineHeight: 22 },
+  avatarPlaceholder: { width: 44, height: 44, backgroundColor: ui.fillAlt, justifyContent: "center", alignItems: "center", marginRight: 12 },
+  avatarInitial: { color: ui.onFill, fontWeight: "700", fontSize: 20 },
+  authorName: { fontSize: 17, fontWeight: "700", color: ui.text },
+  postTime: { fontSize: 15, color: ui.textSecondary },
+  pinnedBadge: { marginLeft: "auto" },
+  pinnedText: { fontSize: 15, color: ui.accent, fontWeight: "700" },
+  postContent: { fontSize: 17, color: ui.text, lineHeight: 26 },
+  emptyFeed: { paddingVertical: 24 },
+  emptyText: { fontSize: 17, color: ui.textSecondary, lineHeight: 25 },
 
   // Chat Styles
-  chatContainer: {
-    flex: 1,
-    backgroundColor: "#F8FAFF" },
-  chatCenter: {
-    flex: 1,
-    justifyContent: "center",
-    alignItems: "center" },
+  chatContainer: { flex: 1 },
   chatListContent: {
     padding: 16,
     paddingBottom: 24 },
@@ -1035,184 +848,45 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     marginBottom: 16,
     maxWidth: "85%" },
-  msgAvatar: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: "#E2E8F0",
-    justifyContent: "center",
-    alignItems: "center",
-    marginRight: 8,
-    marginTop: 4 },
-  msgAvatarText: {
-    fontSize: 12,
-    fontWeight: "700",
-    color: "#64748B" },
-  msgBubble: {
-    backgroundColor: "#fff",
-    padding: 12,
-    borderRadius: 16,
-    borderTopLeftRadius: 4,
-    borderWidth: 1,
-    borderColor: "#E2E8F0",
-    shadowColor: "#000",
-    shadowOpacity: 0.02,
-    shadowRadius: 4,
-    elevation: 1 },
-  msgSenderName: {
-    fontSize: 12,
-    fontWeight: "700",
-    color: "#2563EB",
-    marginBottom: 4 },
-  msgText: {
-    fontSize: 14,
-    color: "#1E293B",
-    lineHeight: 20 },
-  msgTime: {
-    fontSize: 10,
-    color: "#94A3B8",
-    textAlign: "right",
-    marginTop: 4 },
-  chatEmpty: {
-    paddingVertical: 80,
-    alignItems: "center" },
-  chatEmptyText: {
-    fontSize: 14,
-    color: "#94A3B8" },
-  chatInputContainer: {
-    flexDirection: "row",
-    padding: 16,
-    backgroundColor: "#fff",
-    borderTopWidth: 1,
-    borderTopColor: "#E2E8F0",
-    alignItems: "flex-end",
-    gap: 12 },
-  chatInput: {
-    flex: 1,
-    backgroundColor: "#F1F5F9",
-    borderRadius: 20,
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    paddingTop: 8,
-    fontSize: 15,
-    maxHeight: 100 },
-  sendBtn: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: "#2563EB",
-    justifyContent: "center",
-    alignItems: "center" },
-  sendBtnDisabled: {
-    backgroundColor: "#CBD5E1" },
+  msgAvatar: { width: 36, height: 36, backgroundColor: ui.fillAlt, justifyContent: "center", alignItems: "center", marginRight: 10 },
+  msgAvatarText: { fontSize: 16, fontWeight: "700", color: ui.onFill },
+  msgBubble: { backgroundColor: ui.surfaceFaint, padding: 14, flexShrink: 1 },
+  msgSenderName: { fontSize: 15, fontWeight: "700", color: ui.text, marginBottom: 2 },
+  msgText: { fontSize: 17, color: ui.text, lineHeight: 25 },
+  msgTime: { fontSize: 14, color: ui.textSecondary, marginTop: 4 },
+  chatEmpty: { paddingVertical: 24 },
+  chatEmptyText: { fontSize: 17, color: ui.textSecondary },
+  chatInputContainer: { flexDirection: "row", padding: 12, borderTopWidth: 1, borderTopColor: ui.border, alignItems: "flex-end", gap: 4 },
+  chatInput: { flex: 1, minHeight: 52, maxHeight: 120, backgroundColor: ui.surfaceFaint, borderBottomWidth: 2, borderBottomColor: ui.borderStrong, paddingHorizontal: 14, paddingVertical: 14, fontSize: 17, color: ui.text },
+  sendBtn: { width: 52, height: 52, backgroundColor: ui.fill, alignItems: "center", justifyContent: "center" },
+  sendBtnDisabled: { backgroundColor: ui.fillDisabled },
 
   // Info Styles
   infoContainer: {
     padding: 20,
     gap: 24 },
-  infoSection: {
-    gap: 12 },
-  infoSectionTitle: {
-    fontSize: 14,
-    fontWeight: "700",
-    color: "#64748B",
-    textTransform: "uppercase",
-    letterSpacing: 0.5 },
-  infoCard: {
-    backgroundColor: "#fff",
-    padding: 16,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: "#E2E8F0" },
-  infoGrid: {
-    flexDirection: "row",
-    gap: 12 },
-  infoGridItem: {
-    flex: 1,
-    backgroundColor: "#fff",
-    padding: 16,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: "#E2E8F0",
-    alignItems: "center",
-    gap: 8 },
-  infoGridValue: {
-    fontSize: 18,
-    fontWeight: "700",
-    color: "#1E293B" },
-  infoGridLabel: {
-    fontSize: 11,
-    color: "#64748B",
-    fontWeight: "600" },
-  actionList: {
-    gap: 12 },
-  actionBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: "#fff",
-    padding: 16,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: "#E2E8F0",
-    gap: 12 },
-  actionBtnDanger: {
-    borderColor: "#FECDD3",
-    backgroundColor: "#FFF1F2" },
-  actionBtnSuccess: {
-    borderColor: "#BBF7D0",
-    backgroundColor: "#F0FDF4" },
-  actionBtnText: {
-    fontSize: 15,
-    fontWeight: "600",
-    color: "#1E293B" },
+  infoSection: {},
+  infoCard: {},
+  actionList: {},
+  actionBtn: { flexDirection: "row", alignItems: "center", minHeight: 60, borderTopWidth: 1, borderTopColor: ui.border, gap: 14 },
+  actionBtnDanger: {},
+  actionBtnSuccess: {},
+  actionBtnText: { fontSize: 18, fontWeight: "700", color: ui.text },
 
-  errorText: { color: "#EF4444", fontSize: 14, marginBottom: 20 },
-  backBtn: { backgroundColor: "#F1F5F9", paddingHorizontal: 20, paddingVertical: 10, borderRadius: 8 },
-  backBtnText: { color: "#475569", fontWeight: "600" },
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: "rgba(0,0,0,0.5)",
-    justifyContent: "center",
-    alignItems: "center",
-    padding: 20 },
-  modalContent: {
-    backgroundColor: "#fff",
-    borderRadius: 20,
-    padding: 24,
-    width: "100%",
-    maxWidth: 400,
-    shadowColor: "#000",
-    shadowOpacity: 0.1,
-    shadowRadius: 20,
-    elevation: 10 },
-  modalTitle: { fontSize: 18, fontWeight: "700", color: "#1E293B", marginBottom: 8 },
-  modalSubtitle: { fontSize: 14, color: "#64748B", marginBottom: 20, lineHeight: 20 },
-  modalInput: {
-    backgroundColor: "#F8FAFF",
-    borderWidth: 1,
-    borderColor: "#E2E8F0",
-    borderRadius: 12,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    fontSize: 15,
-    color: "#1E293B",
-    marginBottom: 20 },
-  modalButtons: { flexDirection: "row", gap: 12 },
-  modalCancelBtn: {
-    flex: 1,
-    paddingVertical: 12,
-    alignItems: "center",
-    borderRadius: 10,
-    backgroundColor: "#F1F5F9" },
-  modalCancelText: { color: "#475569", fontWeight: "600" },
-  modalInviteBtn: {
-    flex: 2,
-    paddingVertical: 12,
-    alignItems: "center",
-    borderRadius: 10,
-    backgroundColor: "#2563EB" },
-  modalInviteBtnDisabled: { backgroundColor: "#94A3B8" },
-  modalInviteText: { color: "#fff", fontWeight: "700" },
+  errorText: { color: ui.danger, fontSize: 16, marginBottom: 20 },
+  backBtn: { backgroundColor: ui.surfaceFaint, paddingHorizontal: 20, paddingVertical: 10, },
+  backBtnText: { color: ui.textSecondary, fontWeight: "600" },
+  modalOverlay: { flex: 1, backgroundColor: "rgba(4,24,47,0.6)", justifyContent: "flex-end" },
+  modalContent: { backgroundColor: ui.bg, padding: 24, paddingBottom: 36 },
+  modalTitle: { fontSize: 24, lineHeight: 30, fontFamily: HEADING_FONT, color: ui.text },
+  modalSubtitle: { fontSize: 16, color: ui.textSecondary, marginBottom: 20, lineHeight: 23 },
+  modalInput: { backgroundColor: ui.surfaceFaint, borderBottomWidth: 2, borderBottomColor: ui.borderStrong, paddingHorizontal: 14, paddingVertical: 14, minHeight: 52, fontSize: 17, color: ui.text, marginBottom: 16 },
+  modalButtons: { flexDirection: "row", gap: 4 },
+  modalCancelBtn: { backgroundColor: ui.surfaceFaint, flex: 1, minHeight: 60, paddingHorizontal: 18, justifyContent: "center" },
+  modalCancelText: { color: ui.text, fontWeight: "700", fontSize: 18 },
+  modalInviteBtn: { backgroundColor: ui.fill, flex: 2, minHeight: 60, paddingHorizontal: 18, justifyContent: "center" },
+  modalInviteBtnDisabled: { backgroundColor: ui.fillDisabled },
+  modalInviteText: { color: ui.onFill, fontWeight: "700", fontSize: 18 },
 
   // Multimedia & Settings Styles
   postInputActions: {
@@ -1224,9 +898,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 6 },
   addMediaBtnText: {
-    fontSize: 14,
+    fontSize: 16,
     fontWeight: "600",
-    color: "#2563EB" },
+    color: ui.accent },
   mediaPreviewList: {
     marginBottom: 12 },
   mediaPreviewItem: {
@@ -1235,27 +909,24 @@ const styles = StyleSheet.create({
   mediaPreviewThumb: {
     width: 60,
     height: 60,
-    borderRadius: 8,
-    backgroundColor: "#F1F5F9" },
+    backgroundColor: ui.surfaceFaint },
   mediaPreviewIcon: {
     justifyContent: "center",
     alignItems: "center",
     borderWidth: 1,
-    borderColor: "#E2E8F0" },
+    borderColor: ui.border },
   removeMediaBtn: {
     position: "absolute",
     top: -8,
     right: -8,
-    backgroundColor: "#fff",
-    borderRadius: 10 },
+    backgroundColor: ui.bg, },
   // Enhanced Media Gallery Styles
   postMediaGallery: {
     marginTop: 12,
     gap: 12 },
   imageGrid1: {
-    borderRadius: 12,
     overflow: "hidden",
-    backgroundColor: "#F1F5F9" },
+    backgroundColor: ui.surfaceFaint },
   gridImageFull: {
     width: "100%",
     aspectRatio: 16 / 9 },
@@ -1263,7 +934,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: 4,
     height: 200,
-    borderRadius: 12,
     overflow: "hidden" },
   gridImageHalf: {
     flex: 1,
@@ -1272,7 +942,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: 4,
     height: 240,
-    borderRadius: 12,
     overflow: "hidden" },
   gridImageMain: {
     flex: 2,
@@ -1292,115 +961,37 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center" },
   gridMoreText: {
-    color: "#fff",
-    fontSize: 18,
-    fontWeight: "700" },
+    color: ui.onFill,
+    fontSize: 20,
+    fontFamily: HEADING_FONT },
   videoPlayerContainer: {
-    borderRadius: 12,
     overflow: "hidden",
-    backgroundColor: "#000",
+    backgroundColor: ui.fill,
     aspectRatio: 16 / 9 },
   videoPlayer: {
     width: "100%",
     height: "100%" },
-  audioCard: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: "#F1F7FF",
-    padding: 12,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: "#BFDBFE",
-    gap: 12 },
-  audioIconContainer: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: "#2563EB",
-    justifyContent: "center",
-    alignItems: "center" },
+  audioCard: { flexDirection: "row", alignItems: "center", backgroundColor: ui.surfaceFaint, padding: 12, gap: 12 },
+  audioIconContainer: { width: 44, height: 44, backgroundColor: ui.fill, justifyContent: "center", alignItems: "center" },
   audioInfo: {
     flex: 1 },
   audioName: {
-    fontSize: 14,
+    fontSize: 16,
     fontWeight: "600",
-    color: "#1E293B" },
+    color: ui.text },
   audioSubtext: {
-    fontSize: 12,
-    color: "#64748B",
+    fontSize: 14,
+    color: ui.textSecondary,
     marginTop: 2 },
 
-  postMediaContainer: {
-    marginTop: 12,
-    gap: 8 },
-  mediaAttachmentItem: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: "#F8FAFF",
-    padding: 10,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: "#DBEAFE",
-    gap: 10 },
+  mediaAttachmentItem: { flexDirection: "row", alignItems: "center", backgroundColor: ui.surfaceFaint, padding: 14, gap: 12 },
   mediaAttachmentName: {
-    fontSize: 13,
-    color: "#1E293B",
-    flex: 1 },
-  modalHeader: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: 20 },
-  settingsList: {
-    gap: 12 },
-  settingsItem: {
-    flexDirection: "row",
-    alignItems: "center",
-    padding: 14,
-    backgroundColor: "#F8FAFF",
-    borderRadius: 12,
-    gap: 12 },
-  leaveSettingItem: {
-    backgroundColor: "#FFF1F2",
-    borderWidth: 1,
-    borderColor: "#FECDD3" },
-  leaveSettingText: {
     fontSize: 15,
-    fontWeight: "600",
-    color: "#EF4444" },
-  mediaMenuContent: {
-    backgroundColor: "#fff",
-    borderRadius: 24,
-    padding: 24,
-    width: "90%",
-    maxWidth: 400,
-    shadowColor: "#000",
-    shadowOpacity: 0.15,
-    shadowRadius: 30,
-    elevation: 20 },
-  mediaMenuTitle: {
-    fontSize: 18,
-    fontWeight: "700",
-    color: "#1E293B",
-    marginBottom: 20,
-    textAlign: "center" },
-  mediaOptionsGrid: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    justifyContent: "space-between",
-    gap: 16 },
-  mediaOption: {
-    width: "45%",
-    alignItems: "center",
-    gap: 8,
-    marginBottom: 8 },
-  mediaOptionIcon: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    justifyContent: "center",
-    alignItems: "center" },
-  mediaOptionLabel: {
-    fontSize: 14,
-    fontWeight: "600",
-    color: "#475569" } });
+    color: ui.text,
+    flex: 1 },
+  mediaMenuContent: { backgroundColor: ui.bg, padding: 24, paddingBottom: 36 },
+  mediaMenuTitle: { fontSize: 24, lineHeight: 30, fontFamily: HEADING_FONT, color: ui.text, marginBottom: 16 },
+  mediaOptionsGrid: { flexDirection: "row", gap: 8 },
+  mediaOption: { flex: 1, gap: 8 },
+  mediaOptionIcon: { height: 72, justifyContent: "center", alignItems: "center" },
+  mediaOptionLabel: { fontSize: 16, fontWeight: "700", color: ui.text } }));

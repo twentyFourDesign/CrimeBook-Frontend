@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { fetchFeedReports, type FeedSegment } from "../auth/api";
 import type { FeedReportItem } from "../auth/types";
 import { filterFeedBySegment } from "../components/community/feed-helpers";

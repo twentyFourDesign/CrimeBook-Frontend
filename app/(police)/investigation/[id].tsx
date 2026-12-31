@@ -5,36 +5,27 @@ import {
   Modal,
   RefreshControl,
   ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
   View,
   Platform,
-  KeyboardAvoidingView } from "react-native";
-import { CrimeBookLoader } from "../../../src/components/common/CrimeBookLoader";
-import { LoadingState } from "../../../src/components/common/LoadingState";
+  Pressable,
+  KeyboardAvoidingView,
+} from "react-native";
+import { Heading, Text, TextInput } from "../../../src/components/common/Text";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
+import { Field } from "../../../src/components/common/Field";
+import { LinkRow } from "../../../src/components/common/LinkRow";
+import { Section } from "../../../src/components/common/ProfileParts";
+import { ListState, ScreenTitle } from "../../../src/components/common/ScreenTitle";
+import { Slab } from "../../../src/components/common/Slab";
+import { dateTime } from "../../../src/constants/labels";
+import { Icon } from "../../../src/components/common/Icon";
 import { Audio } from "expo-av";
 import * as ImagePicker from "expo-image-picker";
 import { PoliceShell } from "../../../src/components/police/PoliceShell";
-import {
-  addCaseEvidence,
-  addCaseSuspect,
-  createPoliceCaseAppeal,
-  fetchCaseMessages,
-  fetchPoliceCase,
-  fetchPoliceIncidentDetail,
-  saveCaseNote,
-  sendCaseMessage,
-  updatePoliceCaseStatus,
-  uploadCrimeMediaFile } from "../../../src/auth/api";
+import { addCaseEvidence, createPoliceCaseAppeal, fetchCaseMessages, fetchPoliceCase, fetchPoliceIncidentDetail, saveCaseNote, sendCaseMessage, updatePoliceCaseStatus, uploadCrimeMediaFile } from "../../../src/auth/api";
 import type { ReportMessageItem } from "../../../src/auth/types";
-
-function formatEnum(s: string) {
-  return s.replace(/_/g, " ");
-}
+import { themed } from "../../../src/theme/themed";
+import { useTheme } from "../../../src/theme/ThemeContext";
 
 function isPoliceSenderRole(role: string) {
   return role === "POLICE_OFFICER" || role === "POLICE_COMMAND";
@@ -76,14 +67,17 @@ function mapUiToCaseStatus(
   return "INVESTIGATING";
 }
 
-const quickCapture = [
-  { icon: "camera-outline" as const, label: "Photo", color: "#1D4ED8" },
-  { icon: "mic-outline" as const, label: "Audio", color: "#EF4444" },
-  { icon: "document-text-outline" as const, label: "Note", color: "#F59E0B" },
-  { icon: "cloud-upload-outline" as const, label: "Upload", color: "#10B981" },
-];
+const STATUS_LABELS: Record<(typeof statusOptions)[number] | (typeof caseStatusOptions)[number], string> = {
+  Responding: "Responding",
+  "On Scene": "On scene",
+  Investigation: "Investigating",
+  "Suspect Detailed": "Suspect detained",
+  "Case Resolved": "Closed",
+};
 
 export default function InvestigationDetail() {
+  const styles = useStyles();
+  const { colors: ui } = useTheme();
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id?: string | string[] }>();
   const caseId = Array.isArray(id) ? id[0] : id;
@@ -186,7 +180,7 @@ export default function InvestigationDetail() {
         longitude: report.longitude,
         radiusKm: Number(appealRadiusKm) || 5 });
       setAppealOpen(false);
-      Alert.alert("Success", "Public appeal broadcasted.");
+      Alert.alert("Success", "Your appeal has been sent.");
     } catch (e) {
       Alert.alert("Error", e instanceof Error ? e.message : "Failed to create appeal");
     } finally {
@@ -227,8 +221,6 @@ export default function InvestigationDetail() {
       } else {
         await startRecording();
       }
-    } else if (label === "Note") {
-      // Focus notes input or open note modal
     }
   };
 
@@ -278,454 +270,141 @@ export default function InvestigationDetail() {
     }
   };
 
+  const saveNote = async () => {
+    if (!caseId || !notes.trim() || saving) return;
+    setSaving(true);
+    try {
+      await saveCaseNote(caseId, notes.trim());
+      setNotes("");
+      Alert.alert("Saved", "Your note is on the case.");
+    } catch {
+      Alert.alert("Could not save the note", "Check your connection and try again.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const stops = [...statusOptions, ...caseStatusOptions];
+  const reached = stops.indexOf(activeCaseStatus || activeStatus);
+
   return (
     <PoliceShell>
-      <StatusBar style="dark" />
-      <KeyboardAvoidingView
-        behavior={Platform.OS === "ios" ? "padding" : "height"}
-        style={styles.wrapper}
-        keyboardVerticalOffset={Platform.OS === "ios" ? 0 : 0}
-      >
-        <View style={styles.header}>
-          <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
-            <Ionicons name="arrow-back" size={22} color="#1E293B" />
-          </TouchableOpacity>
-          <View style={styles.headerText}>
-            <Text style={styles.title}>Case Investigation</Text>
-            <Text style={styles.subTitle}>#{caseNumber}</Text>
-          </View>
-          <TouchableOpacity
-            style={styles.actionBtn}
-            onPress={() => caseId && router.push({ pathname: "/(police)/investigation-notes/[id]", params: { id: caseId } })}
-          >
-            <Ionicons name="journal-outline" size={20} color="#1D4ED8" />
-          </TouchableOpacity>
-        </View>
-
+      <StatusBar style="auto" />
+      <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} style={{ flex: 1 }}>
         <ScrollView
-          contentContainerStyle={styles.container}
+          contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 40 }}
           showsVerticalScrollIndicator={false}
-          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => load("refresh")} />}
+          keyboardShouldPersistTaps="handled"
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => load("refresh")} tintColor={ui.accent} />}
         >
+          <ScreenTitle title={caseNumber ? `Case ${caseNumber}` : "Case"} back="/(police)/cases" />
           {caseLoading && !refreshing ? (
-            <View style={styles.loadingBox}>
-              <CrimeBookLoader size="medium" ballColor="#1D4ED8" />
-              <Text style={styles.loadingText}>Accessing secure case files...</Text>
-            </View>
+            <ListState loading />
           ) : (
             <>
-              {/* Status Section */}
-              <View style={styles.card}>
-                <View style={styles.sectionHeader}>
-                  <Ionicons name="shield-outline" size={18} color="#1D4ED8" />
-                  <Text style={styles.sectionTitle}>Operational Status</Text>
-                </View>
-                <View style={styles.statusGrid}>
-                  {statusOptions.map((s) => (
-                    <TouchableOpacity
-                      key={s}
-                      style={[styles.statusChip, activeStatus === s && styles.statusChipActive]}
-                      onPress={() => handleOperationalStatusPress(s)}
-                      disabled={statusSaving}
-                    >
-                      <Text style={[styles.statusChipText, activeStatus === s && styles.statusChipTextActive]}>{s}</Text>
-                    </TouchableOpacity>
-                  ))}
-                </View>
-                <View style={[styles.statusGrid, { marginTop: 12 }]}>
-                  {caseStatusOptions.map((s) => (
-                    <TouchableOpacity
-                      key={s}
-                      style={[styles.outcomeChip, activeCaseStatus === s && styles.outcomeChipActive]}
-                      onPress={() => handleOutcomeStatusPress(s)}
-                      disabled={statusSaving}
-                    >
-                      <Text style={[styles.outcomeChipText, activeCaseStatus === s && styles.outcomeChipTextActive]}>{s}</Text>
-                    </TouchableOpacity>
-                  ))}
-                </View>
+              <View accessibilityRole="radiogroup">
+                {stops.map((s, i) => (
+                  <Pressable
+                    key={s}
+                    onPress={() => (i < statusOptions.length ? handleOperationalStatusPress(statusOptions[i]) : handleOutcomeStatusPress(caseStatusOptions[i - statusOptions.length]))}
+                    disabled={statusSaving}
+                    accessibilityRole="radio"
+                    accessibilityState={{ checked: i === reached, busy: statusSaving }}
+                    style={({ pressed }) => [styles.stage, pressed && { opacity: 0.6 }]}
+                  >
+                    {i < stops.length - 1 ? <View style={[styles.rail, i < reached && { backgroundColor: ui.line }]} /> : null}
+                    <View style={[styles.stop, i <= reached && { borderColor: ui.line, backgroundColor: ui.line }]}>
+                      {i === reached ? <Icon name="checkmark" size={16} color={ui.onLine} /> : null}
+                    </View>
+                    <Text style={[styles.stageText, i > reached && { color: ui.textSecondary }, i === reached && { fontWeight: "700" }]}>{STATUS_LABELS[s]}</Text>
+                  </Pressable>
+                ))}
+              </View>
+              <Text style={styles.hint}>Tap a stage to move the case there.</Text>
+
+              <View style={styles.capture}>
+                <Slab tall label="Photo" icon="camera" onPress={() => handleQuickCapture("Photo")} disabled={uploading} style={{ flex: 1 }} labelSize={19} />
+                <Slab tall label={isRecordingAudio ? "Stop" : "Record"} icon={isRecordingAudio ? "stop-circle" : "mic"} tone={isRecordingAudio ? "sos" : "navy"} onPress={() => handleQuickCapture("Audio")} disabled={uploading} style={{ flex: 1 }} labelSize={19} />
+                <Slab tall label="Upload" icon="cloud-upload" onPress={() => handleQuickCapture("Upload")} busy={uploading} style={{ flex: 1 }} labelSize={19} />
               </View>
 
-              {/* Quick Actions */}
-              <View style={styles.card}>
-                <View style={styles.sectionHeader}>
-                  <Ionicons name="flash-outline" size={18} color="#F59E0B" />
-                  <Text style={styles.sectionTitle}>Quick Capture</Text>
-                </View>
-                <View style={styles.actionRow}>
-                  {quickCapture.map((item) => (
-                    <TouchableOpacity
-                      key={item.label}
-                      style={styles.captureBtn}
-                      onPress={() => handleQuickCapture(item.label)}
-                      disabled={uploading}
-                    >
-                      <View style={[styles.captureIconBox, { backgroundColor: item.color + "1A" }]}>
-                        <Ionicons
-                          name={item.label === "Audio" && isRecordingAudio ? "stop-circle" : item.icon}
-                          size={24}
-                          color={item.label === "Audio" && isRecordingAudio ? "#EF4444" : item.color}
-                        />
-                      </View>
-                      <Text style={styles.captureLabel}>{item.label === "Audio" && isRecordingAudio ? "Recording" : item.label}</Text>
-                    </TouchableOpacity>
-                  ))}
-                </View>
-              </View>
+              <Section title="Add a note">
+                <TextInput style={styles.note} accessibilityLabel="Note" placeholder="What you saw, who you spoke to" multiline value={notes} onChangeText={setNotes} />
+                <Slab label="Save note" onPress={saveNote} busy={saving} disabled={!notes.trim()} />
+              </Section>
 
-              {/* Chat Section */}
-              <View style={styles.card}>
-                <View style={styles.sectionHeader}>
-                  <Ionicons name="chatbubbles-outline" size={18} color="#10B981" />
-                  <Text style={styles.sectionTitle}>Reporter Communication</Text>
-                </View>
-                <View style={styles.chatBox}>
-                  {threadMessages.length === 0 ? (
-                    <Text style={styles.emptyChat}>Start a secure thread with the reporter.</Text>
-                  ) : (
-                    threadMessages.map((m) => {
-                      const isMe = isPoliceSenderRole(m.senderRole);
-                      return (
-                        <View key={m.id} style={[styles.messageRow, isMe ? styles.messageMe : styles.messageOther]}>
-                          <View style={[styles.bubble, isMe ? styles.bubbleMe : styles.bubbleOther]}>
-                            <Text style={[styles.senderName, isMe ? styles.senderMe : styles.senderOther]}>
-                              {isMe ? "YOU" : m.senderName.toUpperCase()}
-                            </Text>
-                            <Text style={[styles.messageText, isMe ? styles.messageTextMe : styles.messageTextOther]}>{m.body}</Text>
-                            <Text style={styles.messageTime}>{new Date(m.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</Text>
-                          </View>
-                        </View>
-                      );
-                    })
-                  )}
-                </View>
-                <View style={styles.chatInputRow}>
-                  <TextInput
-                    style={styles.chatInput}
-                    placeholder="Type intelligence..."
-                    value={threadInput}
-                    onChangeText={setThreadInput}
-                    multiline
-                  />
-                  <TouchableOpacity
-                    style={[styles.sendBtn, !threadInput.trim() && styles.sendBtnDisabled]}
+              <Section title="Messages with the reporter">
+                {threadMessages.length === 0 ? <Text style={styles.hint}>No messages yet.</Text> : null}
+                {threadMessages.map((m) => {
+                  const mine = isPoliceSenderRole(m.senderRole);
+                  return (
+                    <View key={m.id} style={[styles.message, mine && styles.mine]}>
+                      <Text style={styles.sender}>{mine ? "You" : m.senderName}</Text>
+                      <Text style={styles.messageText}>{m.body}</Text>
+                      <Text style={styles.sent}>{dateTime(m.createdAt)}</Text>
+                    </View>
+                  );
+                })}
+                <View style={{ flexDirection: "row", gap: 4, alignItems: "flex-end", marginTop: 8 }}>
+                  <TextInput style={styles.reply} accessibilityLabel="Message" placeholder="Write a message" value={threadInput} onChangeText={setThreadInput} multiline />
+                  <Pressable
+                    style={[styles.send, !threadInput.trim() && { backgroundColor: ui.fillDisabled }]}
                     onPress={sendReporterMessage}
                     disabled={!threadInput.trim() || threadSending}
+                    accessibilityRole="button"
+                    accessibilityLabel="Send message"
                   >
-                    {threadSending ? <CrimeBookLoader size="small" barColor="#fff" ballColor="#93C5FD" /> : <Ionicons name="send" size={18} color="#fff" />}
-                  </TouchableOpacity>
+                    <Icon name="send" size={20} color={ui.onFill} />
+                  </Pressable>
                 </View>
-              </View>
+              </Section>
 
-              {/* Public Appeal */}
-              <TouchableOpacity
-                style={styles.appealBanner}
-                onPress={() => setAppealOpen(true)}
-                activeOpacity={0.9}
-              >
-                <View style={styles.appealIconBox}>
-                  <Ionicons name="megaphone" size={24} color="#fff" />
-                </View>
-                <View style={styles.appealContent}>
-                  <Text style={styles.appealTitle}>Broadcast Public Appeal</Text>
-                  <Text style={styles.appealSub}>Request community assistance in this area</Text>
-                </View>
-                <Ionicons name="chevron-forward" size={20} color="#94A3B8" />
-              </TouchableOpacity>
-
-              {/* Field Notes Area */}
-              <View style={styles.card}>
-                <View style={styles.sectionHeader}>
-                  <Ionicons name="create-outline" size={18} color="#475569" />
-                  <Text style={styles.sectionTitle}>Incident Log Notes</Text>
-                </View>
-                <TextInput
-                  style={styles.notesInput}
-                  placeholder="Record observations, suspect descriptions, or scene details..."
-                  multiline
-                  value={notes}
-                  onChangeText={setNotes}
-                  textAlignVertical="top"
+              <View style={{ marginTop: 32 }}>
+                <LinkRow icon="megaphone" title="Ask the public for help" detail="Sends an appeal to people near the scene" onPress={() => setAppealOpen(true)} />
+                <LinkRow
+                  icon="journal"
+                  title="Everything on this case"
+                  detail="Notes, evidence, suspects and history"
+                  onPress={() => caseId && router.push({ pathname: "/(police)/investigation-notes/[id]", params: { id: caseId } })}
                 />
-                <TouchableOpacity
-                  style={[styles.saveBtn, !notes.trim() && styles.saveBtnDisabled]}
-                  onPress={async () => {
-                    if (!caseId || !notes.trim() || saving) return;
-                    setSaving(true);
-                    try {
-                      await saveCaseNote(caseId, notes.trim());
-                      setNotes("");
-                      Alert.alert("Recorded", "Notes added to case log.");
-                    } catch (e) {
-                      Alert.alert("Error", "Failed to save note");
-                    } finally {
-                      setSaving(false);
-                    }
-                  }}
-                  disabled={!notes.trim() || saving}
-                >
-                  {saving ? <CrimeBookLoader size="small" barColor="#fff" ballColor="#93C5FD" /> : <Text style={styles.saveBtnText}>Record Entry</Text>}
-                </TouchableOpacity>
               </View>
             </>
           )}
-          <View style={{ height: 40 }} />
         </ScrollView>
 
-        {/* Appeal Modal */}
-        <Modal visible={appealOpen} transparent animationType="slide">
-          <View style={styles.modalOverlay}>
-            <View style={styles.modalCard}>
-              <View style={styles.modalHeader}>
-                <Text style={styles.modalTitle}>Public Appeal</Text>
-                <TouchableOpacity onPress={() => setAppealOpen(false)}>
-                  <Ionicons name="close" size={24} color="#64748B" />
-                </TouchableOpacity>
+        <Modal visible={appealOpen} transparent animationType="slide" onRequestClose={() => setAppealOpen(false)}>
+          <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={styles.scrim}>
+            <ScrollView style={styles.sheet} contentContainerStyle={{ padding: 24, paddingBottom: 36 }} keyboardShouldPersistTaps="handled">
+              <Heading size={28} style={{ marginBottom: 18 }}>Ask the public for help</Heading>
+              <Field label="Title" value={appealTitle} onChangeText={setAppealTitle} placeholder="Did you see a red motorcycle?" />
+              <Field label="What should people tell you?" value={appealDescription} onChangeText={setAppealDescription} multiline />
+              <View style={{ flexDirection: "row", gap: 4 }}>
+                <Slab label="Cancel" tone="quiet" onPress={() => setAppealOpen(false)} style={{ flex: 1 }} />
+                <Slab label="Send appeal" onPress={submitAppeal} busy={appealSaving} style={{ flex: 2 }} />
               </View>
-              <Text style={styles.modalLabel}>Broadcast Title</Text>
-              <TextInput
-                style={styles.modalInput}
-                value={appealTitle}
-                onChangeText={setAppealTitle}
-                placeholder="e.g. Seeking witnesses for RO-2024..."
-              />
-              <Text style={styles.modalLabel}>Description & Instructions</Text>
-              <TextInput
-                style={[styles.modalInput, styles.modalArea]}
-                value={appealDescription}
-                onChangeText={setAppealDescription}
-                multiline
-                placeholder="Describe what the community should report..."
-              />
-              <View style={styles.modalFooter}>
-                <TouchableOpacity style={styles.modalCancel} onPress={() => setAppealOpen(false)}>
-                  <Text style={styles.modalCancelText}>Cancel</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={[styles.modalSubmit, appealSaving && styles.modalSubmitDisabled]}
-                  onPress={submitAppeal}
-                  disabled={appealSaving}
-                >
-                  {appealSaving ? <CrimeBookLoader size="small" barColor="#fff" ballColor="#93C5FD" /> : <Text style={styles.modalSubmitText}>Broadcast Now</Text>}
-                </TouchableOpacity>
-              </View>
-            </View>
-          </View>
+            </ScrollView>
+          </KeyboardAvoidingView>
         </Modal>
       </KeyboardAvoidingView>
     </PoliceShell>
   );
 }
 
-const styles = StyleSheet.create({
-  wrapper: { flex: 1, backgroundColor: "#F8FAFF" },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: 20,
-    paddingTop: 60,
-    paddingBottom: 20,
-    backgroundColor: "#fff",
-    borderBottomWidth: 1,
-    borderColor: "#F1F5F9" },
-  backBtn: {
-    width: 44,
-    height: 44,
-    borderRadius: 14,
-    backgroundColor: "#F1F5F9",
-    justifyContent: "center",
-    alignItems: "center" },
-  headerText: { alignItems: "center" },
-  title: { fontSize: 16, fontWeight: "800", color: "#1E293B" },
-  subTitle: { fontSize: 12, fontWeight: "600", color: "#64748B", marginTop: 2 },
-  actionBtn: {
-    width: 44,
-    height: 44,
-    borderRadius: 14,
-    backgroundColor: "#EFF6FF",
-    justifyContent: "center",
-    alignItems: "center",
-    borderWidth: 1,
-    borderColor: "#DBEAFE" },
-
-  container: { padding: 20 },
-  loadingBox: { paddingVertical: 100, alignItems: "center", gap: 12 },
-  loadingText: { fontSize: 14, color: "#64748B", fontWeight: "600" },
-
-  card: {
-    backgroundColor: "#fff",
-    borderRadius: 24,
-    padding: 20,
-    marginBottom: 20,
-    borderWidth: 1,
-    borderColor: "#F1F5F9",
-    shadowColor: "#000",
-    shadowOpacity: 0.02,
-    shadowRadius: 10,
-    elevation: 2 },
-  sectionHeader: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 16 },
-  sectionTitle: { fontSize: 14, fontWeight: "800", color: "#1E293B", letterSpacing: 0.5 },
-
-  statusGrid: { flexDirection: "row", gap: 8, flexWrap: "wrap" },
-  statusChip: {
-    flex: 1,
-    paddingVertical: 10,
-    borderRadius: 12,
-    backgroundColor: "#F1F5F9",
-    alignItems: "center",
-    borderWidth: 1,
-    borderColor: "#E2E8F0" },
-  statusChipActive: { backgroundColor: "#1D4ED8", borderColor: "#1D4ED8" },
-  statusChipText: { fontSize: 13, fontWeight: "700", color: "#64748B" },
-  statusChipTextActive: { color: "#fff" },
-
-  outcomeChip: {
-    flex: 1,
-    paddingVertical: 10,
-    borderRadius: 12,
-    backgroundColor: "#FFFBEB",
-    alignItems: "center",
-    borderWidth: 1,
-    borderColor: "#FEF3C7" },
-  outcomeChipActive: { backgroundColor: "#D97706", borderColor: "#D97706" },
-  outcomeChipText: { fontSize: 13, fontWeight: "700", color: "#B45309" },
-  outcomeChipTextActive: { color: "#fff" },
-
-  actionRow: { flexDirection: "row", justifyContent: "space-between" },
-  captureBtn: { alignItems: "center", gap: 8 },
-  captureIconBox: {
-    width: 56,
-    height: 56,
-    borderRadius: 18,
-    justifyContent: "center",
-    alignItems: "center" },
-  captureLabel: { fontSize: 11, fontWeight: "700", color: "#64748B" },
-
-  chatBox: {
-    maxHeight: 300,
-    marginBottom: 16,
-    gap: 12 },
-  emptyChat: { fontSize: 13, color: "#94A3B8", textAlign: "center", fontStyle: "italic", padding: 20 },
-  messageRow: { flexDirection: "row", marginBottom: 8 },
-  messageMe: { justifyContent: "flex-end" },
-  messageOther: { justifyContent: "flex-start" },
-  bubble: {
-    maxWidth: "85%",
-    padding: 12,
-    borderRadius: 16 },
-  bubbleMe: {
-    backgroundColor: "#1D4ED8",
-    borderBottomRightRadius: 4 },
-  bubbleOther: {
-    backgroundColor: "#F1F5F9",
-    borderBottomLeftRadius: 4 },
-  senderName: { fontSize: 9, fontWeight: "900", marginBottom: 4, letterSpacing: 0.5 },
-  senderMe: { color: "rgba(255,255,255,0.7)", textAlign: "right" },
-  senderOther: { color: "#64748B" },
-  messageText: { fontSize: 14, lineHeight: 20 },
-  messageTextMe: { color: "#fff" },
-  messageTextOther: { color: "#1E293B" },
-  messageTime: { fontSize: 9, color: "rgba(0,0,0,0.3)", marginTop: 4, textAlign: "right" },
-
-  chatInputRow: {
-    flexDirection: "row",
-    gap: 8,
-    alignItems: "flex-end" },
-  chatInput: {
-    flex: 1,
-    backgroundColor: "#F8FAFF",
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: "#E2E8F0",
-    paddingHorizontal: 16,
-    paddingTop: 10,
-    paddingBottom: 10,
-    maxHeight: 100,
-    fontSize: 14 },
-  sendBtn: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: "#1D4ED8",
-    justifyContent: "center",
-    alignItems: "center" },
-  sendBtnDisabled: { backgroundColor: "#94A3B8" },
-
-  appealBanner: {
-    backgroundColor: "#1E293B",
-    borderRadius: 24,
-    padding: 16,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 15,
-    marginBottom: 20 },
-  appealIconBox: {
-    width: 48,
-    height: 48,
-    borderRadius: 14,
-    backgroundColor: "#334155",
-    justifyContent: "center",
-    alignItems: "center" },
-  appealContent: { flex: 1 },
-  appealTitle: { fontSize: 15, fontWeight: "800", color: "#fff" },
-  appealSub: { fontSize: 11, color: "#94A3B8", marginTop: 2 },
-
-  notesInput: {
-    backgroundColor: "#F8FAFF",
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: "#E2E8F0",
-    padding: 16,
-    height: 120,
-    fontSize: 14,
-    color: "#1E293B",
-    marginBottom: 16 },
-  saveBtn: {
-    backgroundColor: "#1E293B",
-    paddingVertical: 14,
-    borderRadius: 16,
-    alignItems: "center" },
-  saveBtnDisabled: { opacity: 0.5 },
-  saveBtnText: { color: "#fff", fontSize: 14, fontWeight: "800" },
-
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: "rgba(15, 23, 42, 0.8)",
-    justifyContent: "center",
-    padding: 20 },
-  modalCard: {
-    backgroundColor: "#fff",
-    borderRadius: 32,
-    padding: 24 },
-  modalHeader: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: 20 },
-  modalTitle: { fontSize: 20, fontWeight: "800", color: "#1E293B" },
-  modalLabel: { fontSize: 12, fontWeight: "800", color: "#64748B", marginBottom: 8 },
-  modalInput: {
-    backgroundColor: "#F1F5F9",
-    borderRadius: 12,
-    padding: 14,
-    fontSize: 15,
-    marginBottom: 16,
-    color: "#1E293B" },
-  modalArea: { height: 120, textAlignVertical: "top" },
-  modalFooter: { flexDirection: "row", gap: 12, marginTop: 8 },
-  modalCancel: {
-    flex: 1,
-    paddingVertical: 14,
-    borderRadius: 16,
-    alignItems: "center",
-    backgroundColor: "#F1F5F9" },
-  modalCancelText: { fontSize: 14, fontWeight: "700", color: "#64748B" },
-  modalSubmit: {
-    flex: 2,
-    paddingVertical: 14,
-    borderRadius: 16,
-    alignItems: "center",
-    backgroundColor: "#1D4ED8" },
-  modalSubmitDisabled: { opacity: 0.5 },
-  modalSubmitText: { fontSize: 14, fontWeight: "800", color: "#fff" } });
+const useStyles = themed((ui) => ({
+  stage: { flexDirection: "row", alignItems: "center", gap: 14, minHeight: 48 },
+  rail: { position: "absolute", left: 12, top: 24, height: 48, width: 4, backgroundColor: ui.border },
+  stop: { width: 28, height: 28, borderRadius: 14, borderWidth: 4, borderColor: ui.borderStrong, backgroundColor: ui.bg, alignItems: "center", justifyContent: "center" },
+  stageText: { fontSize: 18, lineHeight: 25, fontWeight: "500" },
+  hint: { fontSize: 16, lineHeight: 23, color: ui.textSecondary, marginTop: 6 },
+  capture: { flexDirection: "row", gap: 4, marginHorizontal: -20, marginTop: 24 },
+  note: { minHeight: 120, padding: 16, fontSize: 17, lineHeight: 25, textAlignVertical: "top", backgroundColor: ui.surfaceFaint, borderBottomWidth: 2, borderBottomColor: ui.borderStrong, color: ui.text, marginBottom: 12 },
+  message: { alignSelf: "flex-start", maxWidth: "88%", padding: 14, marginBottom: 8, backgroundColor: ui.surfaceFaint },
+  mine: { alignSelf: "flex-end", backgroundColor: ui.accentSoft },
+  sender: { fontSize: 15, fontWeight: "700" },
+  messageText: { fontSize: 17, lineHeight: 25 },
+  sent: { fontSize: 14, color: ui.textSecondary, marginTop: 4 },
+  reply: { flex: 1, minHeight: 52, maxHeight: 120, paddingHorizontal: 14, paddingVertical: 14, fontSize: 17, backgroundColor: ui.surfaceFaint, borderBottomWidth: 2, borderBottomColor: ui.borderStrong, color: ui.text },
+  send: { width: 52, height: 52, alignItems: "center", justifyContent: "center", backgroundColor: ui.fill },
+  scrim: { flex: 1, justifyContent: "flex-end", backgroundColor: "rgba(4,24,47,0.6)" },
+  sheet: { flexGrow: 0, backgroundColor: ui.bg },
+}));

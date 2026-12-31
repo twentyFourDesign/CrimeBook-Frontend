@@ -1,19 +1,18 @@
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  ScrollView,
-  Alert } from "react-native";
-import { CrimeBookLoader } from "../../../src/components/common/CrimeBookLoader";
-import { LoadingState } from "../../../src/components/common/LoadingState";
+import { View, ScrollView, Alert } from "react-native";
+import { Slab } from "../../../src/components/common/Slab";
+import { ReportProgress } from "../../../src/report/ReportProgress";
+import { ReportScreenHeader } from "../../../src/components/report/ReportScreenHeader";
+import { Text } from "../../../src/components/common/Text";
 import { useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { ScreenBackButton } from "../../../src/components/common/ScreenBackButton";
 import { useVerificationDraft } from "../../../src/verification/VerificationDraftContext";
 import { useAuth } from "../../../src/auth/AuthContext";
+import { themed } from "../../../src/theme/themed";
+import { useTheme } from "../../../src/theme/ThemeContext";
+import { HEADING_FONT } from "../../../src/theme/fonts";
 
 export default function CitizenStep3() {
+  const styles = useStyles();
   const router = useRouter();
   const { draft, submit, submitting, submitError } = useVerificationDraft();
   const { refreshUser } = useAuth();
@@ -38,99 +37,35 @@ export default function CitizenStep3() {
 
   return (
     <View style={styles.wrapper}>
-      <StatusBar style="dark" />
+      <StatusBar style="auto" />
       <ScrollView contentContainerStyle={styles.container} showsVerticalScrollIndicator={false}>
-        <View style={styles.header}>
-          <ScreenBackButton />
-          <View>
-            <Text style={styles.heading}>Identification Verification</Text>
-            <Text style={styles.step}>Step 3 of 3</Text>
-          </View>
-        </View>
+        <ReportScreenHeader step={3} totalSteps={3} title="Verify who you are" />
+        <ReportProgress currentStep={3} totalSteps={3} />
 
-        <View style={styles.progressRow}>
-          <View style={[styles.progressSegment, styles.progressActive]} />
-          <View style={[styles.progressSegment, styles.progressActive]} />
-          <View style={[styles.progressSegment, styles.progressActive]} />
-        </View>
-
-        <View style={styles.infoBanner}>
-          <Text style={styles.infoIcon}>🔒</Text>
-          <Text style={styles.infoText}>
-            Selfie matching can be added later. For now, confirm to send your application for review.
-          </Text>
-        </View>
-
-        <Text style={styles.sectionTitle}>Review & submit</Text>
+                <Text style={styles.sectionTitle}>Check and send</Text>
         <Text style={styles.sectionDesc}>
-          We will verify your details against our records. You will be notified when the review is complete.
+          A reviewer checks your details. We will tell you when it is done.
         </Text>
 
-        <View style={styles.summary}>
-          <Text style={styles.summaryLine}>
-            <Text style={styles.summaryLabel}>Name: </Text>
-            {draft.fullName || "—"}
-          </Text>
-          <Text style={styles.summaryLine}>
-            <Text style={styles.summaryLabel}>Address: </Text>
-            {[draft.street, draft.city, draft.zip].filter(Boolean).join(", ") || "—"}
-          </Text>
-        </View>
+        <Text style={styles.summaryLabel}>Name</Text>
+        <Text style={styles.summaryLine}>{draft.fullName || "Not given"}</Text>
+        <Text style={styles.summaryLabel}>Address</Text>
+        <Text style={styles.summaryLine}>{[draft.street, draft.city, draft.zip].filter(Boolean).join(", ") || "Not given"}</Text>
 
         {submitError ? <Text style={styles.err}>{submitError}</Text> : null}
 
-        <TouchableOpacity
-          style={[styles.button, submitting && styles.buttonDisabled]}
-          onPress={onSubmit}
-          disabled={submitting}
-        >
-          {submitting ? (
-            <CrimeBookLoader size="small" barColor="#fff" ballColor="#93C5FD" />
-          ) : (
-            <Text style={styles.buttonText}>Submit for review →</Text>
-          )}
-        </TouchableOpacity>
+        <Slab label="Send for review" trailing="arrow-forward" onPress={onSubmit} busy={submitting} />
       </ScrollView>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  wrapper: { flex: 1, backgroundColor: "#fff" },
+const useStyles = themed((ui) => ({
+  wrapper: { flex: 1, backgroundColor: ui.bg },
   container: { paddingHorizontal: 20, paddingTop: 52, paddingBottom: 40 },
-  header: { flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 16 },
-  heading: { fontSize: 16, fontWeight: "700", color: "#111" },
-  step: { fontSize: 12, color: "#888", marginTop: 1 },
-  progressRow: { flexDirection: "row", gap: 6, marginBottom: 16 },
-  progressSegment: { flex: 1, height: 5, borderRadius: 4, backgroundColor: "#E2E8F0" },
-  progressActive: { backgroundColor: "#2563EB" },
-  infoBanner: {
-    flexDirection: "row",
-    backgroundColor: "#F8FAFF",
-    borderRadius: 10,
-    padding: 12,
-    gap: 10,
-    marginBottom: 24,
-    alignItems: "flex-start" },
-  infoIcon: { fontSize: 14 },
-  infoText: { flex: 1, fontSize: 12, color: "#555", lineHeight: 18 },
-  sectionTitle: { fontSize: 18, fontWeight: "700", color: "#111", marginBottom: 6 },
-  sectionDesc: { fontSize: 13, color: "#666", lineHeight: 20, marginBottom: 16 },
-  summary: {
-    backgroundColor: "#F8FAFC",
-    borderRadius: 12,
-    padding: 14,
-    marginBottom: 16,
-    borderWidth: 1,
-    borderColor: "#E2E8F0" },
-  summaryLine: { fontSize: 14, color: "#334155", marginBottom: 8 },
-  summaryLabel: { fontWeight: "700", color: "#0F172A" },
-  err: { color: "#B91C1C", fontSize: 13, marginBottom: 8 },
-  button: {
-    backgroundColor: "#2563EB",
-    paddingVertical: 16,
-    borderRadius: 12,
-    alignItems: "center",
-    marginTop: 8 },
-  buttonDisabled: { opacity: 0.7 },
-  buttonText: { color: "#fff", fontSize: 16, fontWeight: "600" } });
+  sectionTitle: { fontSize: 24, lineHeight: 30, fontFamily: HEADING_FONT, color: ui.text, marginTop: 20, marginBottom: 6 },
+  sectionDesc: { fontSize: 16, color: ui.textSecondary, lineHeight: 24, marginBottom: 18 },
+  summaryLine: { fontSize: 18, lineHeight: 26, fontWeight: "600", color: ui.text, marginBottom: 16 },
+  summaryLabel: { fontSize: 15, color: ui.textSecondary },
+  err: { color: ui.danger, fontSize: 15, marginBottom: 8 },
+ }));

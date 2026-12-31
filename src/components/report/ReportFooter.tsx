@@ -1,37 +1,20 @@
 import React from "react";
-import { View, StyleSheet, ViewStyle } from "react-native";
+import { View, type ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useTheme } from "../../theme/ThemeContext";
 
-type Props = {
-  children: React.ReactNode;
-  style?: ViewStyle;
-};
-
-/**
- * A fixed footer component for report incident screens.
- * Ensures buttons are always visible and above the safe area bottom inset.
- */
+/** Fixed footer that keeps the main action visible and clear of the home indicator. */
 export function ReportFooter({ children, style }: { children: React.ReactNode; style?: ViewStyle }) {
   const insets = useSafeAreaInsets();
+  const { colors } = useTheme();
   return (
-    <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 16) }, style]}>
+    <View
+      style={[
+        { paddingHorizontal: 20, paddingTop: 12, paddingBottom: Math.max(insets.bottom, 12), backgroundColor: colors.bg },
+        style,
+      ]}
+    >
       {children}
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  footer: {
-    paddingHorizontal: 20,
-    paddingTop: 14,
-    backgroundColor: "#fff",
-    borderTopWidth: 1,
-    borderTopColor: "#F1F5F9",
-    // Premium shadow to indicate it's floating above content
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: -6 },
-    shadowOpacity: 0.1,
-    shadowRadius: 10,
-    elevation: 12,
-  },
-});

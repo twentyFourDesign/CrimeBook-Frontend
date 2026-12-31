@@ -1,35 +1,24 @@
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import { Heading, Text } from "../common/Text";
 import { ScreenBackButton } from "../common/ScreenBackButton";
+import { useTheme } from "../../theme/ThemeContext";
 
-type Props = {
-  step: number;
-  totalSteps?: number;
-  title?: string;
-};
+type Props = { step: number; totalSteps?: number; title?: string };
 
-export function ReportScreenHeader({ step, totalSteps = 6, title = "Report Incident" }: Props) {
+export function ReportScreenHeader({ step, totalSteps = 6, title = "Report a crime" }: Props) {
+  const { colors } = useTheme();
   return (
     <View style={styles.header}>
       <ScreenBackButton />
-      <View style={styles.headerText}>
-        <Text style={styles.heading}>{title}</Text>
-        <Text style={styles.step}>
-          Step {step} of {totalSteps}
-        </Text>
-      </View>
+      <Heading size={26} style={styles.title}>{title}</Heading>
+      <Text style={{ fontSize: 16, color: colors.textSecondary }}>
+        {step} of {totalSteps}
+      </Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 14,
-    marginBottom: 20,
-    paddingRight: 4,
-  },
-  headerText: { flex: 1, justifyContent: "center", minHeight: 40 },
-  heading: { fontSize: 17, fontWeight: "700", color: "#111", letterSpacing: -0.2 },
-  step: { fontSize: 12, color: "#888", marginTop: 4 },
+  header: { flexDirection: "row", alignItems: "center", gap: 4, marginBottom: 14 },
+  title: { flex: 1 },
 });

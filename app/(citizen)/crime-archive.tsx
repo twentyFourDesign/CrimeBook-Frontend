@@ -1,85 +1,49 @@
 import { useCallback, useEffect, useState } from "react";
-import {
-  ActivityIndicator,
-  FlatList,
-  Linking,
-  RefreshControl,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import { ActivityIndicator, FlatList, RefreshControl, TouchableOpacity, View } from "react-native";
+import { Text } from "../../src/components/common/Text";
 import { StatusBar } from "expo-status-bar";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { fetchArchive, type ArchiveIncident } from "../../src/auth/api";
 import { CitizenShell } from "../../src/components/citizen/CitizenShell";
-import { ScreenBackButton } from "../../src/components/common/ScreenBackButton";
+import { formatDate } from "../../src/components/community/archive-helpers";
+import { ScreenTitle } from "../../src/components/common/ScreenTitle";
+import { themed } from "../../src/theme/themed";
+import { useTheme } from "../../src/theme/ThemeContext";
+import { HEADING_FONT } from "../../src/theme/fonts";
 
-const sentence = (s: string) => s.charAt(0) + s.slice(1).toLowerCase().replace(/_/g, " ");
-
-const GROUPS: Record<string, string> = {
-  JAS: "JAS",
-  ISWAP: "ISWAP",
-  BOKO_HARAM_UNSPECIFIED: "Boko Haram",
-  BANDITS: "bandits",
-  OTHER_ARMED_GROUP: "another armed group",
-};
-
-const BASIS: Record<string, string> = {
-  CLAIMED: "Claimed by",
-  SUSPECTED: "Suspected:",
-  DISPUTED: "Disputed. Blamed on",
-};
-
-function formatDate(i: ArchiveIncident) {
-  const part = (iso: string, day: boolean) =>
-    new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", {
-      day: day ? "numeric" : undefined,
-      month: "long",
-      year: "numeric",
-      timeZone: "UTC",
-    });
-  if (i.datePrecision === "MONTH") return `${part(i.startDate, false)} (exact day not known)`;
-  if (i.datePrecision === "RANGE") return `${part(i.startDate, true)} to ${part(i.endDate, true)}`;
-  return part(i.startDate, true);
-}
-
-function figure(name: string, min: number | null, max: number | null) {
-  if (min === null || max === null) return null;
-  return `${name}: ${min === max ? min : `${min} to ${max}`}`;
-}
-
-function Incident({ item }: { item: ArchiveIncident }) {
-  const figures = [
-    figure("Killed", item.deathsMin, item.deathsMax),
-    figure("Injured", item.injuredMin, item.injuredMax),
-    figure("Abducted", item.abductedMin, item.abductedMax),
-  ].filter(Boolean);
-  const group = GROUPS[item.perpetrator];
+function ArchiveCard({ item }: { item: ArchiveIncident }) {
+  const styles = useStyles();
+  const router = useRouter();
   return (
-    <View style={styles.card}>
-      <Text style={styles.date}>{formatDate(item)}</Text>
-      <Text style={styles.place}>{[item.place, item.lga, item.state].filter(Boolean).join(", ")}</Text>
-      <Text style={styles.body}>{item.summary}</Text>
-      {figures.length > 0 && <Text style={styles.figures}>{figures.join("  ·  ")}</Text>}
+    <TouchableOpacity
+      style={styles.card}
+      activeOpacity={0.8}
+      accessibilityRole="button"
+      onPress={() => router.push(`/(citizen)/archive-report/${item.id}`)}
+    >
+      <Text style={styles.credit}>{item.reportedBy}</Text>
+      <Text style={styles.cardTitle}>{item.title}</Text>
       <Text style={styles.meta}>
-        {sentence(item.eventType)}.{" "}
-        {group ? `${BASIS[item.attributionBasis] ?? "Blamed on"} ${group}.` : "No group identified."}
+        {formatDate(item)}, {item.state}
       </Text>
-      {item.note && <Text style={styles.meta}>{item.note}</Text>}
-      {item.sources.map((s) => (
-        <TouchableOpacity key={s.url} accessibilityRole="link" onPress={() => Linking.openURL(s.url)}>
-          <Text style={styles.link}>Source: {s.publisher}</Text>
-        </TouchableOpacity>
-      ))}
-      {item.reviewStatus === "UNREVIEWED" && (
-        <Text style={styles.meta}>Not yet checked by a person against its source.</Text>
-      )}
-    </View>
+      <Text style={styles.body}>{item.summary}</Text>
+      <Text style={styles.meta}>
+        {[
+          item.sources.length === 1 ? `Source: ${item.sources[0].publisher}` : `${item.sources.length} sources`,
+          item.reviewStatus === "UNREVIEWED" ? "Not yet checked" : null,
+        ]
+          .filter(Boolean)
+          .join(", ")}
+      </Text>
+    </TouchableOpacity>
   );
 }
 
 export default function CrimeArchiveScreen() {
+  const styles = useStyles();
+  const { colors: ui } = useTheme();
+  const router = useRouter();
+  const { state, lga } = useLocalSearchParams<{ state?: string; lga?: string }>();
   const [items, setItems] = useState<ArchiveIncident[]>([]);
   const [page, setPage] = useState(0);
   const [pages, setPages] = useState(1);
@@ -90,7 +54,7 @@ export default function CrimeArchiveScreen() {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetchArchive(next);
+      const res = await fetchArchive(next, { state, lga });
       setItems((old) => (next === 1 ? res.incidents : [...old, ...res.incidents]));
       setPage(next);
       setPages(res.totalPages);
@@ -99,42 +63,45 @@ export default function CrimeArchiveScreen() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [state, lga]);
 
   useEffect(() => {
+    setItems([]);
     load(1);
   }, [load]);
 
   return (
     <CitizenShell>
-      <StatusBar style="dark" />
+      <StatusBar style="auto" />
       <FlatList
         style={styles.scroll}
         contentContainerStyle={styles.container}
         data={items}
         keyExtractor={(i) => i.id}
-        renderItem={({ item }) => <Incident item={item} />}
+        renderItem={({ item }) => <ArchiveCard item={item} />}
         refreshControl={<RefreshControl refreshing={loading && page > 0} onRefresh={() => load(1)} />}
         onEndReached={() => {
           if (!loading && !error && page > 0 && page < pages) load(page + 1);
         }}
         ListHeaderComponent={
           <>
-            <View style={styles.topBar}>
-              <ScreenBackButton fallbackHref="/(citizen)/community" />
-            </View>
-            <View style={styles.titleRow}>
-              <Ionicons name="library-outline" size={26} color="#0F766E" />
-              <Text style={styles.title}>Crime Archive</Text>
-            </View>
-            <Text style={styles.subtitle}>
-              Past incidents from news reports and public statements. These are not live reports.
-            </Text>
+            <ScreenTitle title="Past incidents" subtitle="From news reports and public statements. These are not live reports." back="/(citizen)/community" />
             <View style={styles.notice}>
               <Text style={styles.noticeText}>
                 The archive is incomplete. A place with no records is not a place where nothing happened.
               </Text>
             </View>
+            {state && (
+              <TouchableOpacity
+                accessibilityRole="button"
+                onPress={() => router.replace("/(citizen)/crime-archive")}
+              >
+                <Text style={styles.link}>
+                  Showing {lga === "none" ? `${state}, local area not given` : [lga, state].filter(Boolean).join(", ")}. Show
+                  all places
+                </Text>
+              </TouchableOpacity>
+            )}
           </>
         }
         ListEmptyComponent={
@@ -146,7 +113,7 @@ export default function CrimeArchiveScreen() {
               <Text style={styles.link}>{error}. Tap to try again.</Text>
             </TouchableOpacity>
           ) : loading ? (
-            <ActivityIndicator color="#0F766E" />
+            <ActivityIndicator color={ui.accent} />
           ) : null
         }
       />
@@ -154,35 +121,15 @@ export default function CrimeArchiveScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  scroll: { flex: 1, backgroundColor: "#F8FAFF" },
+const useStyles = themed((ui) => ({
+  scroll: { flex: 1 },
   container: { paddingHorizontal: 20, paddingBottom: 32 },
-  topBar: { marginTop: 8, marginBottom: 8 },
-  titleRow: { flexDirection: "row", alignItems: "center", gap: 10 },
-  title: { fontSize: 24, fontWeight: "800", color: "#0F172A" },
-  subtitle: { fontSize: 14, color: "#64748B", marginTop: 4, marginBottom: 16, lineHeight: 20 },
-  notice: {
-    backgroundColor: "#F0FDFA",
-    borderRadius: 12,
-    padding: 12,
-    marginBottom: 20,
-    borderWidth: 1,
-    borderColor: "#99F6E4",
-  },
-  noticeText: { fontSize: 13, color: "#0F766E", lineHeight: 19 },
-  card: {
-    backgroundColor: "#FFFFFF",
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: "#E2E8F0",
-    padding: 16,
-    marginBottom: 12,
-    gap: 6,
-  },
-  date: { fontSize: 13, color: "#475569" },
-  place: { fontSize: 16, fontWeight: "700", color: "#0F172A" },
-  body: { fontSize: 14, color: "#0F172A", lineHeight: 20 },
-  figures: { fontSize: 14, fontWeight: "600", color: "#0F172A" },
-  meta: { fontSize: 13, color: "#64748B", lineHeight: 18 },
-  link: { fontSize: 14, color: "#2563EB", textDecorationLine: "underline", paddingVertical: 4 },
-});
+  notice: { backgroundColor: ui.accentSoft, marginHorizontal: -20, paddingHorizontal: 20, paddingVertical: 14, marginBottom: 8 },
+  noticeText: { fontSize: 16, color: ui.text, lineHeight: 23 },
+  card: { borderBottomWidth: 1, borderBottomColor: ui.border, paddingVertical: 20, gap: 4 },
+  credit: { fontSize: 15, fontWeight: "700", color: ui.accent },
+  cardTitle: { fontSize: 24, lineHeight: 30, fontFamily: HEADING_FONT, color: ui.text },
+  body: { fontSize: 17, color: ui.text, lineHeight: 26 },
+  meta: { fontSize: 15, color: ui.textSecondary, lineHeight: 21 },
+  link: { fontSize: 16, color: ui.accent, textDecorationLine: "underline", paddingVertical: 4 },
+}));
