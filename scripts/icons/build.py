@@ -18,10 +18,12 @@ def P(d):
     if d: parse_path(d,p.getPen())
     return p
 def stroke(d,w=W):
-    out=Path()
+    out=Path(); z=32  # outlined at a larger scale, which keeps tight curves round
     # one subpath at a time, so neighbouring strokes union instead of cancelling
     for sub in ['M'+s for s in (d or '').split('M') if s.strip()]:
-        p=P(sub); p.stroke(w,LineCap.ROUND_CAP,LineJoin.ROUND_JOIN,4); p.convertConicsToQuads(0.005); out=op(out,p,PathOp.UNION)
+        p=Path(); parse_path(sub,TransformPen(p.getPen(),(z,0,0,z,0,0)))
+        p.stroke(w*z,LineCap.ROUND_CAP,LineJoin.ROUND_JOIN,4); p.convertConicsToQuads(0.05)
+        q=Path(); p.draw(TransformPen(q.getPen(),(1/z,0,0,1/z,0,0))); out=op(out,q,PathOp.UNION)
     return out
 def fill(d):
     out=Path()
@@ -34,10 +36,13 @@ def slash(p,s): return op(op(p,stroke(s,W+3),PathOp.DIFFERENCE),stroke(s),PathOp
 glyphs={}
 for n,i in icons.items():
     b,d,x,o,f,s=(i.get(k) for k in 'bdxofs')
+    front,fd=i.get('p'),dots(i.get('pd')); gap=U(fill(front),stroke(front,W+2.6)) if front else None
     line=slash(U(stroke(b),stroke(d),stroke(x),dots(o),fill(f)),s)
+    if front: line=U(op(line,gap,PathOp.DIFFERENCE),stroke(front),fd)
     if b and i.get('solid',True):
         inner=U(stroke(d),dots(o),fill(f))
         glyphs[n]=slash(op(U(fill(b),stroke(b),stroke(x)),inner,PathOp.DIFFERENCE),s)
+        if front: glyphs[n]=U(op(glyphs[n],gap,PathOp.DIFFERENCE),op(U(fill(front),stroke(front)),fd,PathOp.DIFFERENCE))
         glyphs[n+'-outline']=line
     else: glyphs[n]=line
 UPM=960; k=UPM/24

@@ -1,6 +1,7 @@
 // CrimeBook icon family, 24x24 grid.
 // b: closed body, d: strokes inside the body, o: roundels [cx,cy,r], f: filled details,
-// x: strokes outside the body, s: slash across the icon. solid:false = one style only.
+// x: strokes outside the body, s: slash across the icon,
+// p: a shape in front of the body with a gap cut round it, pd: its roundels. solid:false = one style only.
 const C=(x,y,r)=>`M${x-r} ${y}A${r} ${r} 0 1 0 ${x+r} ${y}A${r} ${r} 0 1 0 ${x-r} ${y}Z`;
 const R=(x,y,w,h,r)=>`M${x+r} ${y}H${x+w-r}A${r} ${r} 0 0 1 ${x+w} ${y+r}V${y+h-r}A${r} ${r} 0 0 1 ${x+w-r} ${y+h}H${x+r}A${r} ${r} 0 0 1 ${x} ${y+h-r}V${y+r}A${r} ${r} 0 0 1 ${x+r} ${y}Z`;
 const ring=C(12,12,9);
@@ -16,6 +17,9 @@ const pal=C(9.5,7.6,3.8)+"M2.8 20A6.7 6.7 0 0 1 16.2 20Z";
 const thumb=f=>{const y=v=>f?+(24-v).toFixed(2):v,k=f?0:1;return{
  b:`M4.4 ${y(10.6)}H8L11.6 ${y(3.2)}A2.4 2.4 0 0 ${k} 14 ${y(5.6)}V${y(9)}H18.6A2.2 2.2 0 0 ${k} 20.8 ${y(11.6)}L19.6 ${y(18.6)}A2.2 2.2 0 0 ${k} 17.4 ${y(20.4)}H4.4A1.2 1.2 0 0 ${k} 3.2 ${y(19.2)}V${y(11.8)}A1.2 1.2 0 0 ${k} 4.4 ${y(10.6)}Z`,
  d:`M8 ${y(10.8)}V${y(20.2)}`}};
+// location pin: centre, radius, y of the tip
+const pin=(cx,cy,r,tip)=>{const k=r/7.1,f=(x,y)=>`${(cx+(x-12)*k).toFixed(2)} ${(cy+(y-9.9)*(tip-cy)/11.5).toFixed(2)}`;
+ return`M${f(12,21.4)}C${f(8.4,18)} ${f(4.9,14.4)} ${cx-r} ${cy}A${r} ${r} 0 0 1 ${cx+r} ${cy}C${f(19.1,14.4)} ${f(15.6,18)} ${f(12,21.4)}Z`};
 const gear=(()=>{const p=[],n=8;for(let i=0;i<n;i++){const a=i*2*Math.PI/n-Math.PI/2;for(const[da,r]of[[-.27,7],[-.17,9.4],[.17,9.4],[.27,7]])p.push([12+r*Math.cos(a+da),12+r*Math.sin(a+da)].map(v=>v.toFixed(2)).join(' '))}return 'M'+p.join('L')+'Z'})();
 const rays=[...Array(8)].map((_,i)=>{const a=i*Math.PI/4;return`M${(12+7.2*Math.cos(a)).toFixed(2)} ${(12+7.2*Math.sin(a)).toFixed(2)}L${(12+9.3*Math.cos(a)).toFixed(2)} ${(12+9.3*Math.sin(a)).toFixed(2)}`}).join('');
 export const icons={
@@ -88,7 +92,7 @@ export const icons={
  "log-out":{x:"M10.5 4H6.5A2.2 2.2 0 0 0 4.3 6.2V17.8A2.2 2.2 0 0 0 6.5 20H10.5M9.5 12H20.5M16.3 7.8L20.5 12L16.3 16.2"},
  "mail":{b:R(2.8,4.8,18.4,14.4,2.4),d:"M3.6 7.4L12 13.4L20.4 7.4"},
  "mail-open":{b:"M3 9.6L12 3.2L21 9.6V18.4A2.2 2.2 0 0 1 18.8 20.6H5.2A2.2 2.2 0 0 1 3 18.4Z",d:"M3.6 10.4L12 15.6L20.4 10.4"},
- "map":{b:"M3 6.6L9 3.8L15 6.6L21 3.8V17.4L15 20.2L9 17.4L3 20.2Z",d:"M9 4.4V16.8M15 7.2V19.6"},
+ "map":{b:"M3 10.4L9 8L15 10.4L21 8V18.8L15 21.2L9 18.8L3 21.2Z",p:pin(12,6.9,4.5,15.4),pd:[[12,6.9,1.75]]},
  "medal":{b:C(12,14.5,6.3),o:[[12,14.5,2.5]],x:"M9 8.8L5.8 2.8M15 8.8L18.2 2.8"},
  "medical":{x:"M12 4V20M5.1 8L18.9 16M5.1 16L18.9 8"},
  "medkit":{b:R(2.8,7.4,18.4,12.6,2.4),x:caseHandle,d:"M12 10.5V16.9M8.8 13.7H15.2"},
