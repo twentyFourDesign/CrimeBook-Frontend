@@ -48,8 +48,8 @@ export function IncidentFeedList({
         >
           {onVote ? (
             <View style={styles.actions}>
-              <Vote icon="thumbs-up" n={r.upvoteCount} on={r.myVote === "UPVOTE"} label="I can confirm this" onPress={() => onVote(r.id, "UPVOTE")} />
-              <Vote icon="thumbs-down" n={r.downvoteCount} on={r.myVote === "DOWNVOTE"} label="This is not right" onPress={() => onVote(r.id, "DOWNVOTE")} />
+              <Vote icon="thumbs-up" n={r.upvoteCount} on={r.myVote === "UPVOTE"} label="I agree" onPress={() => onVote(r.id, "UPVOTE")} />
+              <Vote icon="thumbs-down" n={r.downvoteCount} on={r.myVote === "DOWNVOTE"} label="I disagree" onPress={() => onVote(r.id, "DOWNVOTE")} />
               <Vote icon="chatbubble" n={r.commentCount} on={false} label="Comments" onPress={() => router.push(`/(citizen)/community-report/${r.id}`)} />
             </View>
           ) : null}

@@ -43,8 +43,8 @@ export function IncidentStop({ incident: i, from, last, full }: Props) {
           {km != null ? <Text style={[styles.metaText, { color: colors.textSecondary }]}>{timeAgo(i.createdAt)}</Text> : null}
           {conf ? <Text style={[styles.metaText, { color: colors.textSecondary }]}>{conf}</Text> : null}
           <View style={styles.counts}>
-            <Count icon="thumbs-up-outline" n={i.upvoteCount} label="confirmed it" />
-            <Count icon="thumbs-down-outline" n={i.downvoteCount} label="disputed it" />
+            <Count icon="thumbs-up-outline" n={i.upvoteCount} label="agree" />
+            <Count icon="thumbs-down-outline" n={i.downvoteCount} label="disagree" />
             <Count icon="chatbubble-outline" n={i.commentCount} label="comments" />
           </View>
         </View>
