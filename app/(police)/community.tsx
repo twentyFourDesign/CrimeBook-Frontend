@@ -10,7 +10,7 @@ import { CrimeBookLoader } from "../../src/components/common/CrimeBookLoader";
 import { LoadingState } from "../../src/components/common/LoadingState";
 import { StatusBar } from "expo-status-bar";
 import { useRouter } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
+import { Icon } from "../../src/components/common/Icon";
 import { PoliceShell } from "../../src/components/police/PoliceShell";
 import { fetchFeedReports } from "../../src/auth/api";
 import type { FeedReportItem } from "../../src/auth/types";
@@ -69,7 +69,7 @@ export default function PoliceFeedScreen() {
           <View style={styles.header}>
             <View style={styles.headerContent}>
               <View style={[styles.headerIcon, { backgroundColor: colors.accentSoft }]}>
-                <Ionicons name="chatbubbles" size={24} color={colors.accent} />
+                <Icon name="chatbubbles" size={24} color={colors.accent} />
               </View>
               <View>
                 <Text style={[styles.heading, { color: colors.text }]}>Community Feed</Text>
@@ -79,7 +79,7 @@ export default function PoliceFeedScreen() {
               </View>
             </View>
             <TouchableOpacity onPress={refresh} style={[styles.refreshIconBtn, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-              <Ionicons name="refresh" size={20} color={colors.textSecondary} />
+              <Icon name="refresh" size={20} color={colors.textSecondary} />
             </TouchableOpacity>
           </View>
 
@@ -109,7 +109,7 @@ export default function PoliceFeedScreen() {
 
           {error && !loading && (
             <View style={styles.errorBox}>
-              <Ionicons name="alert-circle" size={20} color="#DC2626" />
+              <Icon name="alert-circle" size={20} color="#DC2626" />
               <Text style={styles.errorText}>{error}</Text>
             </View>
           )}
@@ -127,7 +127,7 @@ export default function PoliceFeedScreen() {
             >
               <View style={styles.cardHeader}>
                 <View style={[styles.statusBadge, r.isPoliceVerified && styles.statusBadgeVerified]}>
-                  {r.isPoliceVerified && <Ionicons name="shield-checkmark" size={12} color="#166534" style={{ marginRight: 4 }} />}
+                  {r.isPoliceVerified && <Icon name="shield-checkmark" size={12} color="#166534" style={{ marginRight: 4 }} />}
                   <Text style={[styles.statusText, r.isPoliceVerified && styles.statusTextVerified]}>
                     {formatEnum(r.status).toUpperCase()}
                   </Text>
@@ -146,7 +146,7 @@ export default function PoliceFeedScreen() {
               </Text>
 
               <View style={styles.cardMeta}>
-                <Ionicons name="location-outline" size={14} color="#64748B" />
+                <Icon name="location-outline" size={14} color="#64748B" />
                 <Text style={styles.metaText} numberOfLines={1}>
                   {r.locationLabel || r.locationAddress || "Unknown location"}
                 </Text>
@@ -154,12 +154,12 @@ export default function PoliceFeedScreen() {
 
               <View style={[styles.cardFooter, { borderTopColor: colors.border }]}>
                 <View style={styles.confirmBox}>
-                  <Ionicons name="people" size={14} color="#475569" />
+                  <Icon name="people" size={14} color="#475569" />
                   <Text style={styles.confirmText}>{r.communityConfirmCount} confirmations</Text>
                 </View>
                 <View style={styles.viewAction}>
                   <Text style={styles.viewActionText}>Investigate</Text>
-                  <Ionicons name="arrow-forward" size={14} color="#1D4ED8" />
+                  <Icon name="arrow-forward" size={14} color="#1D4ED8" />
                 </View>
               </View>
             </TouchableOpacity>

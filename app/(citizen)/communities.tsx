@@ -7,7 +7,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import { Icon } from "../../src/components/common/Icon";
 import { useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { CitizenShell } from "../../src/components/citizen/CitizenShell";
@@ -59,7 +59,7 @@ export default function CommunitiesScreen() {
           style={styles.createBtn}
           onPress={() => router.push("/(citizen)/create-group")}
         >
-          <Ionicons name="add-circle-outline" size={20} color="#2563EB" />
+          <Icon name="add-circle-outline" size={20} color="#2563EB" />
           <Text style={styles.createBtnText}>Create a group</Text>
         </TouchableOpacity>
 
@@ -85,7 +85,7 @@ export default function CommunitiesScreen() {
                       <Text style={styles.groupTitle}>{g.name}</Text>
                       <Text style={styles.groupMeta}>{g.memberCount} members · {g.radiusKm}km radius</Text>
                     </View>
-                    <Ionicons name="chevron-forward" size={18} color="#94A3B8" />
+                    <Icon name="chevron-forward" size={18} color="#94A3B8" />
                   </TouchableOpacity>
                 ))}
               </>
@@ -111,7 +111,7 @@ export default function CommunitiesScreen() {
                     ) : null}
                     <Text style={styles.groupMeta}>{g.memberCount} members · {g.radiusKm}km</Text>
                   </View>
-                  <Ionicons name="chevron-forward" size={18} color="#94A3B8" />
+                  <Icon name="chevron-forward" size={18} color="#94A3B8" />
                 </TouchableOpacity>
               ))
             )}

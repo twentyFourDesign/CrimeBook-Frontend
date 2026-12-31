@@ -15,7 +15,7 @@ import {
 import { CrimeBookLoader } from "../../../src/components/common/CrimeBookLoader";
 import { LoadingState } from "../../../src/components/common/LoadingState";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
+import { Icon } from "../../../src/components/common/Icon";
 import { Audio } from "expo-av";
 import * as ImagePicker from "expo-image-picker";
 import { PoliceShell } from "../../../src/components/police/PoliceShell";
@@ -288,7 +288,7 @@ export default function InvestigationDetail() {
       >
         <View style={styles.header}>
           <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
-            <Ionicons name="arrow-back" size={22} color="#1E293B" />
+            <Icon name="arrow-back" size={22} color="#1E293B" />
           </TouchableOpacity>
           <View style={styles.headerText}>
             <Text style={styles.title}>Case Investigation</Text>
@@ -298,7 +298,7 @@ export default function InvestigationDetail() {
             style={styles.actionBtn}
             onPress={() => caseId && router.push({ pathname: "/(police)/investigation-notes/[id]", params: { id: caseId } })}
           >
-            <Ionicons name="journal-outline" size={20} color="#1D4ED8" />
+            <Icon name="journal-outline" size={20} color="#1D4ED8" />
           </TouchableOpacity>
         </View>
 
@@ -317,7 +317,7 @@ export default function InvestigationDetail() {
               {/* Status Section */}
               <View style={styles.card}>
                 <View style={styles.sectionHeader}>
-                  <Ionicons name="shield-outline" size={18} color="#1D4ED8" />
+                  <Icon name="shield-outline" size={18} color="#1D4ED8" />
                   <Text style={styles.sectionTitle}>Operational Status</Text>
                 </View>
                 <View style={styles.statusGrid}>
@@ -349,7 +349,7 @@ export default function InvestigationDetail() {
               {/* Quick Actions */}
               <View style={styles.card}>
                 <View style={styles.sectionHeader}>
-                  <Ionicons name="flash-outline" size={18} color="#F59E0B" />
+                  <Icon name="flash-outline" size={18} color="#F59E0B" />
                   <Text style={styles.sectionTitle}>Quick Capture</Text>
                 </View>
                 <View style={styles.actionRow}>
@@ -361,7 +361,7 @@ export default function InvestigationDetail() {
                       disabled={uploading}
                     >
                       <View style={[styles.captureIconBox, { backgroundColor: item.color + "1A" }]}>
-                        <Ionicons
+                        <Icon
                           name={item.label === "Audio" && isRecordingAudio ? "stop-circle" : item.icon}
                           size={24}
                           color={item.label === "Audio" && isRecordingAudio ? "#EF4444" : item.color}
@@ -376,7 +376,7 @@ export default function InvestigationDetail() {
               {/* Chat Section */}
               <View style={styles.card}>
                 <View style={styles.sectionHeader}>
-                  <Ionicons name="chatbubbles-outline" size={18} color="#10B981" />
+                  <Icon name="chatbubbles-outline" size={18} color="#10B981" />
                   <Text style={styles.sectionTitle}>Reporter Communication</Text>
                 </View>
                 <View style={styles.chatBox}>
@@ -412,7 +412,7 @@ export default function InvestigationDetail() {
                     onPress={sendReporterMessage}
                     disabled={!threadInput.trim() || threadSending}
                   >
-                    {threadSending ? <CrimeBookLoader size="small" barColor="#fff" ballColor="#93C5FD" /> : <Ionicons name="send" size={18} color="#fff" />}
+                    {threadSending ? <CrimeBookLoader size="small" barColor="#fff" ballColor="#93C5FD" /> : <Icon name="send" size={18} color="#fff" />}
                   </TouchableOpacity>
                 </View>
               </View>
@@ -424,19 +424,19 @@ export default function InvestigationDetail() {
                 activeOpacity={0.9}
               >
                 <View style={styles.appealIconBox}>
-                  <Ionicons name="megaphone" size={24} color="#fff" />
+                  <Icon name="megaphone" size={24} color="#fff" />
                 </View>
                 <View style={styles.appealContent}>
                   <Text style={styles.appealTitle}>Broadcast Public Appeal</Text>
                   <Text style={styles.appealSub}>Request community assistance in this area</Text>
                 </View>
-                <Ionicons name="chevron-forward" size={20} color="#94A3B8" />
+                <Icon name="chevron-forward" size={20} color="#94A3B8" />
               </TouchableOpacity>
 
               {/* Field Notes Area */}
               <View style={styles.card}>
                 <View style={styles.sectionHeader}>
-                  <Ionicons name="create-outline" size={18} color="#475569" />
+                  <Icon name="create-outline" size={18} color="#475569" />
                   <Text style={styles.sectionTitle}>Incident Log Notes</Text>
                 </View>
                 <TextInput
@@ -479,7 +479,7 @@ export default function InvestigationDetail() {
               <View style={styles.modalHeader}>
                 <Text style={styles.modalTitle}>Public Appeal</Text>
                 <TouchableOpacity onPress={() => setAppealOpen(false)}>
-                  <Ionicons name="close" size={24} color="#64748B" />
+                  <Icon name="close" size={24} color="#64748B" />
                 </TouchableOpacity>
               </View>
               <Text style={styles.modalLabel}>Broadcast Title</Text>

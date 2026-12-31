@@ -1,9 +1,8 @@
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView, TextInput } from "react-native";
-import type { ComponentProps } from "react";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { StatusBar } from "expo-status-bar";
-import { Ionicons } from "@expo/vector-icons";
+import { Icon, type IconName } from "../../src/components/common/Icon";
 import { useReportDraft } from "../../src/report/ReportDraftContext";
 import { ReportProgress } from "../../src/report/ReportProgress";
 import { useReportScreenLayout } from "../../src/report/reportScreenLayout";
@@ -11,9 +10,9 @@ import { ReportScreenHeader } from "../../src/components/report/ReportScreenHead
 import { ReportContinueButton } from "../../src/components/report/ReportContinueButton";
 import { ReportFooter } from "../../src/components/report/ReportFooter";
 
-type IonName = ComponentProps<typeof Ionicons>["name"];
 
-const crimes: { id: string; label: string; icon: IonName }[] = [
+
+const crimes: { id: string; label: string; icon: IconName }[] = [
   { id: "homicide", label: "Homicide", icon: "skull-outline" },
   { id: "assault", label: "Assault", icon: "flash-outline" },
   { id: "robbery", label: "Robbery", icon: "cash-outline" },
@@ -77,7 +76,7 @@ export default function ReportStep1() {
                 onPress={() => setSelected(crime.id)}
               >
                 <View style={styles.crimeIconWrap}>
-                  <Ionicons name={crime.icon} size={30} color={on ? ACTIVE : ICON_DIM} />
+                  <Icon name={crime.icon} size={30} color={on ? ACTIVE : ICON_DIM} />
                 </View>
                 <Text style={[styles.crimeLabel, on && styles.crimeLabelActive]} numberOfLines={2}>
                   {crime.label}

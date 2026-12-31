@@ -2,7 +2,7 @@ import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Switch, TextInput
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { StatusBar } from "expo-status-bar";
-import { Ionicons } from "@expo/vector-icons";
+import { Icon } from "../../src/components/common/Icon";
 import { useReportDraft } from "../../src/report/ReportDraftContext";
 import { ReportProgress } from "../../src/report/ReportProgress";
 import { ReportScreenHeader } from "../../src/components/report/ReportScreenHeader";
@@ -49,7 +49,7 @@ export default function ReportStep2() {
 
         <View style={styles.toggleRow}>
           <View style={styles.toggleLeft}>
-            <Ionicons name="time-outline" size={22} color="#2563EB" />
+            <Icon name="time-outline" size={22} color="#2563EB" />
             <View>
               <Text style={styles.toggleTitle}>Happening now</Text>
               <Text style={styles.toggleSub}>Incident is ongoing</Text>

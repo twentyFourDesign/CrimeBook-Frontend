@@ -1,6 +1,6 @@
 import { useCallback } from "react";
 import { RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import { Icon } from "../../src/components/common/Icon";
 import { StatusBar } from "expo-status-bar";
 import { CitizenShell } from "../../src/components/citizen/CitizenShell";
 import { ScreenBackButton } from "../../src/components/common/ScreenBackButton";
@@ -41,7 +41,7 @@ export default function PoliceAppealsScreen() {
         </View>
 
         <View style={styles.titleRow}>
-          <Ionicons name="megaphone" size={26} color="#7C3AED" />
+          <Icon name="megaphone" size={26} color="#7C3AED" />
           <Text style={styles.title}>Police Appeals</Text>
         </View>
         <Text style={styles.subtitle}>
@@ -58,14 +58,14 @@ export default function PoliceAppealsScreen() {
           appeals.map((a) => (
             <View key={a.id} style={styles.appealCard}>
               <View style={styles.appealBadge}>
-                <Ionicons name="alert-circle" size={14} color="#92400E" />
+                <Icon name="alert-circle" size={14} color="#92400E" />
                 <Text style={styles.appealBadgeText}>POLICE APPEAL</Text>
               </View>
               <Text style={styles.appealTitle}>{a.title}</Text>
               <Text style={styles.appealCase}>Case #{a.caseNumber}</Text>
               <Text style={styles.appealBody}>{a.description}</Text>
               <View style={styles.appealFooter}>
-                <Ionicons name="time-outline" size={12} color="#A8A29E" />
+                <Icon name="time-outline" size={12} color="#A8A29E" />
                 <Text style={styles.appealMeta}>
                   {new Date(a.createdAt).toLocaleDateString()}
                 </Text>

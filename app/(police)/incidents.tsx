@@ -10,7 +10,7 @@ import { CrimeBookLoader } from "../../src/components/common/CrimeBookLoader";
 import { LoadingState } from "../../src/components/common/LoadingState";
 import { StatusBar } from "expo-status-bar";
 import { useRouter } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
+import { Icon } from "../../src/components/common/Icon";
 import { PoliceShell } from "../../src/components/police/PoliceShell";
 import { fetchPoliceIncidentsForMap } from "../../src/auth/api";
 import type { PoliceIncidentForMap } from "../../src/auth/types";
@@ -34,7 +34,7 @@ const CATEGORY_ICONS: Record<string, string> = {
   ARSON: "flame", VANDALISM: "hammer", DRUG_ACTIVITY: "medical",
   FRAUD: "card", CYBERCRIME: "globe", KIDNAPPING: "person-remove",
   MISSING_PERSON: "search", DOMESTIC_VIOLENCE: "heart-dislike", 
-  HARASSMENT: "chatbubble-ellipses", STALKING: "eye", TRAFFIC_CRIME: "speedometer",
+  HARASSMENT: "chatbox-ellipses", STALKING: "eye", TRAFFIC_CRIME: "speedometer",
   DISTURBANCE: "volume-high", SUSPICIOUS_ACTIVITY: "help-circle",
   WEAPON_VIOLATION: "shield-half", OTHER: "alert-circle" };
 
@@ -127,7 +127,7 @@ export default function PoliceIncidentsScreen() {
           <TouchableOpacity onPress={refresh} style={[styles.refreshBtn, { backgroundColor: colors.accentSoft }]}>
             {revalidating
               ? <CrimeBookLoader size="small" ballColor="#2563EB" />
-              : <Ionicons name="refresh" size={18} color={colors.accent} />}
+              : <Icon name="refresh" size={18} color={colors.accent} />}
           </TouchableOpacity>
         </Animated.View>
 
@@ -146,14 +146,14 @@ export default function PoliceIncidentsScreen() {
 
           {error && !loading ? (
             <View style={[styles.errorBanner, { backgroundColor: colors.dangerBg }]}>
-              <Ionicons name="alert-circle" size={16} color={colors.danger} />
+              <Icon name="alert-circle" size={16} color={colors.danger} />
               <Text style={[styles.errorText, { color: colors.danger }]}>{error}</Text>
             </View>
           ) : null}
 
           {!loading && !error && incidents.length === 0 ? (
             <View style={styles.emptyState}>
-              <Ionicons name="document-text-outline" size={40} color={colors.borderStrong} />
+              <Icon name="document-text-outline" size={40} color={colors.borderStrong} />
               <Text style={[styles.emptyTitle, { color: colors.textTertiary }]}>No Incidents</Text>
               <Text style={[styles.emptyText, { color: colors.borderStrong }]}>Pull down to refresh</Text>
             </View>
@@ -183,7 +183,7 @@ export default function PoliceIncidentsScreen() {
                       onPress={() => router.push({ pathname: "/(police)/incident-report", params: { id: inc.id } })}
                     >
                       <View style={[styles.incIcon, { backgroundColor: color + "20" }]}>
-                        <Ionicons name={icon} size={17} color={color} />
+                        <Icon name={icon} size={17} color={color} />
                       </View>
                       <View style={styles.incBody}>
                         <View style={styles.incTopRow}>
@@ -206,26 +206,26 @@ export default function PoliceIncidentsScreen() {
                           ) : null}
                           
                           <View style={[styles.metaDot, { backgroundColor: colors.borderStrong }]} />
-                          <Ionicons name="thumbs-up-outline" size={10} color={colors.textTertiary} />
+                          <Icon name="thumbs-up-outline" size={10} color={colors.textTertiary} />
                           <Text style={[styles.incMetaText, { color: colors.textTertiary }]}>{inc.upvoteCount}</Text>
                           
                           <View style={[styles.metaDot, { backgroundColor: colors.borderStrong }]} />
-                          <Ionicons name="thumbs-down-outline" size={10} color={colors.textTertiary} />
+                          <Icon name="thumbs-down-outline" size={10} color={colors.textTertiary} />
                           <Text style={[styles.incMetaText, { color: colors.textTertiary }]}>{inc.downvoteCount}</Text>
 
                           <View style={[styles.metaDot, { backgroundColor: colors.borderStrong }]} />
-                          <Ionicons name="chatbubble-outline" size={10} color={colors.textTertiary} />
+                          <Icon name="chatbubble-outline" size={10} color={colors.textTertiary} />
                           <Text style={[styles.incMetaText, { color: colors.textTertiary }]}>{inc.commentCount}</Text>
 
                           {conf ? (
                             <><View style={[styles.metaDot, { backgroundColor: colors.borderStrong }]} /><Text style={[styles.incMetaText, { color: conf.color, fontWeight: "700" }]}>{conf.label}</Text></>
                           ) : null}
                           {inc.isPoliceVerified ? (
-                            <><View style={[styles.metaDot, { backgroundColor: colors.borderStrong }]} /><Ionicons name="shield-checkmark" size={11} color={colors.success} /></>
+                            <><View style={[styles.metaDot, { backgroundColor: colors.borderStrong }]} /><Icon name="shield-checkmark" size={11} color={colors.success} /></>
                           ) : null}
                         </View>
                       </View>
-                      <Ionicons name="chevron-forward" size={14} color={colors.borderStrong} />
+                      <Icon name="chevron-forward" size={14} color={colors.borderStrong} />
                     </TouchableOpacity>
                   );
                 })}

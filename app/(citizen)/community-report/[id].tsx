@@ -9,7 +9,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import { Icon } from "../../../src/components/common/Icon";
 import { useLocalSearchParams } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { CitizenShell } from "../../../src/components/citizen/CitizenShell";
@@ -216,7 +216,7 @@ export default function CommunityReportDetail() {
               {report.locationLabel || report.locationAddress ? (
                 <View style={styles.locationCard}>
                   <View style={styles.locationIconWrap}>
-                    <Ionicons name="location" size={20} color="#2563EB" />
+                    <Icon name="location" size={20} color="#2563EB" />
                   </View>
                   <View style={styles.locationTextWrap}>
                     <Text style={styles.locationHeading}>Incident location</Text>
@@ -229,7 +229,7 @@ export default function CommunityReportDetail() {
               <Text style={styles.body}>{report.description}</Text>
               <View style={styles.metaRow}>
                 <Text style={styles.meta}>
-                  🕐 {new Date(report.incidentTime).toLocaleString()}
+                  <Icon name="time-outline" size={12} /> {new Date(report.incidentTime).toLocaleString()}
                 </Text>
                 {report.isPoliceVerified && (
                   <View style={styles.verifiedPill}>
@@ -245,7 +245,7 @@ export default function CommunityReportDetail() {
             {report.status === "POLICE_RESOLVED" && report.isOwnReport && (
               <View style={styles.resolvePromptCard}>
                 <View style={styles.resolveHeader}>
-                  <Ionicons name="information-circle" size={24} color="#0369A1" />
+                  <Icon name="information-circle" size={24} color="#0369A1" />
                   <Text style={styles.resolveTitle}>Police Resolution Pending</Text>
                 </View>
                 <Text style={styles.resolveText}>
@@ -281,7 +281,7 @@ export default function CommunityReportDetail() {
                 style={[styles.voteBtn, myVote === "UPVOTE" && styles.voteBtnActive]} 
                 onPress={() => handleVote("UPVOTE")}
               >
-                <Ionicons 
+                <Icon 
                   name={myVote === "UPVOTE" ? "thumbs-up" : "thumbs-up-outline"} 
                   size={18} 
                   color={myVote === "UPVOTE" ? "#fff" : "#2563EB"} 
@@ -295,7 +295,7 @@ export default function CommunityReportDetail() {
                 style={[styles.voteBtn, myVote === "DOWNVOTE" && styles.voteBtnActiveDown]} 
                 onPress={() => handleVote("DOWNVOTE")}
               >
-                <Ionicons 
+                <Icon 
                   name={myVote === "DOWNVOTE" ? "thumbs-down" : "thumbs-down-outline"} 
                   size={18} 
                   color={myVote === "DOWNVOTE" ? "#fff" : "#DC2626"} 
@@ -351,7 +351,7 @@ export default function CommunityReportDetail() {
                 onPress={handleAddComment}
                 disabled={!commentInput.trim() || commentSending}
               >
-                {commentSending ? <CrimeBookLoader size="small" barColor="#fff" ballColor="#93C5FD" /> : <Ionicons name="send" size={16} color="#fff" />}
+                {commentSending ? <CrimeBookLoader size="small" barColor="#fff" ballColor="#93C5FD" /> : <Icon name="send" size={16} color="#fff" />}
               </TouchableOpacity>
             </View>
 

@@ -2,7 +2,7 @@ import { View, Text, StyleSheet, TextInput, ScrollView, Switch } from "react-nat
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { StatusBar } from "expo-status-bar";
-import { Ionicons } from "@expo/vector-icons";
+import { Icon } from "../../src/components/common/Icon";
 import { useReportDraft } from "../../src/report/ReportDraftContext";
 import { ReportProgress } from "../../src/report/ReportProgress";
 import { ReportScreenHeader } from "../../src/components/report/ReportScreenHeader";
@@ -45,7 +45,7 @@ export default function ReportStep4() {
 
         <View style={styles.toggleRow}>
           <View style={styles.toggleLeft}>
-            <Ionicons name="eye-off-outline" size={22} color="#2563EB" />
+            <Icon name="eye-off-outline" size={22} color="#2563EB" />
             <View>
               <Text style={styles.toggleTitle}>Anonymous report</Text>
               <Text style={styles.toggleSub}>Your identity will be hidden from the public feed</Text>

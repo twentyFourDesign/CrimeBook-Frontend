@@ -1,6 +1,6 @@
 import { useCallback } from "react";
 import { RefreshControl, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import { Icon } from "../../src/components/common/Icon";
 import { useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { CitizenShell } from "../../src/components/citizen/CitizenShell";
@@ -60,7 +60,7 @@ export default function PoliceVerifiedScreen() {
         </View>
 
         <View style={styles.titleRow}>
-          <Ionicons name="shield-checkmark" size={28} color="#16A34A" />
+          <Icon name="shield-checkmark" size={28} color="#16A34A" />
           <Text style={styles.title}>Police Verified</Text>
         </View>
         <Text style={styles.subtitle}>
@@ -71,9 +71,9 @@ export default function PoliceVerifiedScreen() {
           style={styles.archiveLink}
           onPress={() => router.push("/(citizen)/crime-archive")}
         >
-          <Ionicons name="library-outline" size={18} color="#0F766E" />
+          <Icon name="library-outline" size={18} color="#0F766E" />
           <Text style={styles.archiveLinkText}>View historical crime archive</Text>
-          <Ionicons name="chevron-forward" size={16} color="#0F766E" />
+          <Icon name="chevron-forward" size={16} color="#0F766E" />
         </TouchableOpacity>
 
         <IncidentFeedList

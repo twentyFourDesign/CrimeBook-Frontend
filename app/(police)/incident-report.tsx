@@ -14,7 +14,7 @@ import { LoadingState } from "../../src/components/common/LoadingState";
 import MapView, { Marker, PROVIDER_GOOGLE } from "react-native-maps";
 import { useCallback, useEffect, useState } from "react";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
+import { Icon } from "../../src/components/common/Icon";
 import { PoliceShell } from "../../src/components/police/PoliceShell";
 import { fetchPoliceIncidentDetail, takePoliceIncident } from "../../src/auth/api";
 import type { ReportDetailPayload, ReportMediaItem } from "../../src/auth/types";
@@ -111,7 +111,7 @@ export default function IncidentReport() {
           {/* Header */}
           <View style={styles.header}>
             <TouchableOpacity onPress={() => router.back()} style={styles.backBtn} activeOpacity={0.7}>
-              <Ionicons name="arrow-back" size={22} color="#1E293B" />
+              <Icon name="arrow-back" size={22} color="#1E293B" />
             </TouchableOpacity>
             <View style={styles.headerText}>
               <Text style={styles.heading}>Case Details</Text>
@@ -120,7 +120,7 @@ export default function IncidentReport() {
               )}
             </View>
             <TouchableOpacity style={styles.moreBtn}>
-              <Ionicons name="ellipsis-horizontal" size={20} color="#64748B" />
+              <Icon name="ellipsis-horizontal" size={20} color="#64748B" />
             </TouchableOpacity>
           </View>
 
@@ -133,7 +133,7 @@ export default function IncidentReport() {
 
           {error && !loading && (
             <View style={styles.errorBox}>
-              <Ionicons name="alert-circle" size={20} color="#DC2626" />
+              <Icon name="alert-circle" size={20} color="#DC2626" />
               <Text style={styles.errorText}>{error}</Text>
             </View>
           )}
@@ -147,7 +147,7 @@ export default function IncidentReport() {
                     <Text style={styles.statusText}>{formatEnum(incident.status).toUpperCase()}</Text>
                   </View>
                   <View style={styles.timeTag}>
-                    <Ionicons name="time-outline" size={12} color="#94A3B8" />
+                    <Icon name="time-outline" size={12} color="#94A3B8" />
                     <Text style={styles.timeText}>
                       {new Date(incident.incidentTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                     </Text>
@@ -169,7 +169,7 @@ export default function IncidentReport() {
               <View style={styles.sectionCard}>
                 <View style={styles.sectionHeader}>
                   <View style={styles.sectionIconBox}>
-                    <Ionicons name="location" size={16} color="#1D4ED8" />
+                    <Icon name="location" size={16} color="#1D4ED8" />
                   </View>
                   <Text style={styles.sectionTitle}>Dispatch Location</Text>
                 </View>
@@ -208,7 +208,7 @@ export default function IncidentReport() {
                   activeOpacity={0.8}
                   onPress={() => openDirectionsTo(incident.latitude, incident.longitude)}
                 >
-                  <Ionicons name="navigate" size={18} color="#FFFFFF" />
+                  <Icon name="navigate" size={18} color="#FFFFFF" />
                   <Text style={styles.directionsBtnText}>Route to Scene</Text>
                 </TouchableOpacity>
               </View>
@@ -216,7 +216,7 @@ export default function IncidentReport() {
               <View style={styles.sectionCard}>
                 <View style={styles.sectionHeader}>
                   <View style={styles.sectionIconBox}>
-                    <Ionicons name="document-text" size={16} color="#1D4ED8" />
+                    <Icon name="document-text" size={16} color="#1D4ED8" />
                   </View>
                   <Text style={styles.sectionTitle}>Incident Report</Text>
                 </View>
@@ -232,7 +232,7 @@ export default function IncidentReport() {
                     activeOpacity={0.7}
                   >
                     <View style={styles.sectionIconBox}>
-                      <Ionicons name="hardware-chip" size={16} color="#1D4ED8" />
+                      <Icon name="hardware-chip" size={16} color="#1D4ED8" />
                     </View>
                     <View style={{ flex: 1 }}>
                       <Text style={styles.sectionTitle}>Forensic Authenticity</Text>
@@ -242,7 +242,7 @@ export default function IncidentReport() {
                         </Text>
                       )}
                     </View>
-                    <Ionicons
+                    <Icon
                       name={showForensics ? "chevron-up" : "chevron-down"}
                       size={20}
                       color="#64748B"
@@ -258,13 +258,13 @@ export default function IncidentReport() {
               <View style={styles.sectionCard}>
                 <View style={styles.sectionHeader}>
                   <View style={styles.sectionIconBox}>
-                    <Ionicons name="images" size={16} color="#1D4ED8" />
+                    <Icon name="images" size={16} color="#1D4ED8" />
                   </View>
                   <Text style={styles.sectionTitle}>Evidence & Media</Text>
                 </View>
                 {incident.media.length === 0 ? (
                   <View style={styles.emptyMedia}>
-                    <Ionicons name="camera-outline" size={24} color="#CBD5E1" />
+                    <Icon name="camera-outline" size={24} color="#CBD5E1" />
                     <Text style={styles.emptyMediaText}>No media files attached</Text>
                   </View>
                 ) : (
@@ -300,7 +300,7 @@ export default function IncidentReport() {
                     <CrimeBookLoader size="small" barColor="#fff" ballColor="#93C5FD" />
                   ) : (
                     <>
-                      <Ionicons name="shield-checkmark" size={20} color="#fff" />
+                      <Icon name="shield-checkmark" size={20} color="#fff" />
                       <Text style={styles.acceptText}>Accept Assignment</Text>
                     </>
                   )}

@@ -1,5 +1,5 @@
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import { Icon, type IconName } from "../common/Icon";
 import { useRouter } from "expo-router";
 import { LoadingState } from "../common/LoadingState";
 import type { FeedReportItem, VoteType } from "../../auth/types";
@@ -44,7 +44,7 @@ export function IncidentFeedList({
   return (
     <>
       {reports.map((item) => {
-        const iconName = (CATEGORY_ICONS[item.crimeCategory] ?? "document-text-outline") as keyof typeof Ionicons.glyphMap;
+        const iconName = (CATEGORY_ICONS[item.crimeCategory] ?? "document-text-outline") as IconName;
         const colors = CATEGORY_COLORS[item.crimeCategory] ?? CATEGORY_COLORS.OTHER;
 
         return (
@@ -56,7 +56,7 @@ export function IncidentFeedList({
           >
             <View style={styles.incidentTop}>
               <View style={[styles.categoryIcon, { backgroundColor: colors.bg }]}>
-                <Ionicons name={iconName} size={22} color={colors.fg} />
+                <Icon name={iconName} size={22} color={colors.fg} />
               </View>
               <View style={styles.incidentInfo}>
                 <Text style={styles.incidentTitle} numberOfLines={1}>
@@ -68,7 +68,7 @@ export function IncidentFeedList({
               </View>
               {(showVerifiedBadge || item.isPoliceVerified) && (
                 <View style={styles.verifiedTag}>
-                  <Ionicons name="shield-checkmark" size={14} color="#16A34A" />
+                  <Icon name="shield-checkmark" size={14} color="#16A34A" />
                 </View>
               )}
             </View>
@@ -82,7 +82,7 @@ export function IncidentFeedList({
                     style={[styles.socialBtn, item.myVote === "UPVOTE" && styles.socialBtnActiveUp]}
                     onPress={() => onVote(item.id, "UPVOTE")}
                   >
-                    <Ionicons
+                    <Icon
                       name={item.myVote === "UPVOTE" ? "thumbs-up" : "thumbs-up-outline"}
                       size={16}
                       color={item.myVote === "UPVOTE" ? "#fff" : "#1D4ED8"}
@@ -96,7 +96,7 @@ export function IncidentFeedList({
                     style={[styles.socialBtn, item.myVote === "DOWNVOTE" && styles.socialBtnActiveDown]}
                     onPress={() => onVote(item.id, "DOWNVOTE")}
                   >
-                    <Ionicons
+                    <Icon
                       name={item.myVote === "DOWNVOTE" ? "thumbs-down" : "thumbs-down-outline"}
                       size={16}
                       color={item.myVote === "DOWNVOTE" ? "#fff" : "#B91C1C"}
@@ -110,13 +110,13 @@ export function IncidentFeedList({
                     style={styles.socialBtn}
                     onPress={() => router.push(`/(citizen)/community-report/${item.id}`)}
                   >
-                    <Ionicons name="chatbubble-outline" size={16} color="#64748B" />
+                    <Icon name="chatbubble-outline" size={16} color="#64748B" />
                     <Text style={styles.socialBtnText}>{item.commentCount}</Text>
                   </TouchableOpacity>
                 </View>
               ) : (
                 <View style={styles.metaItem}>
-                  <Ionicons name="document-text-outline" size={12} color="#94A3B8" />
+                  <Icon name="document-text-outline" size={12} color="#94A3B8" />
                   <Text style={styles.metaText} numberOfLines={1}>
                     Tap to view details
                   </Text>
@@ -124,7 +124,7 @@ export function IncidentFeedList({
               )}
 
               <View style={styles.metaItem}>
-                <Ionicons name="time-outline" size={12} color="#94A3B8" />
+                <Icon name="time-outline" size={12} color="#94A3B8" />
                 <Text style={styles.metaText}>
                   {new Date(item.createdAt).toLocaleDateString()}
                 </Text>

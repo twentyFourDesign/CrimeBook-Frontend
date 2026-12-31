@@ -9,7 +9,7 @@ import {
   RefreshControl } from "react-native";
 import { CrimeBookLoader } from "../src/components/common/CrimeBookLoader";
 import { LoadingState } from "../src/components/common/LoadingState";
-import { Ionicons, FontAwesome5 } from "@expo/vector-icons";
+import { Icon } from "../src/components/common/Icon";
 import { useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useTheme } from "../src/theme/ThemeContext";
@@ -69,7 +69,7 @@ export default function AchievementVaultScreen() {
         {/* Header Section */}
         <View style={styles.header}>
           <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
-            <Ionicons name="arrow-back" size={24} color={colors.text} />
+            <Icon name="arrow-back" size={24} color={colors.text} />
           </TouchableOpacity>
           <Text style={[styles.title, { color: colors.text }]}>Achievement Vault</Text>
         </View>
@@ -77,7 +77,7 @@ export default function AchievementVaultScreen() {
         {/* Hero Card */}
         <View style={[styles.heroCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
           <View style={[styles.pointsCircle, { backgroundColor: colors.accent + '20' }]}>
-            <FontAwesome5 name="medal" size={32} color={colors.accent} />
+            <Icon name="medal" size={32} color={colors.accent} />
           </View>
           <View style={styles.heroInfo}>
             <Text style={[styles.pointsLabel, { color: colors.textSecondary }]}>Total Reputation</Text>
@@ -98,7 +98,7 @@ export default function AchievementVaultScreen() {
             <View key={goal.id} style={[styles.goalCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
               <View style={styles.goalHeader}>
                 <View style={[styles.goalIcon, { backgroundColor: goal.isEarned ? colors.success + '20' : colors.accent + '10' }]}>
-                  <Ionicons 
+                  <Icon 
                     name={goal.icon as any} 
                     size={20} 
                     color={goal.isEarned ? colors.success : colors.textSecondary} 
@@ -109,7 +109,7 @@ export default function AchievementVaultScreen() {
                   <Text style={[styles.goalDesc, { color: colors.textSecondary }]}>{goal.description}</Text>
                 </View>
                 {goal.isEarned && (
-                  <Ionicons name="checkmark-done-circle" size={24} color={colors.success} />
+                  <Icon name="checkmark-circle" size={24} color={colors.success} />
                 )}
               </View>
               
@@ -144,7 +144,7 @@ export default function AchievementVaultScreen() {
           {data?.userBadges.length > 0 ? data.userBadges.map((ub: any) => (
             <TouchableOpacity key={ub.id} style={styles.badgeItem}>
               <View style={[styles.badgeIconLarge, { backgroundColor: colors.surface, borderColor: colors.accent + '40' }]}>
-                <FontAwesome5 name="award" size={30} color={colors.accent} />
+                <Icon name="ribbon" size={30} color={colors.accent} />
               </View>
               <Text style={[styles.badgeName, { color: colors.text }]} numberOfLines={1}>
                 {ub.badge.name.replace(/_/g, ' ').toUpperCase()}
@@ -155,7 +155,7 @@ export default function AchievementVaultScreen() {
             </TouchableOpacity>
           )) : (
              <View style={styles.emptyState}>
-                <Ionicons name="lock-closed" size={48} color={colors.textTertiary} />
+                <Icon name="lock-closed" size={48} color={colors.textTertiary} />
                 <Text style={[styles.emptyText, { color: colors.textTertiary }]}>No badges earned yet</Text>
              </View>
           )}

@@ -10,7 +10,8 @@ import { LoadingState } from "../../src/components/common/LoadingState";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { StatusBar } from "expo-status-bar";
-import { Ionicons } from "@expo/vector-icons";
+import { Icon } from "../../src/components/common/Icon";
+import { FlagLabel } from "../../src/components/report/FlagLabel";
 import * as Location from "expo-location";
 import { useReportDraft } from "../../src/report/ReportDraftContext";
 import { ReportProgress } from "../../src/report/ReportProgress";
@@ -195,7 +196,7 @@ export default function ReportStep6() {
             ) : (
               <View style={styles.submitRow}>
                 <Text style={styles.buttonText}>Submit report</Text>
-                <Ionicons name="checkmark-circle" size={22} color="#fff" />
+                <Icon name="checkmark-circle" size={22} color="#fff" />
               </View>
             )}
           </TouchableOpacity>
@@ -210,7 +211,7 @@ export default function ReportStep6() {
               /* ─── Loading Phase ─── */
               <>
                 <View style={styles.engineHeader}>
-                  <Ionicons name="hardware-chip-outline" size={28} color="#2563EB" />
+                  <Icon name="hardware-chip-outline" size={28} color="#2563EB" />
                   <Text style={styles.engineTitle}>AI Forensic Engine</Text>
                 </View>
 
@@ -225,7 +226,7 @@ export default function ReportStep6() {
                         ]}
                       >
                         {idx < analysisStep ? (
-                          <Ionicons name="checkmark" size={10} color="#fff" />
+                          <Icon name="checkmark" size={10} color="#fff" />
                         ) : idx === analysisStep ? (
                           <CrimeBookLoader size="small" barColor="#fff" ballColor="#93C5FD" />
                         ) : null}
@@ -263,7 +264,7 @@ export default function ReportStep6() {
               <ScrollView showsVerticalScrollIndicator={false} style={{ width: "100%" }}>
                 {/* Header */}
                 <View style={styles.resultHeader}>
-                  <Ionicons name="shield-checkmark" size={40} color={analysis!.gradeColor} />
+                  <Icon name="shield-checkmark" size={40} color={analysis!.gradeColor} />
                   <View>
                     <Text style={styles.resultTitle}>Verification Complete</Text>
                     <Text style={[styles.gradeLabel, { color: analysis!.gradeColor }]}>
@@ -308,7 +309,7 @@ export default function ReportStep6() {
                     <View style={styles.flagsContainer}>
                       {analysis!.allFlags.map((flag, idx) => (
                         <View key={idx} style={styles.flagPill}>
-                          <Text style={styles.flagText}>{flag}</Text>
+                          <FlagLabel flag={flag} style={styles.flagText} />
                         </View>
                       ))}
                     </View>
@@ -396,7 +397,7 @@ function CollapsibleHeader({
       activeOpacity={0.7}
     >
       <Text style={styles.collapsibleTitle}>{title}</Text>
-      <Ionicons
+      <Icon
         name={isOpen ? "chevron-up" : "chevron-down"}
         size={16}
         color="#94A3B8"

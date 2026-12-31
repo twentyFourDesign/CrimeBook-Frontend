@@ -15,6 +15,7 @@ import { StatusBar } from "expo-status-bar";
 import { CitizenShell } from "../../src/components/citizen/CitizenShell";
 import { ScreenBackButton } from "../../src/components/common/ScreenBackButton";
 import { createCommunityGroup } from "../../src/auth/api";
+import { Icon } from "../../src/components/common/Icon";
 
 export default function CreateGroupScreen() {
   const router = useRouter();
@@ -128,7 +129,7 @@ export default function CreateGroupScreen() {
               <CrimeBookLoader size="small" ballColor="#2563EB" />
             ) : location ? (
               <Text style={styles.locationValue}>
-                📌 {location.latitude.toFixed(4)}, {location.longitude.toFixed(4)} (Current)
+                <Icon name="location" size={14} color="#2563EB" /> {location.latitude.toFixed(4)}, {location.longitude.toFixed(4)} (Current)
               </Text>
             ) : (
               <Text style={styles.locationError}>Location not acquired</Text>

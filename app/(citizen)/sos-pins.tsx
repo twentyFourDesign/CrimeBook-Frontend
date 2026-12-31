@@ -6,7 +6,7 @@ import {
   TouchableOpacity,
   View } from "react-native";
 import { StatusBar } from "expo-status-bar";
-import { Ionicons } from "@expo/vector-icons";
+import { Icon } from "../../src/components/common/Icon";
 import { useRouter } from "expo-router";
 import { CitizenShell } from "../../src/components/citizen/CitizenShell";
 import { ScreenBackButton } from "../../src/components/common/ScreenBackButton";
@@ -73,7 +73,7 @@ export default function SosPinsSettingsScreen() {
         ) : (
           <View style={styles.statusCard}>
             <View style={styles.statusRow}>
-              <Ionicons
+              <Icon
                 name={pinsConfigured ? "shield-checkmark" : "shield-outline"}
                 size={22}
                 color={pinsConfigured ? "#059669" : "#D97706"}
@@ -88,7 +88,7 @@ export default function SosPinsSettingsScreen() {
                 : "Set up both PINs before activating SOS."}
             </Text>
             <TouchableOpacity style={styles.primaryBtn} onPress={startSetup}>
-              <Ionicons name="key-outline" size={18} color="#fff" />
+              <Icon name="key-outline" size={18} color="#fff" />
               <Text style={styles.primaryBtnText}>
                 {pinsConfigured ? "Reset SOS PINs" : "Set up SOS PINs"}
               </Text>

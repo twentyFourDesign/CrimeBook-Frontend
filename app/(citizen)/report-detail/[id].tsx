@@ -15,7 +15,7 @@ import { CrimeBookLoader } from "../../../src/components/common/CrimeBookLoader"
 import { LoadingState } from "../../../src/components/common/LoadingState";
 import MapView, { Marker, PROVIDER_GOOGLE } from "react-native-maps";
 import { Audio, ResizeMode, Video } from "expo-av";
-import { Ionicons } from "@expo/vector-icons";
+import { Icon, type IconName } from "../../../src/components/common/Icon";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { CitizenShell } from "../../../src/components/citizen/CitizenShell";
 import { Skeleton } from "../../../src/components/common/Skeleton";
@@ -90,7 +90,7 @@ function CollapsibleSection({
   sectionKey: SectionKey;
   title: string;
   subtitle?: string;
-  icon: keyof typeof Ionicons.glyphMap;
+  icon: IconName;
   expanded: boolean;
   onToggle: (key: SectionKey) => void;
   children: ReactNode;
@@ -107,7 +107,7 @@ function CollapsibleSection({
         accessibilityState={{ expanded }}
       >
         <View style={styles.sectionHeaderIconWrap}>
-          <Ionicons name={icon} size={18} color="#1D4ED8" />
+          <Icon name={icon} size={18} color="#1D4ED8" />
         </View>
         <View style={styles.sectionHeaderText}>
           <Text style={styles.sectionHeaderTitle}>{title}</Text>
@@ -118,7 +118,7 @@ function CollapsibleSection({
             </Text>
           ) : null}
         </View>
-        <Ionicons name={expanded ? "chevron-up" : "chevron-down"} size={22} color="#64748B" />
+        <Icon name={expanded ? "chevron-up" : "chevron-down"} size={22} color="#64748B" />
       </TouchableOpacity>
       {expanded ? <View style={styles.accordionBody}>{children}</View> : null}
     </View>
@@ -179,7 +179,7 @@ function CitizenMediaCard({
           activeOpacity={0.85}
           onPress={() => onPlayPause(playKey, m.fileUrl)}
         >
-          <Ionicons
+          <Icon
             name={playingKey === playKey ? "pause-circle-outline" : "play-circle-outline"}
             size={20}
             color="#1D4ED8"
@@ -241,7 +241,7 @@ function PoliceEvidenceCard({
           activeOpacity={0.85}
           onPress={() => onPlayPause(playKey, item.fileUrl)}
         >
-          <Ionicons
+          <Icon
             name={playingKey === playKey ? "pause-circle-outline" : "play-circle-outline"}
             size={20}
             color="#1D4ED8"
@@ -598,7 +598,7 @@ export default function ReportDetailScreen() {
               subtitle="Reactions and community comments"
               expanded={expanded.social}
               onToggle={toggleSection}
-              summary={`${upvotes} 👍 · ${downvotes} 👎 · ${comments.length} comment${comments.length === 1 ? "" : "s"}`}
+              summary={`${upvotes} up · ${downvotes} down · ${comments.length} comment${comments.length === 1 ? "" : "s"}`}
             >
               <View style={styles.socialActionRow}>
                 <TouchableOpacity 
@@ -606,7 +606,7 @@ export default function ReportDetailScreen() {
                   onPress={() => handleVote("UPVOTE")}
                   activeOpacity={0.7}
                 >
-                  <Ionicons 
+                  <Icon 
                     name={myVote === "UPVOTE" ? "thumbs-up" : "thumbs-up-outline"} 
                     size={20} 
                     color={myVote === "UPVOTE" ? "#fff" : "#1D4ED8"} 
@@ -621,7 +621,7 @@ export default function ReportDetailScreen() {
                   onPress={() => handleVote("DOWNVOTE")}
                   activeOpacity={0.7}
                 >
-                  <Ionicons 
+                  <Icon 
                     name={myVote === "DOWNVOTE" ? "thumbs-down" : "thumbs-down-outline"} 
                     size={20} 
                     color={myVote === "DOWNVOTE" ? "#fff" : "#B91C1C"} 
@@ -652,7 +652,7 @@ export default function ReportDetailScreen() {
                   {commentSending ? (
                     <CrimeBookLoader size="small" barColor="#fff" ballColor="#93C5FD" />
                   ) : (
-                    <Ionicons name="send" size={16} color="#fff" />
+                    <Icon name="send" size={16} color="#fff" />
                   )}
                 </TouchableOpacity>
               </View>
@@ -743,7 +743,7 @@ export default function ReportDetailScreen() {
                 </MapView>
               </View>
               <TouchableOpacity style={styles.mapBtn} onPress={() => openMaps(report.latitude, report.longitude)}>
-                <Ionicons name="open-outline" size={16} color="#fff" style={styles.mapBtnIcon} />
+                <Icon name="open-outline" size={16} color="#fff" style={styles.mapBtnIcon} />
                 <Text style={styles.mapBtnText}>Open in Maps</Text>
               </TouchableOpacity>
             </CollapsibleSection>
@@ -898,7 +898,7 @@ export default function ReportDetailScreen() {
                   {threadSending ? (
                     <CrimeBookLoader size="small" barColor="#fff" ballColor="#93C5FD" />
                   ) : (
-                    <Ionicons name="send" size={18} color="#FFFFFF" />
+                    <Icon name="send" size={18} color="#FFFFFF" />
                   )}
                 </TouchableOpacity>
               </View>

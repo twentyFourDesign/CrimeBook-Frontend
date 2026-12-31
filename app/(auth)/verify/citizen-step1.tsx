@@ -17,6 +17,7 @@ import { useVerificationDraft } from "../../../src/verification/VerificationDraf
 import type { IdDocumentType } from "../../../src/auth/types";
 import { uploadCrimeMediaFile } from "../../../src/auth/api";
 import { ScreenBackButton } from "../../../src/components/common/ScreenBackButton";
+import { Icon } from "../../../src/components/common/Icon";
 
 const DOC_TYPES: { key: IdDocumentType; label: string }[] = [
   { key: "national_id", label: "National ID" },
@@ -90,7 +91,7 @@ export default function CitizenStep1() {
         </View>
 
         <View style={styles.infoBanner}>
-          <Text style={styles.infoIcon}>🔒</Text>
+          <Icon name="lock-closed" size={16} color="#2563EB" />
           <Text style={styles.infoText}>
             Verification helps maintain community trust. Your details are stored securely.
           </Text>
@@ -130,7 +131,7 @@ export default function CitizenStep1() {
             </>
           ) : (
             <>
-              <Text style={styles.uploadIcon}>📎</Text>
+              <Icon name="attach" size={28} color="#2563EB" style={styles.uploadIcon} />
               <Text style={styles.uploadText}>Tap to upload ID photo</Text>
               <Text style={styles.uploadHint}>Stored in your Supabase crime-media bucket</Text>
             </>
@@ -180,7 +181,6 @@ const styles = StyleSheet.create({
     gap: 10,
     marginBottom: 24,
     alignItems: "flex-start" },
-  infoIcon: { fontSize: 14 },
   infoText: { flex: 1, fontSize: 12, color: "#555", lineHeight: 18 },
   sectionTitle: { fontSize: 18, fontWeight: "700", color: "#111", marginBottom: 6 },
   sectionDesc: { fontSize: 13, color: "#666", lineHeight: 20, marginBottom: 16 },
@@ -204,7 +204,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginBottom: 20,
     backgroundColor: "#FAFAFA" },
-  uploadIcon: { fontSize: 28, marginBottom: 8 },
+  uploadIcon: { marginBottom: 8 },
   uploadText: { fontSize: 14, fontWeight: "600", color: "#333" },
   uploadHint: { fontSize: 12, color: "#999", marginTop: 4, textAlign: "center", paddingHorizontal: 12 },
   idPreview: {

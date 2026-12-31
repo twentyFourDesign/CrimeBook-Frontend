@@ -13,7 +13,7 @@ import {
   ScrollView } from "react-native";
 import { CrimeBookLoader } from "../../../src/components/common/CrimeBookLoader";
 import { LoadingState } from "../../../src/components/common/LoadingState";
-import { Ionicons, MaterialCommunityIcons, FontAwesome5 } from "@expo/vector-icons";
+import { Icon } from "../../../src/components/common/Icon";
 import * as ImagePicker from "expo-image-picker";
 import * as DocumentPicker from "expo-document-picker";
 import { Audio, ResizeMode, Video } from "expo-av";
@@ -66,7 +66,7 @@ function PostMediaGallery({
 
       {docs.map(d => (
         <TouchableOpacity key={d.id} style={styles.mediaAttachmentItem} onPress={() => Alert.alert("Download", `Opening ${d.fileName}...`)}>
-          <Ionicons name="document-text" size={20} color="#2563EB" />
+          <Icon name="document-text" size={20} color="#2563EB" />
           <Text style={styles.mediaAttachmentName} numberOfLines={1}>{d.fileName}</Text>
         </TouchableOpacity>
       ))}
@@ -127,7 +127,7 @@ function PostAudioCard({ audio, isPlaying, onToggle }: { audio: any, isPlaying: 
   return (
     <TouchableOpacity style={styles.audioCard} onPress={onToggle} activeOpacity={0.8}>
       <View style={styles.audioIconContainer}>
-        <Ionicons name={isPlaying ? "pause" : "play"} size={22} color="#fff" />
+        <Icon name={isPlaying ? "pause" : "play"} size={22} color="#fff" />
       </View>
       <View style={styles.audioInfo}>
         <Text style={styles.audioName} numberOfLines={1}>{audio.fileName}</Text>
@@ -462,7 +462,7 @@ export default function GroupDetail() {
         </View>
         {group.isMember && (
           <TouchableOpacity onPress={() => setActiveTab("info")}>
-            <Ionicons name="information-circle-outline" size={26} color="#475569" />
+            <Icon name="information-circle-outline" size={26} color="#475569" />
           </TouchableOpacity>
         )}
       </View>
@@ -480,7 +480,7 @@ export default function GroupDetail() {
           disabled={!group.isMember}
         >
           <Text style={[styles.segmentText, activeTab === "chat" && styles.segmentTextActive]}>Chat</Text>
-          {!group.isMember && <Ionicons name="lock-closed" size={12} color="#94A3B8" style={{ marginLeft: 4 }} />}
+          {!group.isMember && <Icon name="lock-closed" size={12} color="#94A3B8" style={{ marginLeft: 4 }} />}
         </TouchableOpacity>
         <TouchableOpacity
           style={[styles.segmentBtn, activeTab === "info" && styles.segmentBtnActive]}
@@ -516,7 +516,7 @@ export default function GroupDetail() {
                             <Image source={{ uri: item.uri }} style={styles.mediaPreviewThumb} />
                           ) : (
                             <View style={[styles.mediaPreviewThumb, styles.mediaPreviewIcon]}>
-                              <Ionicons
+                              <Icon
                                 name={item.type === "VIDEO" ? "videocam" : item.type === "AUDIO" ? "mic" : "document"}
                                 size={24}
                                 color="#64748B"
@@ -524,7 +524,7 @@ export default function GroupDetail() {
                             </View>
                           )}
                           <TouchableOpacity style={styles.removeMediaBtn} onPress={() => removeMedia(index)}>
-                            <Ionicons name="close-circle" size={20} color="#EF4444" />
+                            <Icon name="close-circle" size={20} color="#EF4444" />
                           </TouchableOpacity>
                         </View>
                       ))}
@@ -533,7 +533,7 @@ export default function GroupDetail() {
 
                   <View style={styles.postInputActions}>
                     <TouchableOpacity style={styles.addMediaBtn} onPress={() => setMediaMenuVisible(true)}>
-                      <Ionicons name="add-circle-outline" size={28} color="#2563EB" />
+                      <Icon name="add-circle-outline" size={28} color="#2563EB" />
                       <Text style={styles.addMediaBtnText}>Add Media</Text>
                     </TouchableOpacity>
 
@@ -553,7 +553,7 @@ export default function GroupDetail() {
               ) : (
                 <View style={styles.lockedCard}>
                   <View style={styles.lockedIconCircle}>
-                    <Ionicons name="lock-closed" size={32} color="#64748B" />
+                    <Icon name="lock-closed" size={32} color="#64748B" />
                   </View>
                   <Text style={styles.lockedTitle}>Private Neighborhood</Text>
                   <Text style={styles.lockedText}>Join this group to view posts and participate in the community chat.</Text>
@@ -596,7 +596,7 @@ export default function GroupDetail() {
             group.isMember ? (
               <View style={styles.emptyFeed}>
                 <View style={styles.emptyFeedIcon}>
-                  <Ionicons name="chatbubbles-outline" size={40} color="#94A3B8" />
+                  <Icon name="chatbubbles-outline" size={40} color="#94A3B8" />
                 </View>
                 <Text style={styles.emptyText}>No posts yet. Be the first to share something with your neighbors!</Text>
               </View>
@@ -661,7 +661,7 @@ export default function GroupDetail() {
               {isSending ? (
                 <CrimeBookLoader size="small" barColor="#fff" ballColor="#93C5FD" />
               ) : (
-                <Ionicons name="send" size={20} color="#fff" />
+                <Icon name="send" size={20} color="#fff" />
               )}
             </TouchableOpacity>
           </View>
@@ -683,17 +683,17 @@ export default function GroupDetail() {
             <Text style={styles.infoSectionTitle}>Group Details</Text>
             <View style={styles.infoGrid}>
               <View style={styles.infoGridItem}>
-                <Ionicons name="people" size={20} color="#2563EB" />
+                <Icon name="people" size={20} color="#2563EB" />
                 <Text style={styles.infoGridValue}>{group.memberCount}</Text>
                 <Text style={styles.infoGridLabel}>Members</Text>
               </View>
               <View style={styles.infoGridItem}>
-                <Ionicons name="location" size={20} color="#2563EB" />
+                <Icon name="location" size={20} color="#2563EB" />
                 <Text style={styles.infoGridValue}>{group.radiusKm} km</Text>
                 <Text style={styles.infoGridLabel}>Radius</Text>
               </View>
               <View style={styles.infoGridItem}>
-                <Ionicons name="calendar" size={20} color="#2563EB" />
+                <Icon name="calendar" size={20} color="#2563EB" />
                 <Text style={styles.infoGridValue}>{new Date(group.createdAt).getFullYear()}</Text>
                 <Text style={styles.infoGridLabel}>Created</Text>
               </View>
@@ -704,7 +704,7 @@ export default function GroupDetail() {
             <Text style={styles.infoSectionTitle}>Group Actions</Text>
             <View style={styles.actionList}>
               <TouchableOpacity style={styles.actionBtn} onPress={() => setInviteModalVisible(true)}>
-                <Ionicons name="person-add" size={20} color="#2563EB" />
+                <Icon name="person-add" size={20} color="#2563EB" />
                 <Text style={styles.actionBtnText}>Invite Neighbors</Text>
               </TouchableOpacity>
 
@@ -717,7 +717,7 @@ export default function GroupDetail() {
                   <CrimeBookLoader size="small" ballColor="#2563EB" />
                 ) : (
                   <>
-                    <Ionicons
+                    <Icon
                       name={group.isMember ? "log-out" : "enter"}
                       size={20}
                       color={group.isMember ? "#EF4444" : "#16A34A"}
@@ -731,7 +731,7 @@ export default function GroupDetail() {
 
               {group.isMember && (
                 <TouchableOpacity style={styles.actionBtn} onPress={() => setSettingsModalVisible(true)}>
-                  <Ionicons name="settings" size={20} color="#64748B" />
+                  <Icon name="settings" size={20} color="#64748B" />
                   <Text style={styles.actionBtnText}>Additional Settings</Text>
                 </TouchableOpacity>
               )}
@@ -752,7 +752,7 @@ export default function GroupDetail() {
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>Group Settings</Text>
               <TouchableOpacity onPress={() => setSettingsModalVisible(false)}>
-                <Ionicons name="close" size={24} color="#64748B" />
+                <Icon name="close" size={24} color="#64748B" />
               </TouchableOpacity>
             </View>
 
@@ -764,7 +764,7 @@ export default function GroupDetail() {
                   handleJoinLeave();
                 }}
               >
-                <Ionicons name="log-out-outline" size={22} color="#EF4444" />
+                <Icon name="log-out-outline" size={22} color="#EF4444" />
                 <Text style={styles.leaveSettingText}>Leave Neighborhood</Text>
               </TouchableOpacity>
             </View>
@@ -789,28 +789,28 @@ export default function GroupDetail() {
             <View style={styles.mediaOptionsGrid}>
               <TouchableOpacity style={styles.mediaOption} onPress={pickImage}>
                 <View style={[styles.mediaOptionIcon, { backgroundColor: "#DBEAFE" }]}>
-                  <Ionicons name="image" size={24} color="#2563EB" />
+                  <Icon name="image" size={24} color="#2563EB" />
                 </View>
                 <Text style={styles.mediaOptionLabel}>Image</Text>
               </TouchableOpacity>
 
               <TouchableOpacity style={styles.mediaOption} onPress={pickVideo}>
                 <View style={[styles.mediaOptionIcon, { backgroundColor: "#FEE2E2" }]}>
-                  <Ionicons name="videocam" size={24} color="#EF4444" />
+                  <Icon name="videocam" size={24} color="#EF4444" />
                 </View>
                 <Text style={styles.mediaOptionLabel}>Video</Text>
               </TouchableOpacity>
 
               <TouchableOpacity style={styles.mediaOption} onPress={pickAudio}>
                 <View style={[styles.mediaOptionIcon, { backgroundColor: "#DCFCE7" }]}>
-                  <Ionicons name="mic" size={24} color="#16A34A" />
+                  <Icon name="mic" size={24} color="#16A34A" />
                 </View>
                 <Text style={styles.mediaOptionLabel}>Audio</Text>
               </TouchableOpacity>
 
               <TouchableOpacity style={styles.mediaOption} onPress={pickDocument}>
                 <View style={[styles.mediaOptionIcon, { backgroundColor: "#FEF3C7" }]}>
-                  <Ionicons name="document" size={24} color="#D97706" />
+                  <Icon name="document" size={24} color="#D97706" />
                 </View>
                 <Text style={styles.mediaOptionLabel}>Docs</Text>
               </TouchableOpacity>

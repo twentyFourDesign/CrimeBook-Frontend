@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet } from "react-native";
 import { useRouter, type Href } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
+import { Icon } from "./Icon";
 
 type Props = {
   /** When `router.canGoBack()` is false (e.g. after `replace`), navigate here instead of calling `back()`. */
@@ -27,7 +27,7 @@ export function ScreenBackButton({ fallbackHref }: Props) {
       accessibilityRole="button"
       accessibilityLabel="Go back"
     >
-      <Ionicons name="chevron-back" size={22} color="#111" />
+      <Icon name="chevron-back" size={22} color="#111" />
     </Pressable>
   );
 }

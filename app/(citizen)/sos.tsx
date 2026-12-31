@@ -10,7 +10,7 @@ import { CrimeBookLoader } from "../../src/components/common/CrimeBookLoader";
 import { LoadingState } from "../../src/components/common/LoadingState";
 import * as Location from "expo-location";
 import { StatusBar } from "expo-status-bar";
-import { Ionicons } from "@expo/vector-icons";
+import { Icon } from "../../src/components/common/Icon";
 import { useRouter, useFocusEffect } from "expo-router";
 import { CitizenShell } from "../../src/components/citizen/CitizenShell";
 import { ScreenBackButton } from "../../src/components/common/ScreenBackButton";
@@ -190,7 +190,7 @@ export default function CitizenSosScreen() {
         {/* PIN Status indicator */}
         {pinsConfigured === false && !sosId && (
           <View style={styles.pinWarning}>
-            <Ionicons name="lock-open-outline" size={18} color="#D97706" />
+            <Icon name="lock-open-outline" size={18} color="#D97706" />
             <View style={{ flex: 1 }}>
               <Text style={styles.pinWarningText}>
                 SOS PINs not set up yet. Configure them in Settings before activating SOS.
@@ -207,7 +207,7 @@ export default function CitizenSosScreen() {
 
         {pinsConfigured === true && !sosId && (
           <View style={styles.pinReady}>
-            <Ionicons name="shield-checkmark-outline" size={16} color="#059669" />
+            <Icon name="shield-checkmark-outline" size={16} color="#059669" />
             <Text style={styles.pinReadyText}>Safety PIN & Duress Code configured</Text>
             <TouchableOpacity onPress={() => router.push("/(citizen)/sos-pins")}>
               <Text style={styles.pinManageText}>Manage</Text>
@@ -220,7 +220,7 @@ export default function CitizenSosScreen() {
             onPress={() => setSilent(!silent)}
             disabled={!!sosId || busy}
           >
-            <Ionicons
+            <Icon
               name={silent ? "mic-off" : "mic"}
               size={16}
               color={silent ? "#475569" : "#334155"}
@@ -257,7 +257,7 @@ export default function CitizenSosScreen() {
                 <CrimeBookLoader size="small" barColor="#fff" ballColor="#93C5FD" />
               ) : (
                 <>
-                  <Ionicons name="alert-circle" size={20} color="#fff" />
+                  <Icon name="alert-circle" size={20} color="#fff" />
                   <Text style={styles.dangerBtnText}>Start SOS</Text>
                 </>
               )}
@@ -269,7 +269,7 @@ export default function CitizenSosScreen() {
                 onPress={() => openPinModal("safe")}
                 disabled={busy}
               >
-                <Ionicons name="shield-checkmark" size={18} color="#fff" />
+                <Icon name="shield-checkmark" size={18} color="#fff" />
                 <Text style={styles.safeBtnText}>I'm safe — enter PIN</Text>
               </TouchableOpacity>
               <TouchableOpacity

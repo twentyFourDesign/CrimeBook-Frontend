@@ -4,7 +4,7 @@ import { LoadingState } from "../../src/components/common/LoadingState";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { StatusBar } from "expo-status-bar";
-import { Ionicons } from "@expo/vector-icons";
+import { Icon } from "../../src/components/common/Icon";
 import * as Location from "expo-location";
 import MapView, { PROVIDER_GOOGLE, Region } from "react-native-maps";
 import { useReportDraft } from "../../src/report/ReportDraftContext";
@@ -140,7 +140,7 @@ export default function ReportStep3() {
             <CrimeBookLoader size="small" ballColor="#1D4ED8" />
           ) : (
             <View style={styles.useCurrentRow}>
-              <Ionicons name="navigate-outline" size={18} color="#1D4ED8" />
+              <Icon name="navigate-outline" size={18} color="#1D4ED8" />
               <Text style={styles.useCurrentText}>Use my current location</Text>
             </View>
           )}
@@ -159,7 +159,7 @@ export default function ReportStep3() {
             }}
           />
           <View style={styles.mapPinContainer} pointerEvents="none">
-            <Ionicons name="location" size={32} color="#DC2626" />
+            <Icon name="location" size={32} color="#DC2626" />
           </View>
         </View>
 

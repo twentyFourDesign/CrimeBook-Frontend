@@ -12,6 +12,7 @@ import { StatusBar } from "expo-status-bar";
 import { ScreenBackButton } from "../../../src/components/common/ScreenBackButton";
 import { useVerificationDraft } from "../../../src/verification/VerificationDraftContext";
 import { useAuth } from "../../../src/auth/AuthContext";
+import { Icon } from "../../../src/components/common/Icon";
 
 export default function CitizenStep3() {
   const router = useRouter();
@@ -55,7 +56,7 @@ export default function CitizenStep3() {
         </View>
 
         <View style={styles.infoBanner}>
-          <Text style={styles.infoIcon}>🔒</Text>
+          <Icon name="lock-closed" size={16} color="#2563EB" />
           <Text style={styles.infoText}>
             Selfie matching can be added later. For now, confirm to send your application for review.
           </Text>
@@ -112,7 +113,6 @@ const styles = StyleSheet.create({
     gap: 10,
     marginBottom: 24,
     alignItems: "flex-start" },
-  infoIcon: { fontSize: 14 },
   infoText: { flex: 1, fontSize: 12, color: "#555", lineHeight: 18 },
   sectionTitle: { fontSize: 18, fontWeight: "700", color: "#111", marginBottom: 6 },
   sectionDesc: { fontSize: 13, color: "#666", lineHeight: 20, marginBottom: 16 },

@@ -9,7 +9,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import { Icon } from "../../src/components/common/Icon";
 import { StatusBar } from "expo-status-bar";
 import { fetchArchive, type ArchiveIncident } from "../../src/auth/api";
 import { CitizenShell } from "../../src/components/citizen/CitizenShell";
@@ -124,7 +124,7 @@ export default function CrimeArchiveScreen() {
               <ScreenBackButton fallbackHref="/(citizen)/community" />
             </View>
             <View style={styles.titleRow}>
-              <Ionicons name="library-outline" size={26} color="#0F766E" />
+              <Icon name="library-outline" size={26} color="#0F766E" />
               <Text style={styles.title}>Crime Archive</Text>
             </View>
             <Text style={styles.subtitle}>

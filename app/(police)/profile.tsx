@@ -14,7 +14,7 @@ import { CrimeBookLoader } from "../../src/components/common/CrimeBookLoader";
 import { LoadingState } from "../../src/components/common/LoadingState";
 import { StatusBar } from "expo-status-bar";
 import { router, useRouter } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
+import { Icon } from "../../src/components/common/Icon";
 import * as ImagePicker from "expo-image-picker";
 import * as Location from "expo-location";
 import { PoliceShell } from "../../src/components/police/PoliceShell";
@@ -140,27 +140,27 @@ export default function PoliceProfileScreen() {
                   <Text style={styles.avatarInitial}>{profile?.name ? initials(profile.name) : "P"}</Text>}
             </View>
             <View style={[styles.editAvatarBtn, { backgroundColor: colors.accent }]}>
-              <Ionicons name="camera" size={14} color="#fff" />
+              <Icon name="camera" size={14} color="#fff" />
             </View>
           </TouchableOpacity>
           <Text style={[styles.userName, { color: colors.text }]}>{profile?.name || "Officer"}</Text>
           <Text style={[styles.userHandle, { color: colors.textSecondary }]}>@{username || profile?.username || "officer"}</Text>
           <Text style={[styles.userEmail, { color: colors.textSecondary }]}>{profile?.email}</Text>
           <View style={[styles.badgeTag, { backgroundColor: colors.accentSoft }]}>
-            <Ionicons name="shield" size={12} color={colors.accent} />
+            <Icon name="shield" size={12} color={colors.accent} />
             <Text style={[styles.badgeText, { color: colors.accent }]}>Officer Badge #{profile?.officerProfile?.badgeNumber || "—"}</Text>
           </View>
           
           <View style={styles.scoreRow}>
             <Animated.View style={[styles.scoreChip, { backgroundColor: animSurface, borderColor: animBorder }]}>
-              <Ionicons name="shield-outline" size={12} color={colors.textSecondary} />
+              <Icon name="shield-outline" size={12} color={colors.textSecondary} />
               <Text style={[styles.scoreText, { color: colors.textSecondary }]}>Trust {user?.trustScore?.toFixed(0) || 0}</Text>
             </Animated.View>
             <TouchableOpacity 
               style={[styles.scoreChip, { backgroundColor: "#F0F9FF", borderColor: "#BAE6FD" }]}
               onPress={() => router.push("/achievement-vault")}
             >
-              <Ionicons name="flash-outline" size={12} color="#0369A1" />
+              <Icon name="flash-outline" size={12} color="#0369A1" />
               <Text style={[styles.scoreText, { color: "#0369A1" }]}>{user?.reputationPoints || 0} pts</Text>
             </TouchableOpacity>
           </View>
@@ -182,14 +182,14 @@ export default function PoliceProfileScreen() {
         >
           {userBadges.length === 0 ? (
             <Animated.View style={[styles.emptyBadgeCard, { backgroundColor: animSurface, borderColor: animBorder }]}>
-              <Ionicons name="lock-closed-outline" size={24} color={colors.textTertiary} />
+              <Icon name="lock-closed-outline" size={24} color={colors.textTertiary} />
               <Text style={[styles.emptyBadgeText, { color: colors.textTertiary }]}>No badges yet</Text>
             </Animated.View>
           ) : (
             userBadges.map((ub) => (
               <Animated.View key={ub.id} style={[styles.achievementCard, { backgroundColor: animSurface, borderColor: animBorder }]}>
                 <View style={[styles.badgeIconBg, { backgroundColor: colors.accentSoft }]}>
-                  <Ionicons name={(ub.badge.iconUrl as any) || "ribbon-outline"} size={28} color={colors.accent} />
+                  <Icon name={(ub.badge.iconUrl as any) || "ribbon-outline"} size={28} color={colors.accent} />
                 </View>
                 <Text style={[styles.badgeName, { color: colors.text }]} numberOfLines={1}>{ub.badge.name}</Text>
                 <Text style={[styles.badgeDesc, { color: colors.textSecondary }]} numberOfLines={2}>{ub.badge.description}</Text>
@@ -203,7 +203,7 @@ export default function PoliceProfileScreen() {
             style={[styles.earnMoreCard, { backgroundColor: isDark ? "#1F2937" : "#F3F4F6" }]} 
             onPress={() => router.push("/achievement-vault")}
           >
-            <Ionicons name="add-circle-outline" size={24} color={colors.textSecondary} />
+            <Icon name="add-circle-outline" size={24} color={colors.textSecondary} />
             <Text style={[styles.earnMoreText, { color: colors.textSecondary }]}>Earn More</Text>
           </TouchableOpacity>
         </ScrollView>
@@ -283,7 +283,7 @@ export default function PoliceProfileScreen() {
                 } finally { setGpsLoading(false); }
               }}>
               {gpsLoading ? <CrimeBookLoader size="small" ballColor="#2563EB" /> : (
-                <><Ionicons name="locate" size={16} color={colors.accent} /><Text style={[styles.gpsBtnText, { color: colors.accent }]}>Use GPS</Text></>
+                <><Icon name="locate" size={16} color={colors.accent} /><Text style={[styles.gpsBtnText, { color: colors.accent }]}>Use GPS</Text></>
               )}
             </TouchableOpacity>
             <TouchableOpacity style={[styles.saveBtn, { backgroundColor: colors.accent }]} onPress={handleSaveLocation}>
@@ -302,11 +302,11 @@ export default function PoliceProfileScreen() {
             <TouchableOpacity key={label} style={[styles.menuRow, i === 0 && { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border }]}>
               <View style={styles.menuLeft}>
                 <View style={[styles.menuIcon, { backgroundColor: iconBg }]}>
-                  <Ionicons name={icon as any} size={20} color={iconColor} />
+                  <Icon name={icon as any} size={20} color={iconColor} />
                 </View>
                 <Text style={[styles.menuText, { color: colors.text }]}>{label}</Text>
               </View>
-              <Ionicons name="chevron-forward" size={18} color={colors.borderStrong} />
+              <Icon name="chevron-forward" size={18} color={colors.borderStrong} />
             </TouchableOpacity>
           ))}
         </Animated.View>
@@ -317,7 +317,7 @@ export default function PoliceProfileScreen() {
           <View style={styles.menuRow}>
             <View style={styles.menuLeft}>
               <View style={[styles.menuIcon, { backgroundColor: isDark ? "#1F1F1F" : "#F3F0FF" }]}>
-                <Ionicons name={isDark ? "moon" : "sunny"} size={20} color={isDark ? "#276EF1" : "#F59E0B"} />
+                <Icon name={isDark ? "moon" : "sunny"} size={20} color={isDark ? "#276EF1" : "#F59E0B"} />
               </View>
               <View>
                 <Text style={[styles.menuText, { color: colors.text }]}>Dark Mode</Text>
@@ -335,7 +335,7 @@ export default function PoliceProfileScreen() {
             router.replace("/(auth)/login");
           }}
         >
-          <Ionicons name="log-out" size={20} color={colors.danger} />
+          <Icon name="log-out" size={20} color={colors.danger} />
           <Text style={[styles.signOutText, { color: colors.danger }]}>Sign Out</Text>
         </TouchableOpacity>
 

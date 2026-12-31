@@ -16,6 +16,7 @@ import {
   type OpenPilot,
 } from "../src/auth/api";
 import { ScreenBackButton } from "../src/components/common/ScreenBackButton";
+import { Icon } from "../src/components/common/Icon";
 
 const EVENTS = [
   ["ARMED_ATTACK", "Armed attack"],
@@ -171,7 +172,7 @@ export default function ResearchPilotScreen() {
                 accessibilityState={{ checked: agreed }}
               >
                 <Text style={[styles.optionText, agreed && styles.optionTextOn]}>
-                  {agreed ? "✓ " : ""}I have read this and agree to take part
+                  {agreed ? <Icon name="checkmark" size={14} /> : null}{agreed ? " " : ""}I have read this and agree to take part
                 </Text>
               </TouchableOpacity>
               {agreed && (

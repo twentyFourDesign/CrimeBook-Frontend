@@ -13,7 +13,7 @@ import { CrimeBookLoader } from "../../src/components/common/CrimeBookLoader";
 import { LoadingState } from "../../src/components/common/LoadingState";
 import { useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { Ionicons } from "@expo/vector-icons";
+import { Icon } from "../../src/components/common/Icon";
 import { Audio } from "expo-av";
 import { PoliceShell } from "../../src/components/police/PoliceShell";
 import { fetchPoliceActiveSos, resolvePoliceSos } from "../../src/auth/api";
@@ -71,7 +71,7 @@ function AudioChunkItem({ url, index }: { url: string; index: number }) {
 
   return (
     <TouchableOpacity style={styles.audioChunk} onPress={toggle} activeOpacity={0.7}>
-      <Ionicons
+      <Icon
         name={playing ? "stop-circle" : "play-circle"}
         size={22}
         color={playing ? "#EF4444" : "#94A3B8"}
@@ -92,8 +92,8 @@ function DuressCard({ a, onResolve, resolving }: { a: PoliceSosActiveItem; onRes
     <Animated.View style={[styles.card, styles.duressCard, { borderColor }]}>
       {/* Duress header banner */}
       <View style={styles.duressBanner}>
-        <Ionicons name="warning" size={16} color="#fff" />
-        <Text style={styles.duressBannerText}>⚠ DURESS ACTIVE — HOSTAGE / COERCION CONFIRMED</Text>
+        <Icon name="warning" size={16} color="#fff" />
+        <Text style={styles.duressBannerText}>DURESS ACTIVE — HOSTAGE / COERCION CONFIRMED</Text>
       </View>
 
       {/* User info */}
@@ -106,14 +106,14 @@ function DuressCard({ a, onResolve, resolving }: { a: PoliceSosActiveItem; onRes
             <Text style={[styles.cardTitle, { color: "#FEF2F2" }]}>{a.user.name}</Text>
             {a.user.phone ? (
               <TouchableOpacity onPress={() => Linking.openURL(`tel:${a.user.phone}`)}>
-                <Text style={styles.cardPhone}>📞 {a.user.phone}</Text>
+                <Text style={styles.cardPhone}><Icon name="call" size={12} /> {a.user.phone}</Text>
               </TouchableOpacity>
             ) : null}
             {a.user.email ? (
-              <Text style={styles.cardSubInfo}>✉ {a.user.email}</Text>
+              <Text style={styles.cardSubInfo}><Icon name="mail" size={12} /> {a.user.email}</Text>
             ) : null}
             {a.user.occupation ? (
-              <Text style={styles.cardSubInfo}>💼 {a.user.occupation}</Text>
+              <Text style={styles.cardSubInfo}><Icon name="briefcase" size={12} /> {a.user.occupation}</Text>
             ) : null}
           </View>
         </View>
@@ -131,12 +131,12 @@ function DuressCard({ a, onResolve, resolving }: { a: PoliceSosActiveItem; onRes
             }
           }}
         >
-          <Ionicons name="home" size={16} color="#FBBF24" />
+          <Icon name="home" size={16} color="#FBBF24" />
           <View style={{ flex: 1 }}>
             <Text style={styles.homeAddressLabel}>HOME ADDRESS</Text>
             <Text style={styles.homeAddressText}>{a.user.homeAddress ?? "Tap to view on map"}</Text>
           </View>
-          <Ionicons name="open-outline" size={14} color="#94A3B8" />
+          <Icon name="open-outline" size={14} color="#94A3B8" />
         </TouchableOpacity>
       )}
 
@@ -175,7 +175,7 @@ function DuressCard({ a, onResolve, resolving }: { a: PoliceSosActiveItem; onRes
       {/* Actions */}
       <View style={styles.actionGrid}>
         <TouchableOpacity style={styles.mapBtn} onPress={() => Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${lat},${lng}`).catch(() => null)}>
-          <Ionicons name="navigate" size={18} color="#fff" />
+          <Icon name="navigate" size={18} color="#fff" />
           <Text style={styles.mapBtnText}>Live Location</Text>
         </TouchableOpacity>
         <TouchableOpacity
@@ -187,7 +187,7 @@ function DuressCard({ a, onResolve, resolving }: { a: PoliceSosActiveItem; onRes
             <CrimeBookLoader size="small" barColor="#fff" ballColor="#93C5FD" />
           ) : (
             <>
-              <Ionicons name="checkmark-circle" size={18} color="#fff" />
+              <Icon name="checkmark-circle" size={18} color="#fff" />
               <Text style={styles.resolveBtnText}>Resolved</Text>
             </>
           )}
@@ -221,7 +221,7 @@ function SosCard({ a, onResolve, resolving }: { a: PoliceSosActiveItem; onResolv
           </View>
         </View>
         <View style={[styles.typeBadge, a.isSilent ? styles.silentBadge : styles.audibleBadge]}>
-          <Ionicons name={a.isSilent ? "mic-off" : "volume-high"} size={12} color="#fff" />
+          <Icon name={a.isSilent ? "mic-off" : "volume-high"} size={12} color="#fff" />
           <Text style={styles.typeText}>{a.isSilent ? "SILENT" : "AUDIBLE"}</Text>
         </View>
       </View>
@@ -229,8 +229,8 @@ function SosCard({ a, onResolve, resolving }: { a: PoliceSosActiveItem; onResolv
       {/* User extended info */}
       {(a.user.email || a.user.occupation) && (
         <View style={styles.extInfoRow}>
-          {a.user.email ? <Text style={styles.cardSubInfo}>✉ {a.user.email}</Text> : null}
-          {a.user.occupation ? <Text style={styles.cardSubInfo}>💼 {a.user.occupation}</Text> : null}
+          {a.user.email ? <Text style={styles.cardSubInfo}><Icon name="mail" size={12} /> {a.user.email}</Text> : null}
+          {a.user.occupation ? <Text style={styles.cardSubInfo}><Icon name="briefcase" size={12} /> {a.user.occupation}</Text> : null}
         </View>
       )}
 
@@ -244,12 +244,12 @@ function SosCard({ a, onResolve, resolving }: { a: PoliceSosActiveItem; onResolv
             }
           }}
         >
-          <Ionicons name="home" size={14} color="#64748B" />
+          <Icon name="home" size={14} color="#64748B" />
           <View style={{ flex: 1 }}>
             <Text style={styles.homeAddressLabel}>HOME</Text>
             <Text style={[styles.homeAddressText, { color: "#94A3B8" }]}>{a.user.homeAddress ?? "Tap to view"}</Text>
           </View>
-          <Ionicons name="open-outline" size={13} color="#475569" />
+          <Icon name="open-outline" size={13} color="#475569" />
         </TouchableOpacity>
       )}
 
@@ -287,7 +287,7 @@ function SosCard({ a, onResolve, resolving }: { a: PoliceSosActiveItem; onResolv
 
       <View style={styles.actionGrid}>
         <TouchableOpacity style={styles.mapBtn} onPress={() => Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${lat},${lng}`).catch(() => null)}>
-          <Ionicons name="navigate" size={18} color="#fff" />
+          <Icon name="navigate" size={18} color="#fff" />
           <Text style={styles.mapBtnText}>Intercept Location</Text>
         </TouchableOpacity>
         <TouchableOpacity
@@ -299,7 +299,7 @@ function SosCard({ a, onResolve, resolving }: { a: PoliceSosActiveItem; onResolv
             <CrimeBookLoader size="small" barColor="#fff" ballColor="#93C5FD" />
           ) : (
             <>
-              <Ionicons name="checkmark-circle" size={18} color="#fff" />
+              <Icon name="checkmark-circle" size={18} color="#fff" />
               <Text style={styles.resolveBtnText}>Close Alert</Text>
             </>
           )}
@@ -360,7 +360,7 @@ export default function PoliceSosActiveScreen() {
       <View style={styles.wrapper}>
         <View style={styles.header}>
           <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
-            <Ionicons name="arrow-back" size={24} color="#fff" />
+            <Icon name="arrow-back" size={24} color="#fff" />
           </TouchableOpacity>
           <View style={styles.headerText}>
             <Text style={styles.title}>Emergency Center</Text>
@@ -374,7 +374,7 @@ export default function PoliceSosActiveScreen() {
             </View>
           </View>
           <TouchableOpacity onPress={() => router.push("/(police)/sos-recordings")} style={styles.recordingsBtn}>
-            <Ionicons name="library" size={14} color="#CBD5E1" />
+            <Icon name="library" size={14} color="#CBD5E1" />
             <Text style={styles.pollBadge}>Recordings</Text>
           </TouchableOpacity>
         </View>
@@ -392,7 +392,7 @@ export default function PoliceSosActiveScreen() {
 
           {error && (
             <View style={styles.errorBox}>
-              <Ionicons name="warning" size={24} color="#EF4444" />
+              <Icon name="warning" size={24} color="#EF4444" />
               <Text style={styles.errorText}>{error}</Text>
               <TouchableOpacity style={styles.retryBtn} onPress={() => load(true)}>
                 <Text style={styles.retryText}>Retry Scan</Text>
@@ -403,7 +403,7 @@ export default function PoliceSosActiveScreen() {
           {!loading && alerts.length === 0 ? (
             <View style={styles.centerState}>
               <View style={styles.secureIconBox}>
-                <Ionicons name="shield-checkmark" size={48} color="#10B981" />
+                <Icon name="shield-checkmark" size={48} color="#10B981" />
               </View>
               <Text style={styles.stateText}>All residential areas secured.</Text>
               <Text style={styles.stateSubText}>No active SOS transmissions detected.</Text>
@@ -413,7 +413,7 @@ export default function PoliceSosActiveScreen() {
           {/* Duress cards first */}
           {duressAlerts.length > 0 && (
             <View style={styles.sectionHeader}>
-              <Ionicons name="warning" size={14} color="#EF4444" />
+              <Icon name="warning" size={14} color="#EF4444" />
               <Text style={styles.sectionHeaderText}>DURESS / HOSTAGE SITUATIONS</Text>
             </View>
           )}

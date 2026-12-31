@@ -9,7 +9,7 @@ import {
 import { CrimeBookLoader } from "../../src/components/common/CrimeBookLoader";
 import { LoadingState } from "../../src/components/common/LoadingState";
 import { useRouter } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
+import { Icon } from "../../src/components/common/Icon";
 import { StatusBar } from "expo-status-bar";
 import { PoliceShell } from "../../src/components/police/PoliceShell";
 import { fetchPoliceSosHistory } from "../../src/auth/api";
@@ -51,7 +51,7 @@ export default function PoliceSosRecordingsScreen() {
       <View style={styles.screen}>
         <View style={styles.header}>
           <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
-            <Ionicons name="arrow-back" size={22} color="#fff" />
+            <Icon name="arrow-back" size={22} color="#fff" />
           </TouchableOpacity>
           <Text style={styles.title}>SOS Recordings</Text>
           <View style={{ width: 40 }} />
@@ -118,7 +118,7 @@ export default function PoliceSosRecordingsScreen() {
                     style={styles.linkRow}
                     onPress={() => Linking.openURL(a.audioClipUrl!).catch(() => null)}
                   >
-                    <Ionicons name="musical-notes" size={14} color="#93C5FD" />
+                    <Icon name="musical-notes" size={14} color="#93C5FD" />
                     <Text style={styles.linkText}>Open primary audio clip</Text>
                   </TouchableOpacity>
                 ) : null}
@@ -129,7 +129,7 @@ export default function PoliceSosRecordingsScreen() {
                     style={styles.linkRow}
                     onPress={() => Linking.openURL(url).catch(() => null)}
                   >
-                    <Ionicons name="play-circle" size={14} color="#93C5FD" />
+                    <Icon name="play-circle" size={14} color="#93C5FD" />
                     <Text style={styles.linkText}>Recording {i + 1}</Text>
                   </TouchableOpacity>
                 ))}

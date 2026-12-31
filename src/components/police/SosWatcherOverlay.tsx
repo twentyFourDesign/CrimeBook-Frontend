@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Linking, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useRouter } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
+import { Icon } from "../common/Icon";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { fetchPoliceActiveSos } from "../../auth/api";
 import type { PoliceSosActiveItem } from "../../auth/types";
@@ -78,7 +78,7 @@ export function SosWatcherOverlay() {
       <View style={[styles.card, visiblePrimary.isDuressActive && styles.cardDuress]}>
         <View style={styles.headerRow}>
           <View style={styles.titleRow}>
-            <Ionicons name="warning" size={20} color="#fff" />
+            <Icon name="warning" size={20} color="#fff" />
             <Text style={styles.title}>
               {visiblePrimary.isDuressActive ? "DURESS SOS ACTIVE" : "SOS ACTIVE"}
             </Text>
@@ -105,7 +105,7 @@ export function SosWatcherOverlay() {
             }
             activeOpacity={0.85}
           >
-            <Ionicons name="location" size={18} color="#fff" />
+            <Icon name="location" size={18} color="#fff" />
             <Text style={styles.primaryBtnText}>Go to location</Text>
           </TouchableOpacity>
 
@@ -127,7 +127,7 @@ export function SosWatcherOverlay() {
           }
           activeOpacity={0.85}
         >
-          <Ionicons name="navigate" size={14} color="#FECACA" />
+          <Icon name="navigate" size={14} color="#FECACA" />
           <Text style={styles.quickMapText}>Quick open in Google Maps</Text>
         </TouchableOpacity>
       </View>

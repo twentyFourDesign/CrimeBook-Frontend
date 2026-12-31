@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, TouchableOpacity, ScrollView } from "react-nati
 import { useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useAuth } from "../../../src/auth/AuthContext";
+import { Icon } from "../../../src/components/common/Icon";
 
 const timeline = [
   { label: "Application submitted", done: true },
@@ -25,7 +26,7 @@ export default function PoliceReview() {
         <View style={styles.container}>
           <View style={styles.iconWrap}>
             <View style={styles.iconCircle}>
-              <Text style={styles.icon}>🛡️</Text>
+              <Icon name="shield" size={44} color="#2563EB" />
             </View>
           </View>
 
@@ -84,7 +85,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     backgroundColor: "#EFF6FF",
   },
-  icon: { fontSize: 40 },
   message: { fontSize: 14, color: "#444", textAlign: "center", lineHeight: 22, marginBottom: 28, paddingHorizontal: 8 },
   timelineCard: { width: "100%", backgroundColor: "#F8FAFF", borderRadius: 14, padding: 18, marginBottom: 28 },
   timelineTitle: { fontSize: 14, fontWeight: "700", color: "#111", marginBottom: 14 },

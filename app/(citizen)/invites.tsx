@@ -11,7 +11,7 @@ import {
   Alert } from "react-native";
 import { CrimeBookLoader } from "../../src/components/common/CrimeBookLoader";
 import { LoadingState } from "../../src/components/common/LoadingState";
-import { Ionicons } from "@expo/vector-icons";
+import { Icon } from "../../src/components/common/Icon";
 import { useRouter } from "expo-router";
 import { CitizenShell } from "../../src/components/citizen/CitizenShell";
 import { fetchMyInvites, respondToGroupInvite } from "../../src/auth/api";
@@ -73,7 +73,7 @@ export default function InvitesScreen() {
       >
         <View style={styles.header}>
           <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
-            <Ionicons name="arrow-back" size={24} color="#1E293B" />
+            <Icon name="arrow-back" size={24} color="#1E293B" />
           </TouchableOpacity>
           <Text style={styles.title}>Group Invites</Text>
         </View>
@@ -90,7 +90,7 @@ export default function InvitesScreen() {
           ))
         ) : pendingInvites.length === 0 ? (
           <View style={styles.emptyCard}>
-            <Ionicons name="mail-open-outline" size={40} color="#94A3B8" />
+            <Icon name="mail-open-outline" size={40} color="#94A3B8" />
             <Text style={styles.emptyText}>No pending invites at the moment.</Text>
           </View>
         ) : (
@@ -135,7 +135,7 @@ export default function InvitesScreen() {
                     Status: {inv.status} · {new Date(inv.updatedAt).toLocaleDateString()}
                   </Text>
                 </View>
-                <Ionicons
+                <Icon
                   name={inv.status === "ACCEPTED" ? "checkmark-circle" : "close-circle"}
                   size={24}
                   color={inv.status === "ACCEPTED" ? "#16A34A" : "#B91C1C"}

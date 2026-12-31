@@ -36,7 +36,7 @@ export const LIGHT = {
   // Tab bar
   tabBg:            "#FFFFFF",
   tabBorder:        "#E8ECF1",
-  tabActive:        "#2563EB",
+  tabActive:        "#095497",
   tabInactive:      "#94A3B8",
 
   // Safe area
@@ -83,7 +83,7 @@ export const DARK = {
   // Tab bar
   tabBg:            "#141414",
   tabBorder:        "#2A2A2A",
-  tabActive:        "#276EF1",
+  tabActive:        "#0A8DBB",
   tabInactive:      "#525252",
 
   // Safe area

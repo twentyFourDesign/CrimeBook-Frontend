@@ -18,7 +18,7 @@ import { CrimeBookLoader } from "../../src/components/common/CrimeBookLoader";
 import { LoadingState } from "../../src/components/common/LoadingState";
 import * as ImagePicker from "expo-image-picker";
 import * as Location from "expo-location";
-import { Ionicons, FontAwesome5 } from "@expo/vector-icons";
+import { Icon } from "../../src/components/common/Icon";
 import { useRouter } from "expo-router";
 import { CitizenShell } from "../../src/components/citizen/CitizenShell";
 import { Skeleton } from "../../src/components/common/Skeleton";
@@ -249,12 +249,12 @@ export default function ProfileScreen() {
               </View>
 
               <TouchableOpacity style={styles.menuItem} onPress={() => { setIsMenuOpen(false); router.push("/(citizen)/my-reports"); }}>
-                <Ionicons name="document-text-outline" size={20} color="#64748B" />
+                <Icon name="document-text-outline" size={20} color="#64748B" />
                 <Text style={styles.menuItemText}>My Reports</Text>
               </TouchableOpacity>
 
               <TouchableOpacity style={styles.menuItem} onPress={() => { setIsMenuOpen(false); router.push("/(citizen)/community"); }}>
-                <Ionicons name="people-outline" size={20} color="#64748B" />
+                <Icon name="people-outline" size={20} color="#64748B" />
                 <Text style={styles.menuItemText}>Community Groups</Text>
               </TouchableOpacity>
 
@@ -265,13 +265,13 @@ export default function ProfileScreen() {
                   router.push("/(citizen)/sos-pins");
                 }}
               >
-                <Ionicons name="key-outline" size={20} color="#2563EB" />
+                <Icon name="key-outline" size={20} color="#2563EB" />
                 <Text style={[styles.menuItemText, { color: "#2563EB" }]}>SOS Settings</Text>
               </TouchableOpacity>
 
               {user?.identityVerificationStatus !== "approved" && (
                 <TouchableOpacity style={styles.menuItem} onPress={() => { setIsMenuOpen(false); router.push("/(auth)/verification"); }}>
-                  <Ionicons name="shield-checkmark-outline" size={20} color="#2563EB" />
+                  <Icon name="shield-checkmark-outline" size={20} color="#2563EB" />
                   <Text style={[styles.menuItemText, { color: "#2563EB" }]}>Identity Verification</Text>
                 </TouchableOpacity>
               )}
@@ -284,7 +284,7 @@ export default function ProfileScreen() {
                   router.push("/(citizen)/report-step1");
                 }}
               >
-                <Ionicons name="add-circle-outline" size={20} color="#059669" />
+                <Icon name="add-circle-outline" size={20} color="#059669" />
                 <Text style={[styles.menuItemText, { color: "#059669" }]}>Create Report</Text>
               </TouchableOpacity>
 
@@ -295,7 +295,7 @@ export default function ProfileScreen() {
                   router.push("/(citizen)/invites");
                 }}
               >
-                <Ionicons name="people-outline" size={20} color="#1E293B" />
+                <Icon name="people-outline" size={20} color="#1E293B" />
                 <Text style={styles.menuItemText}>Group Invites</Text>
                 {invites.some(i => i.status === "PENDING" || !i.status) && (
                   <View style={styles.menuBadge} />
@@ -309,7 +309,7 @@ export default function ProfileScreen() {
                 await signOut();
                 router.replace("/(auth)/login");
               }}>
-                <Ionicons name="log-out-outline" size={20} color="#B91C1C" />
+                <Icon name="log-out-outline" size={20} color="#B91C1C" />
                 <Text style={[styles.menuItemText, { color: "#B91C1C" }]}>Sign Out</Text>
               </TouchableOpacity>
             </View>
@@ -324,7 +324,7 @@ export default function ProfileScreen() {
             <Text style={[styles.title, { color: colors.text }]}>Profile</Text>
             <TouchableOpacity onPress={() => setIsMenuOpen(true)} style={styles.menuBtn}>
               <View style={{ position: "relative" }}>
-                <Ionicons name="menu-outline" size={28} color={colors.text} />
+                <Icon name="menu-outline" size={28} color={colors.text} />
                 {invites.some(i => i.status === "PENDING" || !i.status) && (
                   <View style={styles.menuBadgeFloating} />
                 )}
@@ -382,7 +382,7 @@ export default function ProfileScreen() {
                   <View style={styles.nameRow}>
                     <Text style={styles.userName}>{profile.name}</Text>
                     {user?.identityVerificationStatus === "approved" && (
-                      <Ionicons name="checkmark-circle" size={18} color="#2563EB" style={{ marginLeft: 4 }} />
+                      <Icon name="checkmark-circle" size={18} color="#2563EB" style={{ marginLeft: 4 }} />
                     )}
                   </View>
                   <Text style={styles.username}>@{username || profile.username}</Text>
@@ -395,14 +395,14 @@ export default function ProfileScreen() {
                   )}
                   <View style={styles.scoreRow}>
                     <View style={styles.scoreChip}>
-                      <Ionicons name="shield-outline" size={12} color="#475569" />
+                      <Icon name="shield-outline" size={12} color="#475569" />
                       <Text style={styles.scoreText}>Trust {profile.trustScore.toFixed(0)}</Text>
                     </View>
                     <TouchableOpacity 
                       style={[styles.scoreChip, { backgroundColor: "#F0F9FF", borderColor: "#BAE6FD" }]}
                       onPress={() => router.push("/achievement-vault")}
                     >
-                      <Ionicons name="flash-outline" size={12} color="#0369A1" />
+                      <Icon name="flash-outline" size={12} color="#0369A1" />
                       <Text style={[styles.scoreText, { color: "#0369A1" }]}>{profile.reputationPoints} pts</Text>
                     </TouchableOpacity>
                   </View>
@@ -461,14 +461,14 @@ export default function ProfileScreen() {
               >
                 {userBadges.length === 0 ? (
                   <View style={styles.emptyBadgeCard}>
-                    <Ionicons name="lock-closed-outline" size={24} color="#CBD5E1" />
+                    <Icon name="lock-closed-outline" size={24} color="#CBD5E1" />
                     <Text style={styles.emptyBadgeText}>No badges yet</Text>
                   </View>
                 ) : (
                   userBadges.map((ub) => (
                     <View key={ub.id} style={styles.achievementCard}>
                       <View style={styles.badgeIconBg}>
-                        <Ionicons name={ub.badge.iconUrl as any || "ribbon-outline"} size={28} color="#2563EB" />
+                        <Icon name={ub.badge.iconUrl as any || "ribbon-outline"} size={28} color="#2563EB" />
                       </View>
                       <Text style={styles.badgeName} numberOfLines={1}>{ub.badge.name}</Text>
                       <Text style={styles.badgeDesc} numberOfLines={2}>{ub.badge.description}</Text>
@@ -480,7 +480,7 @@ export default function ProfileScreen() {
                 )}
                 {userBadges.length >= 0 && (
                   <TouchableOpacity style={styles.earnMoreCard} onPress={() => router.push("/achievement-vault")}>
-                    <Ionicons name="add-circle-outline" size={24} color="#64748B" />
+                    <Icon name="add-circle-outline" size={24} color="#64748B" />
                     <Text style={styles.earnMoreText}>Earn More</Text>
                   </TouchableOpacity>
                 )}
@@ -501,9 +501,9 @@ export default function ProfileScreen() {
                 style={styles.sosPinSettingsBtn}
                 onPress={() => router.push("/(citizen)/sos-pins")}
               >
-                <Ionicons name="key-outline" size={18} color="#2563EB" />
+                <Icon name="key-outline" size={18} color="#2563EB" />
                 <Text style={styles.sosPinSettingsText}>SOS Settings</Text>
-                <Ionicons name="chevron-forward" size={18} color="#94A3B8" />
+                <Icon name="chevron-forward" size={18} color="#94A3B8" />
               </TouchableOpacity>
 
               <View style={styles.switchRow}>
@@ -666,7 +666,7 @@ export default function ProfileScreen() {
                 <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
                   <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
                     <View style={{ width: 36, height: 36, borderRadius: 10, backgroundColor: isDark ? "#1F1F1F" : "#F3F0FF", justifyContent: "center", alignItems: "center" }}>
-                      <Ionicons name={isDark ? "moon" : "sunny"} size={18} color={isDark ? colors.accent : "#F59E0B"} />
+                      <Icon name={isDark ? "moon" : "sunny"} size={18} color={isDark ? colors.accent : "#F59E0B"} />
                     </View>
                     <View>
                       <Text style={{ fontSize: 15, fontWeight: "600", color: colors.text }}>Dark Mode</Text>

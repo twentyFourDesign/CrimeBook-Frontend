@@ -13,7 +13,7 @@ import { useRouter } from "expo-router";
 import { useState } from "react";
 import * as ImagePicker from "expo-image-picker";
 import { StatusBar } from "expo-status-bar";
-import { Ionicons } from "@expo/vector-icons";
+import { Icon } from "../../src/components/common/Icon";
 import { useReportDraft } from "../../src/report/ReportDraftContext";
 import { ReportProgress } from "../../src/report/ReportProgress";
 import { uploadCrimeMediaFile } from "../../src/auth/api";
@@ -124,7 +124,7 @@ export default function ReportStep5() {
               <CrimeBookLoader size="medium" />
             ) : (
               <>
-                <Ionicons name="camera-outline" size={36} color="#2563EB" style={styles.uploadIcon} />
+                <Icon name="camera-outline" size={36} color="#2563EB" style={styles.uploadIcon} />
                 <Text style={styles.uploadLabel}>Take photo / video</Text>
               </>
             )}
@@ -139,7 +139,7 @@ export default function ReportStep5() {
               <CrimeBookLoader size="medium" />
             ) : (
               <>
-                <Ionicons name="images-outline" size={36} color="#2563EB" style={styles.uploadIcon} />
+                <Icon name="images-outline" size={36} color="#2563EB" style={styles.uploadIcon} />
                 <Text style={styles.uploadLabel}>Library</Text>
               </>
             )}
@@ -152,13 +152,13 @@ export default function ReportStep5() {
               <View key={`${m.path}-${i}`} style={styles.thumbWrap}>
                 {m.mimeType.startsWith("video/") ? (
                   <View style={styles.videoPlaceholder}>
-                    <Ionicons name="videocam" size={28} color="#93C5FD" />
+                    <Icon name="videocam" size={28} color="#93C5FD" />
                   </View>
                 ) : (
                   <Image source={{ uri: m.url }} style={styles.thumb} />
                 )}
                 <TouchableOpacity style={styles.removeX} onPress={() => removeAt(i)} hitSlop={8}>
-                  <Ionicons name="close" size={16} color="#fff" />
+                  <Icon name="close" size={16} color="#fff" />
                 </TouchableOpacity>
               </View>
             ))}

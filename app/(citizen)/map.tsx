@@ -3,7 +3,7 @@ import { StyleSheet, Text, View, TouchableOpacity, ScrollView, LayoutAnimation }
 import { CrimeBookLoader } from "../../src/components/common/CrimeBookLoader";
 import { LoadingState } from "../../src/components/common/LoadingState";
 import { StatusBar } from "expo-status-bar";
-import { Feather } from "@expo/vector-icons";
+import { Icon } from "../../src/components/common/Icon";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Platform } from "react-native";
 import MapView, { Heatmap, PROVIDER_GOOGLE } from "react-native-maps";
@@ -144,7 +144,7 @@ export default function MapScreen() {
               </Text>
             </View>
             <TouchableOpacity onPress={toggleFilters} style={styles.filterToggleButton}>
-              <Feather name="filter" size={20} color={showFilters ? "#2563EB" : "#64748B"} />
+              <Icon name="filter" size={20} color={showFilters ? "#2563EB" : "#64748B"} />
             </TouchableOpacity>
           </View>
 

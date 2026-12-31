@@ -1,7 +1,7 @@
 import { View, Text, StyleSheet, TouchableOpacity, Modal, Animated, Easing } from "react-native";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { Ionicons } from "@expo/vector-icons";
+import { Icon } from "../../src/components/common/Icon";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { REPORT_H_PAD } from "../../src/report/reportScreenLayout";
 import { useState, useEffect, useRef } from "react";
@@ -110,7 +110,7 @@ export default function ReportSuccess() {
       >
         <View style={styles.successCircle}>
           <View style={styles.innerCircle}>
-            <Ionicons name="checkmark" size={48} color="#fff" />
+            <Icon name="checkmark" size={48} color="#fff" />
           </View>
         </View>
 
@@ -135,11 +135,11 @@ export default function ReportSuccess() {
 
           <View style={styles.infoGrid}>
             <View style={styles.infoItem}>
-              <Ionicons name="time-outline" size={16} color="#64748B" />
+              <Icon name="time-outline" size={16} color="#64748B" />
               <Text style={styles.infoText}>~15m Response</Text>
             </View>
             <View style={styles.infoItem}>
-              <Ionicons name="shield-checkmark-outline" size={16} color="#64748B" />
+              <Icon name="shield-checkmark-outline" size={16} color="#64748B" />
               <Text style={styles.infoText}>Encrypted</Text>
             </View>
           </View>
@@ -152,7 +152,7 @@ export default function ReportSuccess() {
             activeOpacity={0.8}
           >
             <Text style={styles.primaryBtnText}>Veiw Community Feed</Text>
-            <Ionicons name="arrow-forward" size={18} color="#fff" />
+            <Icon name="arrow-forward" size={18} color="#fff" />
           </TouchableOpacity>
 
           <TouchableOpacity
@@ -185,7 +185,7 @@ export default function ReportSuccess() {
 
             <View style={styles.badgeIconWrapper}>
               <View style={styles.badgeRing}>
-                <Ionicons name={badge?.iconUrl || "ribbon"} size={64} color="#F59E0B" />
+                <Icon name={badge?.iconUrl || "ribbon"} size={64} color="#F59E0B" />
               </View>
             </View>
 

@@ -12,7 +12,7 @@ import { CrimeBookLoader } from "../../../src/components/common/CrimeBookLoader"
 import { LoadingState } from "../../../src/components/common/LoadingState";
 import { StatusBar } from "expo-status-bar";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
+import { Icon } from "../../../src/components/common/Icon";
 import { Audio, ResizeMode, Video } from "expo-av";
 import { PoliceShell } from "../../../src/components/police/PoliceShell";
 import { fetchPoliceCaseTimeline } from "../../../src/auth/api";
@@ -111,7 +111,7 @@ export default function InvestigationNotesScreen() {
       >
         <View style={styles.header}>
           <TouchableOpacity onPress={() => router.back()} style={styles.backBtn} activeOpacity={0.85}>
-            <Ionicons name="chevron-back" size={18} color="#111827" />
+            <Icon name="chevron-back" size={18} color="#111827" />
           </TouchableOpacity>
           <View>
             <Text style={styles.heading}>Investigation Notes</Text>
@@ -188,7 +188,7 @@ export default function InvestigationNotesScreen() {
                       activeOpacity={0.85}
                       onPress={() => playPauseAudio(e.id, e.fileUrl)}
                     >
-                      <Ionicons
+                      <Icon
                         name={playingEvidenceId === e.id ? "pause-circle-outline" : "play-circle-outline"}
                         size={18}
                         color="#1D4ED8"

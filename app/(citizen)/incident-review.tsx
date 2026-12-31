@@ -1,6 +1,7 @@
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Image } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { ScreenBackButton } from "../../src/components/common/ScreenBackButton";
+import { Icon } from "../../src/components/common/Icon";
 
 export default function IncidentReview() {
   return (
@@ -23,7 +24,7 @@ export default function IncidentReview() {
         {/* Incident Title Card */}
         <View style={styles.titleCard}>
           <View style={styles.incidentIconBox}>
-            <Text style={{ fontSize: 20 }}>🔒</Text>
+            <Icon name="lock-closed" size={22} color="#DC2626" />
           </View>
           <View>
             <Text style={styles.incidentTitle}>Armed Robbery</Text>
@@ -34,23 +35,23 @@ export default function IncidentReview() {
         {/* Location */}
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
-            <Text style={styles.sectionIcon}>📍</Text>
+            <Icon name="location" size={16} color="#2563EB" />
             <Text style={styles.sectionTitle}>Location</Text>
           </View>
           {/* Map Placeholder */}
           <View style={styles.mapPlaceholder}>
-            <Text style={styles.mapText}>🗺️</Text>
+            <Icon name="map-outline" size={48} color="#2563EB" />
           </View>
           <View style={styles.locationRow}>
-            <Text style={styles.locationText}>📍 Main St & 5th Ave</Text>
-            <Text style={styles.timeText}>🕐 8 min ago</Text>
+            <Text style={styles.locationText}><Icon name="location-outline" size={12} /> Main St & 5th Ave</Text>
+            <Text style={styles.timeText}><Icon name="time-outline" size={12} /> 8 min ago</Text>
           </View>
         </View>
 
         {/* Description */}
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
-            <Text style={styles.sectionIcon}>📋</Text>
+            <Icon name="document-text" size={16} color="#2563EB" />
             <Text style={styles.sectionTitle}>Description</Text>
           </View>
           <Text style={styles.descText}>
@@ -61,19 +62,19 @@ export default function IncidentReview() {
         {/* Evidence */}
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
-            <Text style={styles.sectionIcon}>📷</Text>
+            <Icon name="camera" size={16} color="#2563EB" />
             <Text style={styles.sectionTitle}>Evidence</Text>
           </View>
           <View style={styles.evidenceRow}>
-            <View style={styles.evidenceBox}><Text style={{ fontSize: 28 }}>📷</Text></View>
-            <View style={styles.evidenceBox}><Text style={{ fontSize: 28 }}>📷</Text></View>
+            <View style={styles.evidenceBox}><Icon name="camera-outline" size={28} color="#2563EB" /></View>
+            <View style={styles.evidenceBox}><Icon name="camera-outline" size={28} color="#2563EB" /></View>
           </View>
         </View>
 
         {/* Anonymous Reporter */}
         <View style={styles.reporterRow}>
           <View style={styles.reporterLeft}>
-            <Text style={{ fontSize: 18 }}>👤</Text>
+            <Icon name="person" size={18} color="#475569" />
             <Text style={styles.reporterText}>Anonymous Reporter</Text>
           </View>
           <Text style={styles.reporterConfidence}>● 72%</Text>
@@ -98,10 +99,8 @@ const styles = StyleSheet.create({
   incidentMeta: { fontSize: 12, color: '#888', marginTop: 2 },
   section: { backgroundColor: '#fff', borderRadius: 14, padding: 16, marginBottom: 14, shadowColor: '#000', shadowOpacity: 0.04, shadowRadius: 6, elevation: 2 },
   sectionHeader: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 12 },
-  sectionIcon: { fontSize: 15 },
   sectionTitle: { fontSize: 14, fontWeight: '700', color: '#111' },
   mapPlaceholder: { height: 140, backgroundColor: '#E8F0FE', borderRadius: 10, justifyContent: 'center', alignItems: 'center', marginBottom: 10 },
-  mapText: { fontSize: 48 },
   locationRow: { flexDirection: 'row', justifyContent: 'space-between' },
   locationText: { fontSize: 12, color: '#555' },
   timeText: { fontSize: 12, color: '#888' },

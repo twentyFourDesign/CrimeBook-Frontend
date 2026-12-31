@@ -15,7 +15,7 @@ import {
   View } from "react-native";
 import { CrimeBookLoader } from "../../../src/components/common/CrimeBookLoader";
 import { LoadingState } from "../../../src/components/common/LoadingState";
-import { Ionicons } from "@expo/vector-icons";
+import { Icon } from "../common/Icon";
 import { PinKeypad } from "./PinKeypad";
 import { setSosPins } from "../../auth/api";
 
@@ -93,7 +93,7 @@ export function SosPinSetup({ onComplete }: SosPinSetupProps) {
     return (
       <View style={styles.doneBox}>
         <View style={styles.doneIcon}>
-          <Ionicons name="shield-checkmark" size={40} color="#10B981" />
+          <Icon name="shield-checkmark" size={40} color="#10B981" />
         </View>
         <Text style={styles.doneTitle}>SOS PINs Saved</Text>
         <Text style={styles.doneSub}>Your safety codes are set.</Text>
@@ -143,7 +143,7 @@ export function SosPinSetup({ onComplete }: SosPinSetupProps) {
     <>
       <View style={styles.setupCard}>
         <View style={styles.setupHeader}>
-          <Ionicons name="shield-checkmark-outline" size={18} color="#2563EB" />
+          <Icon name="shield-checkmark-outline" size={18} color="#2563EB" />
           <Text style={styles.setupTitle}>SOS Security Setup</Text>
         </View>
         <Text style={styles.setupBody}>

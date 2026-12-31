@@ -10,7 +10,7 @@ import { CrimeBookLoader } from "../../src/components/common/CrimeBookLoader";
 import { LoadingState } from "../../src/components/common/LoadingState";
 import { useMemo } from "react";
 import { useRouter } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
+import { Icon } from "../../src/components/common/Icon";
 import { PoliceShell } from "../../src/components/police/PoliceShell";
 import { fetchPoliceIncidentsForMap } from "../../src/auth/api";
 import type { PoliceIncidentForMap } from "../../src/auth/types";
@@ -113,7 +113,7 @@ export default function PoliceHome() {
             </View>
           </View>
           <TouchableOpacity onPress={() => router.push("/(police)/profile")} style={styles.avatarBtn}>
-            <Ionicons name="person-circle" size={34} color={colors.accent} />
+            <Icon name="person-circle" size={34} color={colors.accent} />
           </TouchableOpacity>
         </View>
 
@@ -145,7 +145,7 @@ export default function PoliceHome() {
                 <Text style={[styles.sosSub, { color: isDark ? "#FCA5A5" : "#BE123C" }]}>Tap to view emergency requests</Text>
               </View>
             </View>
-            <Ionicons name="chevron-forward" size={18} color={isDark ? "#F87171" : "#991B1B"} />
+            <Icon name="chevron-forward" size={18} color={isDark ? "#F87171" : "#991B1B"} />
           </TouchableOpacity>
         </Animated.View>
 
@@ -183,7 +183,7 @@ export default function PoliceHome() {
               >
                 <View style={[styles.alertStrip, { backgroundColor: levelColors[level] }]} />
                 <View style={[styles.alertIcon, { backgroundColor: levelColors[level] + "20" }]}>
-                  <Ionicons name={icon} size={16} color={levelColors[level]} />
+                  <Icon name={icon} size={16} color={levelColors[level]} />
                 </View>
                 <View style={styles.alertBody}>
                   <Text style={[styles.alertTitle, { color: colors.text }]} numberOfLines={1}>
@@ -197,7 +197,7 @@ export default function PoliceHome() {
                   <Text style={[styles.alertTime, { color: colors.textTertiary }]}>{timeAgo(inc.createdAt)}</Text>
                   {conf && <Text style={[styles.alertConf, { color: conf.color }]}>{conf.label}</Text>}
                 </View>
-                <Ionicons name="chevron-forward" size={14} color={colors.borderStrong} />
+                <Icon name="chevron-forward" size={14} color={colors.borderStrong} />
               </TouchableOpacity>
             );
           })}
@@ -226,7 +226,7 @@ export default function PoliceHome() {
                 onPress={() => router.push({ pathname: "/(police)/incident-report", params: { id: inc.id } })}
               >
                 <View style={[styles.nearbyIcon, { backgroundColor: levelColors[level] + "18" }]}>
-                  <Ionicons name={icon} size={15} color={levelColors[level]} />
+                  <Icon name={icon} size={15} color={levelColors[level]} />
                 </View>
                 <View style={styles.nearbyBody}>
                   <Text style={[styles.nearbyTitle, { color: colors.text }]} numberOfLines={1}>
@@ -237,7 +237,7 @@ export default function PoliceHome() {
                   </Text>
                 </View>
                 <View style={[styles.nearbyDot, { backgroundColor: levelColors[level] }]} />
-                <Ionicons name="chevron-forward" size={14} color={colors.borderStrong} />
+                <Icon name="chevron-forward" size={14} color={colors.borderStrong} />
               </TouchableOpacity>
             );
           })}

@@ -8,7 +8,7 @@ import {
   Vibration,
   View,
 } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import { Icon } from "../common/Icon";
 
 interface PinKeypadProps {
   visible: boolean;
@@ -114,7 +114,7 @@ export function PinKeypad({
             </View>
             {onCancel ? (
               <TouchableOpacity style={styles.cancelBtn} onPress={onCancel} disabled={loading}>
-                <Ionicons name="close" size={20} color="#94A3B8" />
+                <Icon name="close" size={20} color="#94A3B8" />
               </TouchableOpacity>
             ) : null}
           </View>
@@ -163,7 +163,7 @@ export function PinKeypad({
                     activeOpacity={0.6}
                   >
                     {key === "⌫" ? (
-                      <Ionicons name="backspace-outline" size={24} color="#CBD5E1" />
+                      <Icon name="backspace-outline" size={24} color="#CBD5E1" />
                     ) : (
                       <Text style={styles.keyText}>{key}</Text>
                     )}

@@ -8,7 +8,7 @@ import {
   View } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { useRouter } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
+import { Icon } from "../../src/components/common/Icon";
 import { CitizenShell } from "../../src/components/citizen/CitizenShell";
 import { useAuth } from "../../src/auth/AuthContext";
 import { Skeleton } from "../../src/components/common/Skeleton";
@@ -83,7 +83,7 @@ export default function CitizenHome() {
                 <Text style={[styles.sosBannerSub, { color: isDark ? "#FCA5A5" : "#991B1B" }]}>Share live location with responders</Text>
               </View>
             </View>
-            <Ionicons name="chevron-forward" size={18} color={isDark ? "#F87171" : "#991B1B"} />
+            <Icon name="chevron-forward" size={18} color={isDark ? "#F87171" : "#991B1B"} />
           </Animated.View>
         </TouchableOpacity>
 
@@ -103,7 +103,7 @@ export default function CitizenHome() {
 
         {error ? (
           <View style={[styles.errorBox, { backgroundColor: colors.dangerBg }]}>
-            <Ionicons name="alert-circle" size={16} color={colors.danger} />
+            <Icon name="alert-circle" size={16} color={colors.danger} />
             <Text style={[styles.errorText, { color: colors.danger }]}>{error}</Text>
             <TouchableOpacity onPress={refresh}>
               <Text style={[styles.link, { color: colors.accent }]}>Retry</Text>
@@ -122,7 +122,7 @@ export default function CitizenHome() {
                 { label: "Verified", value: stats.verified, icon: "shield-checkmark-outline", color: "#0891B2" },
               ].map(({ label, value, icon, color }) => (
                 <Animated.View key={label} style={[styles.statCard, { backgroundColor: animSurface, borderColor: animBorder }]}>
-                  <Ionicons name={icon as any} size={18} color={color} style={{ marginBottom: 6 }} />
+                  <Icon name={icon as any} size={18} color={color} style={{ marginBottom: 6 }} />
                   <Text style={[styles.statValue, { color: colors.text }]}>{value}</Text>
                   <Text style={[styles.statLabel, { color: colors.textTertiary }]}>{label}</Text>
                 </Animated.View>
@@ -139,7 +139,7 @@ export default function CitizenHome() {
 
             {latest.length === 0 ? (
               <View style={styles.emptyState}>
-                <Ionicons name="document-text-outline" size={36} color={colors.borderStrong} />
+                <Icon name="document-text-outline" size={36} color={colors.borderStrong} />
                 <Text style={[styles.emptyText, { color: colors.textTertiary }]}>No reports yet. Tap + to create your first.</Text>
               </View>
             ) : (
@@ -178,7 +178,7 @@ export default function CitizenHome() {
                           </Text>
                         </View>
                       </View>
-                      <Ionicons name="chevron-forward" size={14} color={colors.borderStrong} />
+                      <Icon name="chevron-forward" size={14} color={colors.borderStrong} />
                     </TouchableOpacity>
                   );
                 })}

@@ -10,7 +10,7 @@ import {
   View } from "react-native";
 import { CrimeBookLoader } from "../../../src/components/common/CrimeBookLoader";
 import { LoadingState } from "../../../src/components/common/LoadingState";
-import { Ionicons } from "@expo/vector-icons";
+import { Icon } from "../common/Icon";
 import {
   addSosTrustedContact,
   fetchSosTrustedContacts,
@@ -90,7 +90,7 @@ export function SosTrustedContactsSection() {
   return (
     <View style={styles.card}>
       <View style={styles.headerRow}>
-        <Ionicons name="people-outline" size={20} color="#2563EB" />
+        <Icon name="people-outline" size={20} color="#2563EB" />
         <Text style={styles.title}>Family & Friends Alerts</Text>
       </View>
       <Text style={styles.body}>
@@ -168,7 +168,7 @@ export function SosTrustedContactsSection() {
                 {removingId === contact.id ? (
                   <CrimeBookLoader size="small" ballColor="#B91C1C" />
                 ) : (
-                  <Ionicons name="trash-outline" size={18} color="#B91C1C" />
+                  <Icon name="trash-outline" size={18} color="#B91C1C" />
                 )}
               </TouchableOpacity>
             </View>

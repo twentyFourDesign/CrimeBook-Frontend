@@ -8,6 +8,7 @@ import { StatusBar } from "expo-status-bar";
 import { useAuth } from "../../src/auth/AuthContext";
 import { setOnboardingIntent } from "../../src/auth/api";
 import type { OnboardingIntent } from "../../src/auth/types";
+import { Icon, type IconName } from "../../src/components/common/Icon";
 
 const roles = [
   {
@@ -15,7 +16,7 @@ const roles = [
     intent: "STANDARD_CITIZEN" as OnboardingIntent,
     title: "Citizen",
     subtitle: "Standard user",
-    icon: "👤",
+    icon: "person" as IconName,
     perks: ["Report crimes", "View activity", "Receive safety alerts"],
     badge: null },
   {
@@ -23,7 +24,7 @@ const roles = [
     intent: "VERIFIED_COMMUNITY" as OnboardingIntent,
     title: "Verified citizen",
     subtitle: "Community leader",
-    icon: "✅",
+    icon: "checkmark-circle" as IconName,
     perks: ["Validate incident reports", "Neighbourhood alerts", "Moderate community activity"],
     badge: { label: "Requires ID verification", color: "#F59E0B" } },
   {
@@ -31,7 +32,7 @@ const roles = [
     intent: "POLICE" as OnboardingIntent,
     title: "Police officer",
     subtitle: "Law enforcement",
-    icon: "🛡️",
+    icon: "shield" as IconName,
     perks: ["Respond to incidents", "View live reports", "Case management"],
     badge: { label: "Requires admin approval", color: "#10B981" } },
 ];
@@ -98,13 +99,13 @@ export default function ChooseRole() {
         >
           <View style={styles.cardHeader}>
             <View style={styles.iconCircle}>
-              <Text style={styles.icon}>{role.icon}</Text>
+              <Icon name={role.icon} size={20} color="#2563EB" />
             </View>
             <View style={styles.cardTitleBlock}>
               <Text style={styles.roleTitle}>{role.title}</Text>
               <Text style={styles.roleSubtitle}>{role.subtitle}</Text>
             </View>
-            {selected === role.id && <Text style={styles.checkmark}>✓</Text>}
+            {selected === role.id && <Icon name="checkmark" size={20} color="#2563EB" />}
           </View>
 
           {role.perks.map((perk, i) => (
@@ -137,11 +138,9 @@ const styles = StyleSheet.create({
   selectedCard: { borderColor: "#2563EB", backgroundColor: "#EFF6FF" },
   cardHeader: { flexDirection: "row", alignItems: "center", marginBottom: 10, gap: 10 },
   iconCircle: { width: 36, height: 36, borderRadius: 18, backgroundColor: "#E0EAFF", justifyContent: "center", alignItems: "center" },
-  icon: { fontSize: 18 },
   cardTitleBlock: { flex: 1 },
   roleTitle: { fontSize: 15, fontWeight: "700", color: "#111" },
   roleSubtitle: { fontSize: 12, color: "#888" },
-  checkmark: { fontSize: 18, color: "#2563EB", fontWeight: "700" },
   perk: { fontSize: 13, color: "#444", lineHeight: 22 },
   badge: { marginTop: 10, borderWidth: 1, borderRadius: 6, paddingHorizontal: 8, paddingVertical: 3, alignSelf: "flex-start" },
   badgeText: { fontSize: 11, fontWeight: "600" },

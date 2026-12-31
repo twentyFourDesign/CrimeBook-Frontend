@@ -13,7 +13,7 @@ import {
   Platform,
 } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from "../../src/components/common/Icon";
 
 const { width: SCREEN_W, height: SCREEN_H } = Dimensions.get('window');
 
@@ -158,7 +158,7 @@ function OnboardingSlide({
               { backgroundColor: slide.glowColor },
             ]}
           />
-          <Ionicons name={slide.icon} size={72} color={slide.accentColor} />
+          <Icon name={slide.icon} size={72} color={slide.accentColor} />
         </Animated.View>
       </View>
 
@@ -212,7 +212,7 @@ function OnboardingSlide({
             key={i}
             style={[styles.statPill, { borderColor: slide.accentColor + '15' }]}
           >
-            <Ionicons name={stat.icon as any} size={14} color={slide.accentColor} />
+            <Icon name={stat.icon as any} size={14} color={slide.accentColor} />
             <Text style={[styles.statLabel, { color: slide.accentColor }]}>{stat.label}</Text>
           </View>
         ))}
@@ -357,7 +357,7 @@ export default function OnboardingScreen() {
               {isLast ? 'Get Started' : 'Continue'}
             </Text>
             <View style={styles.ctaIconWrapper}>
-              <Ionicons
+              <Icon
                 name={isLast ? 'checkmark-circle' : 'arrow-forward'}
                 size={20}
                 color="#FFFFFF"

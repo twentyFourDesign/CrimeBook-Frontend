@@ -15,6 +15,7 @@ import { useState } from "react";
 import { uploadCrimeMediaFile, submitPoliceApplication } from "../../../src/auth/api";
 import { useAuth } from "../../../src/auth/AuthContext";
 import { ScreenBackButton } from "../../../src/components/common/ScreenBackButton";
+import { Icon } from "../../../src/components/common/Icon";
 
 export default function PoliceStep1() {
   const router = useRouter();
@@ -124,7 +125,10 @@ export default function PoliceStep1() {
           {uploading ? (
             <CrimeBookLoader size="medium" />
           ) : (
-            <Text style={styles.uploadText}>{idDocumentUrl ? "Document attached ✓" : "Upload image"}</Text>
+            <Text style={styles.uploadText}>
+              {idDocumentUrl ? "Document attached " : "Upload image"}
+              {idDocumentUrl ? <Icon name="checkmark" size={14} /> : null}
+            </Text>
           )}
         </TouchableOpacity>
 

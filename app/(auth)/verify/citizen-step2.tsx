@@ -11,6 +11,7 @@ import { useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { ScreenBackButton } from "../../../src/components/common/ScreenBackButton";
 import { useVerificationDraft } from "../../../src/verification/VerificationDraftContext";
+import { Icon } from "../../../src/components/common/Icon";
 
 export default function CitizenStep2() {
   const router = useRouter();
@@ -43,7 +44,7 @@ export default function CitizenStep2() {
         </View>
 
         <View style={styles.infoBanner}>
-          <Text style={styles.infoIcon}>🔒</Text>
+          <Icon name="lock-closed" size={16} color="#2563EB" />
           <Text style={styles.infoText}>
             Confirm your residential address to establish your community zone.
           </Text>
@@ -121,7 +122,6 @@ const styles = StyleSheet.create({
     marginBottom: 24,
     alignItems: "flex-start",
   },
-  infoIcon: { fontSize: 14 },
   infoText: { flex: 1, fontSize: 12, color: "#555", lineHeight: 18 },
   sectionTitle: { fontSize: 18, fontWeight: "700", color: "#111", marginBottom: 6 },
   sectionDesc: { fontSize: 13, color: "#666", lineHeight: 20, marginBottom: 16 },

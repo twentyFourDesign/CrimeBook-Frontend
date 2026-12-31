@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import { Icon } from "../common/Icon";
 
 type Props = {
   label?: string;
@@ -17,7 +17,7 @@ export function ReportContinueButton({ label = "Continue", onPress, disabled }: 
     >
       <View style={styles.row}>
         <Text style={styles.buttonText}>{label}</Text>
-        <Ionicons name="chevron-forward" size={18} color="#fff" />
+        <Icon name="chevron-forward" size={18} color="#fff" />
       </View>
     </Pressable>
   );

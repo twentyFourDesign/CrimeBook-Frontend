@@ -8,7 +8,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import { Icon } from "../../src/components/common/Icon";
 import { useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { CitizenShell } from "../../src/components/citizen/CitizenShell";
@@ -115,7 +115,7 @@ export default function CommunityHub() {
             <View style={styles.titleRow}>
               <Text style={styles.title}>Community</Text>
               <View style={styles.verifiedBadge}>
-                <Text style={styles.verifiedText}>✓ Verified</Text>
+                <Text style={styles.verifiedText}><Icon name="checkmark" size={11} /> Verified</Text>
               </View>
             </View>
             <Text style={styles.subtitle}>Your neighborhood safety hub</Text>
@@ -129,7 +129,7 @@ export default function CommunityHub() {
             router.push("/(citizen)/report-step1");
           }}
         >
-          <Ionicons name="megaphone" size={18} color="#fff" />
+          <Icon name="megaphone" size={18} color="#fff" />
           <Text style={styles.newAlertTextFull}>Report Incident</Text>
         </TouchableOpacity>
 
@@ -143,7 +143,7 @@ export default function CommunityHub() {
               onPress={() => router.push(tile.route)}
             >
               <View style={[styles.tileIconWrap, { backgroundColor: tile.color }]}>
-                <Ionicons name={tile.icon} size={28} color="#fff" />
+                <Icon name={tile.icon} size={28} color="#fff" />
               </View>
               <Text style={styles.tileTitle}>{tile.title}</Text>
               <Text style={styles.tileSubtitle} numberOfLines={2}>
@@ -157,7 +157,7 @@ export default function CommunityHub() {
                 </View>
               )}
               <View style={styles.tileArrow}>
-                <Ionicons name="arrow-forward" size={16} color={tile.color} />
+                <Icon name="arrow-forward" size={16} color={tile.color} />
               </View>
             </TouchableOpacity>
           ))}
@@ -169,7 +169,7 @@ export default function CommunityHub() {
           activeOpacity={0.85}
         >
           <View style={styles.archiveIcon}>
-            <Ionicons name="library-outline" size={22} color="#0F766E" />
+            <Icon name="library-outline" size={22} color="#0F766E" />
           </View>
           <View style={styles.archiveTextWrap}>
             <Text style={styles.archiveTitle}>Historical Crime Archive</Text>
@@ -177,7 +177,7 @@ export default function CommunityHub() {
               Past incidents, each with links to its sources
             </Text>
           </View>
-          <Ionicons name="chevron-forward" size={20} color="#0F766E" />
+          <Icon name="chevron-forward" size={20} color="#0F766E" />
         </TouchableOpacity>
 
         {pilotOpen && (
@@ -187,13 +187,13 @@ export default function CommunityHub() {
             activeOpacity={0.85}
           >
             <View style={styles.archiveIcon}>
-              <Ionicons name="document-text-outline" size={22} color="#0F766E" />
+              <Icon name="document-text-outline" size={22} color="#0F766E" />
             </View>
             <View style={styles.archiveTextWrap}>
               <Text style={styles.archiveTitle}>Research reporting pilot</Text>
               <Text style={styles.archiveSubtitle}>Report an incident anonymously for a study</Text>
             </View>
-            <Ionicons name="chevron-forward" size={20} color="#0F766E" />
+            <Icon name="chevron-forward" size={20} color="#0F766E" />
           </TouchableOpacity>
         )}
       </ScrollView>

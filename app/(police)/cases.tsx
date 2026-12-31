@@ -29,7 +29,7 @@ const statusConfig: Record<
   CLOSED: { label: "Closed", color: "#16A34A", bg: "#DCFCE7" },
   COLD_CASE: { label: "Cold Case", color: "#6B7280", bg: "#E5E7EB" } };
 
-import { Ionicons } from "@expo/vector-icons";
+import { Icon } from "../../src/components/common/Icon";
 
 export default function PoliceCasesScreen() {
   const router = useRouter();
@@ -71,7 +71,7 @@ export default function PoliceCasesScreen() {
           <View style={styles.header}>
             <View style={styles.headerContent}>
               <View style={[styles.headerIcon, { backgroundColor: colors.accentSoft, borderColor: colors.accentMuted }]}>
-                <Ionicons name="briefcase" size={24} color={colors.accent} />
+                <Icon name="briefcase" size={24} color={colors.accent} />
               </View>
               <View>
                 <Text style={[styles.heading, { color: colors.text }]}>Case Management</Text>
@@ -81,7 +81,7 @@ export default function PoliceCasesScreen() {
               </View>
             </View>
             <TouchableOpacity onPress={refresh} style={[styles.refreshIconBtn, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-              <Ionicons name="refresh" size={20} color={colors.textSecondary} />
+              <Icon name="refresh" size={20} color={colors.textSecondary} />
             </TouchableOpacity>
           </View>
 
@@ -94,7 +94,7 @@ export default function PoliceCasesScreen() {
 
           {error && !loading && (
             <View style={styles.errorBox}>
-              <Ionicons name="alert-circle" size={20} color="#DC2626" />
+              <Icon name="alert-circle" size={20} color="#DC2626" />
               <Text style={styles.errorText}>{error}</Text>
             </View>
           )}
@@ -137,11 +137,11 @@ export default function PoliceCasesScreen() {
 
                 <View style={styles.cardMeta}>
                   <View style={styles.metaRow}>
-                    <Ionicons name="location-outline" size={14} color="#64748B" />
+                    <Icon name="location-outline" size={14} color="#64748B" />
                     <Text style={styles.metaText} numberOfLines={1}>{loc}</Text>
                   </View>
                   <View style={styles.metaRow}>
-                    <Ionicons name="calendar-outline" size={14} color="#64748B" />
+                    <Icon name="calendar-outline" size={14} color="#64748B" />
                     <Text style={styles.metaText}>
                       {new Date(c.createdAt).toLocaleDateString()} at {new Date(c.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                     </Text>
@@ -150,7 +150,7 @@ export default function PoliceCasesScreen() {
 
                 <View style={[styles.cardFooter, { borderTopColor: colors.border }]}>
                   <View style={styles.priorityBox}>
-                    <Ionicons name="shield" size={12} color="#475569" />
+                    <Icon name="shield" size={12} color="#475569" />
                     <Text style={styles.priorityText}>
                       {c.report.crimeCategory === "OTHER" && c.report.otherCrimeType 
                         ? c.report.otherCrimeType 
@@ -159,7 +159,7 @@ export default function PoliceCasesScreen() {
                   </View>
                   <View style={styles.viewBtn}>
                     <Text style={styles.viewBtnText}>View Details</Text>
-                    <Ionicons name="arrow-forward" size={14} color="#1D4ED8" />
+                    <Icon name="arrow-forward" size={14} color="#1D4ED8" />
                   </View>
                 </View>
               </TouchableOpacity>

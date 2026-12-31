@@ -1,6 +1,6 @@
 import React from "react";
 import { View, Text, StyleSheet, Platform } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import { FlagLabel } from "./FlagLabel";
 
 export interface ForensicSignal {
   label: string;
@@ -45,7 +45,7 @@ export function ForensicBreakdown({ analysis }: { analysis: ForensicAnalysis }) 
       <View style={styles.flagsContainer}>
         {analysis.allFlags.map((flag, idx) => (
           <View key={idx} style={styles.flagPill}>
-            <Text style={styles.flagText}>{flag}</Text>
+            <FlagLabel flag={flag} style={styles.flagText} />
           </View>
         ))}
       </View>

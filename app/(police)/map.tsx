@@ -3,13 +3,12 @@ import { RefreshControl, StyleSheet, Text, TouchableOpacity, View, Platform, Dim
 import { CrimeBookLoader } from "../../src/components/common/CrimeBookLoader";
 import { LoadingState } from "../../src/components/common/LoadingState";
 import { StatusBar } from "expo-status-bar";
-import { Ionicons } from "@expo/vector-icons";
+import { Icon } from "../../src/components/common/Icon";
 import MapView, { Heatmap, Marker, PROVIDER_GOOGLE, Callout } from "react-native-maps";
 import { PoliceShell } from "../../src/components/police/PoliceShell";
 import { fetchPoliceIncidentsForMap } from "../../src/auth/api";
 import { useAppDataCache } from "../../src/cache/AppDataCacheContext";
 import { useRouter } from "expo-router";
-import { Feather } from "@expo/vector-icons";
 
 const { width, height } = Dimensions.get('window');
 
@@ -150,7 +149,7 @@ export default function PoliceMapScreen() {
           <View style={styles.headerGlass}>
             <View style={styles.headerLeft}>
               <View style={styles.iconBox}>
-                <Ionicons name="map" size={20} color="#1D4ED8" />
+                <Icon name="map" size={20} color="#1D4ED8" />
               </View>
               <View>
                 <Text style={styles.headerTitle}>Operational Heatmap</Text>
@@ -167,7 +166,7 @@ export default function PoliceMapScreen() {
               style={styles.refreshBtn}
               activeOpacity={0.7}
             >
-              <Feather name="filter" size={20} color={showFilters ? "#1D4ED8" : "#64748B"} />
+              <Icon name="filter" size={20} color={showFilters ? "#1D4ED8" : "#64748B"} />
             </TouchableOpacity>
           </View>
 
@@ -239,7 +238,7 @@ export default function PoliceMapScreen() {
 
         {error ? (
           <View style={styles.errorOverlay}>
-            <Ionicons name="alert-circle" size={20} color="#DC2626" />
+            <Icon name="alert-circle" size={20} color="#DC2626" />
             <Text style={styles.errorText}>{error}</Text>
           </View>
         ) : null}

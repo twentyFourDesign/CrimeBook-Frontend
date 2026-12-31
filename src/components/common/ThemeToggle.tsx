@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from "react";
 import { Animated, Pressable, StyleSheet, View } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import { Icon } from "./Icon";
 import { useTheme } from "../../theme/ThemeContext";
 
 /**
@@ -34,15 +34,15 @@ export function ThemeToggle() {
       <Animated.View style={[styles.track, { backgroundColor: trackBg }]}>
         {/* Sun icon (light) */}
         <View style={styles.iconLeft}>
-          <Ionicons name="sunny" size={11} color={isDark ? "#484F58" : "#F59E0B"} />
+          <Icon name="sunny" size={11} color={isDark ? "#484F58" : "#F59E0B"} />
         </View>
         {/* Moon icon (dark) */}
         <View style={styles.iconRight}>
-          <Ionicons name="moon" size={11} color={isDark ? "#58A6FF" : "#CBD5E1"} />
+          <Icon name="moon" size={11} color={isDark ? "#58A6FF" : "#CBD5E1"} />
         </View>
         {/* Thumb */}
         <Animated.View style={[styles.thumb, { transform: [{ translateX: thumbX }] }]}>
-          <Ionicons name={isDark ? "moon" : "sunny"} size={12} color={isDark ? "#58A6FF" : "#F59E0B"} />
+          <Icon name={isDark ? "moon" : "sunny"} size={12} color={isDark ? "#58A6FF" : "#F59E0B"} />
         </Animated.View>
       </Animated.View>
     </Pressable>

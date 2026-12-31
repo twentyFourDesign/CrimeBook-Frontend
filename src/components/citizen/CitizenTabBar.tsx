@@ -2,7 +2,7 @@ import React from "react";
 import { Animated, Text, StyleSheet, Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { router, useSegments } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
+import { Icon, type IconName } from "../common/Icon";
 import { useReportDraft } from "../../report/ReportDraftContext";
 import { useTheme } from "../../theme/ThemeContext";
 
@@ -68,12 +68,12 @@ export function CitizenTabBar() {
 
       <View style={styles.fabOverlay} pointerEvents="box-none">
         <Pressable
-          style={[styles.fab, { backgroundColor: colors.accent, shadowColor: colors.accent }, fabActive && styles.fabActive]}
+          style={[styles.fab, { backgroundColor: colors.tabActive, shadowColor: colors.tabActive }, fabActive && styles.fabActive]}
           onPress={goNewReport}
           accessibilityRole="button"
           accessibilityLabel="New report"
         >
-          <Ionicons name="add" size={30} color="#fff" />
+          <Icon name="add" size={30} color="#fff" />
         </Pressable>
       </View>
     </Animated.View>
@@ -84,8 +84,8 @@ function TabItem({
   label, icon, iconFocused, active, onPress, colors,
 }: {
   label: string;
-  icon: React.ComponentProps<typeof Ionicons>["name"];
-  iconFocused: React.ComponentProps<typeof Ionicons>["name"];
+  icon: IconName;
+  iconFocused: IconName;
   active: boolean;
   onPress: () => void;
   colors: ReturnType<typeof useTheme>["colors"];
@@ -93,7 +93,7 @@ function TabItem({
   const color = active ? colors.tabActive : colors.tabInactive;
   return (
     <Pressable style={styles.tab} onPress={onPress} accessibilityRole="button" accessibilityLabel={label}>
-      <Ionicons name={active ? iconFocused : icon} size={22} color={color} />
+      <Icon name={active ? iconFocused : icon} size={22} color={color} />
       <Text style={[styles.label, { color }]}>{label}</Text>
     </Pressable>
   );

@@ -9,7 +9,7 @@ import {
 import { CrimeBookLoader } from "../../../src/components/common/CrimeBookLoader";
 import { LoadingState } from "../../../src/components/common/LoadingState";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
+import { Icon } from "../../../src/components/common/Icon";
 import { StatusBar } from "expo-status-bar";
 import { PoliceShell } from "../../../src/components/police/PoliceShell";
 import { fetchPoliceActiveSos } from "../../../src/auth/api";
@@ -56,7 +56,7 @@ export default function PoliceSosAlertDetailsScreen() {
       <View style={styles.screen}>
         <View style={styles.header}>
           <TouchableOpacity style={styles.backBtn} onPress={() => router.back()}>
-            <Ionicons name="arrow-back" size={22} color="#fff" />
+            <Icon name="arrow-back" size={22} color="#fff" />
           </TouchableOpacity>
           <Text style={styles.headerTitle}>SOS Alert Details</Text>
           <View style={{ width: 40 }} />
@@ -138,7 +138,7 @@ export default function PoliceSosAlertDetailsScreen() {
                 ).catch(() => null)
               }
             >
-              <Ionicons name="navigate" size={18} color="#fff" />
+              <Icon name="navigate" size={18} color="#fff" />
               <Text style={styles.mapBtnText}>Open in Google Maps</Text>
             </TouchableOpacity>
           </ScrollView>
