@@ -1,24 +1,24 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  ScrollView,
-  RefreshControl,
-  Alert } from "react-native";
+import { View, TouchableOpacity, ScrollView, RefreshControl, Alert } from "react-native";
+import { Text } from "../../src/components/common/Text";
 import { CrimeBookLoader } from "../../src/components/common/CrimeBookLoader";
-import { LoadingState } from "../../src/components/common/LoadingState";
 import { Icon } from "../../src/components/common/Icon";
 import { useRouter } from "expo-router";
 import { CitizenShell } from "../../src/components/citizen/CitizenShell";
 import { fetchMyInvites, respondToGroupInvite } from "../../src/auth/api";
 import type { GroupInvite } from "../../src/auth/types";
 import { Skeleton } from "../../src/components/common/Skeleton";
+import { ScreenTitle } from "../../src/components/common/ScreenTitle";
+import { sentenceCase, shortDate } from "../../src/constants/labels";
+import { themed } from "../../src/theme/themed";
+import { useTheme } from "../../src/theme/ThemeContext";
+import { HEADING_FONT } from "../../src/theme/fonts";
 
 export default function InvitesScreen() {
+  const styles = useStyles();
+  const { colors: ui } = useTheme();
   const router = useRouter();
   const [invites, setInvites] = useState<GroupInvite[]>([]);
   const [loading, setLoading] = useState(true);
@@ -71,15 +71,9 @@ export default function InvitesScreen() {
         contentContainerStyle={styles.container}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => load("refresh")} />}
       >
-        <View style={styles.header}>
-          <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
-            <Icon name="arrow-back" size={24} color="#1E293B" />
-          </TouchableOpacity>
-          <Text style={styles.title}>Group Invites</Text>
-        </View>
+        <ScreenTitle title="Group invites" back="/(citizen)/profile" />
 
-        <Text style={styles.sectionTitle}>Pending Requests</Text>
-        {loading && !refreshing ? (
+                {loading && !refreshing ? (
           [1, 2].map((i) => (
             <View key={i} style={styles.inviteCard}>
               <View style={styles.inviteInfo}>
@@ -89,10 +83,7 @@ export default function InvitesScreen() {
             </View>
           ))
         ) : pendingInvites.length === 0 ? (
-          <View style={styles.emptyCard}>
-            <Icon name="mail-open-outline" size={40} color="#94A3B8" />
-            <Text style={styles.emptyText}>No pending invites at the moment.</Text>
-          </View>
+          <Text style={styles.emptyText}>You have no invites right now.</Text>
         ) : (
           pendingInvites.map((inv) => (
             <View key={inv.id} style={styles.inviteCard}>
@@ -102,7 +93,7 @@ export default function InvitesScreen() {
               </View>
               <View style={styles.inviteActions}>
                 {respondingId === inv.id ? (
-                  <CrimeBookLoader size="small" ballColor="#095497" />
+                  <CrimeBookLoader size="small" ballColor={ui.accent} />
                 ) : (
                   <>
                     <TouchableOpacity
@@ -126,19 +117,19 @@ export default function InvitesScreen() {
 
         {historyInvites.length > 0 && (
           <>
-            <Text style={[styles.sectionTitle, { marginTop: 32 }]}>Invite History</Text>
+            <Text style={[styles.sectionTitle]}>Earlier invites</Text>
             {historyInvites.map((inv) => (
-              <View key={inv.id} style={[styles.inviteCard, { opacity: 0.7 }]}>
+              <View key={inv.id} style={[styles.inviteCard]}>
                 <View style={styles.inviteInfo}>
                   <Text style={styles.inviteGroupName}>{inv.group.name}</Text>
                   <Text style={styles.inviteStatus}>
-                    Status: {inv.status} · {new Date(inv.updatedAt).toLocaleDateString()}
+                    {sentenceCase(inv.status)}, {shortDate(inv.updatedAt)}
                   </Text>
                 </View>
                 <Icon
                   name={inv.status === "ACCEPTED" ? "checkmark-circle" : "close-circle"}
                   size={24}
-                  color={inv.status === "ACCEPTED" ? "#16A34A" : "#B91C1C"}
+                  color={inv.status === "ACCEPTED" ? ui.success : ui.danger}
                 />
               </View>
             ))}
@@ -149,55 +140,17 @@ export default function InvitesScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: { padding: 20, paddingBottom: 100 },
-  header: { flexDirection: "row", alignItems: "center", marginBottom: 28, gap: 12 },
-  backBtn: { padding: 4 },
-  title: { fontSize: 24, fontWeight: "700", color: "#1E293B" },
-  sectionTitle: { fontSize: 16, fontWeight: "700", color: "#1E293B", marginBottom: 16 },
-  inviteCard: {
-    backgroundColor: "#fff",
-    borderRadius: 16,
-    padding: 16,
-    marginBottom: 12,
-    borderWidth: 1,
-    borderColor: "#E2E8F0",
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    shadowColor: "#000",
-    shadowOpacity: 0.02,
-    shadowRadius: 10,
-    elevation: 2 },
-  inviteInfo: { flex: 1, marginRight: 16 },
-  inviteGroupName: { fontSize: 16, fontWeight: "700", color: "#1E293B" },
-  inviteMeta: { fontSize: 13, color: "#64748B", marginTop: 2 },
-  inviteStatus: { fontSize: 12, color: "#94A3B8", marginTop: 2 },
-  inviteActions: { flexDirection: "row", gap: 10, alignItems: "center" },
-  declineBtn: {
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 8,
-    backgroundColor: "#F1F5F9" },
-  declineText: { fontSize: 13, fontWeight: "600", color: "#475569" },
-  acceptBtn: {
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 8,
-    backgroundColor: "#095497" },
-  acceptText: { fontSize: 13, fontWeight: "600", color: "#fff" },
-  emptyCard: {
-    padding: 40,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: "#F8FAFC",
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: "#F1F5F9",
-    borderStyle: "dashed" },
-  emptyText: {
-    marginTop: 12,
-    fontSize: 14,
-    color: "#64748B",
-    textAlign: "center",
-    lineHeight: 20 } });
+const useStyles = themed((ui) => ({
+  container: { paddingHorizontal: 20, paddingBottom: 32 },
+  sectionTitle: { fontSize: 26, lineHeight: 32, fontFamily: HEADING_FONT, color: ui.text, marginTop: 24, marginBottom: 14 },
+  inviteCard: { borderTopWidth: 1, borderTopColor: ui.border, paddingVertical: 16, flexDirection: "row", alignItems: "center", gap: 12 },
+  inviteInfo: { flex: 1 },
+  inviteGroupName: { fontSize: 18, lineHeight: 24, fontWeight: "700", color: ui.text },
+  inviteMeta: { fontSize: 16, color: ui.textSecondary },
+  inviteStatus: { fontSize: 16, color: ui.textSecondary },
+  inviteActions: { flexDirection: "row", gap: 4, alignItems: "center" },
+  declineBtn: { minHeight: 48, justifyContent: "center", paddingHorizontal: 16, backgroundColor: ui.surfaceFaint },
+  declineText: { fontSize: 17, fontWeight: "700", color: ui.text },
+  acceptBtn: { minHeight: 48, justifyContent: "center", paddingHorizontal: 16, backgroundColor: ui.fill },
+  acceptText: { fontSize: 17, fontWeight: "700", color: ui.onFill },
+  emptyText: { fontSize: 17, color: ui.textSecondary } }));

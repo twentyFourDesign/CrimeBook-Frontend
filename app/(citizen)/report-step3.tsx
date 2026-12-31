@@ -1,8 +1,10 @@
-import { View, Text, StyleSheet, TouchableOpacity, TextInput, ScrollView, Platform } from "react-native";
+import { View, StyleSheet, ScrollView } from "react-native";
+import { Slab } from "../../src/components/common/Slab";
+import { Text, TextInput } from "../../src/components/common/Text";
 import { CrimeBookLoader } from "../../src/components/common/CrimeBookLoader";
-import { LoadingState } from "../../src/components/common/LoadingState";
 import { useRouter } from "expo-router";
 import { useState } from "react";
+import { MAP_DARK, MAP_LIGHT } from "../../src/theme/mapStyle";
 import { StatusBar } from "expo-status-bar";
 import { Icon } from "../../src/components/common/Icon";
 import * as Location from "expo-location";
@@ -13,8 +15,12 @@ import { ReportScreenHeader } from "../../src/components/report/ReportScreenHead
 import { ReportContinueButton } from "../../src/components/report/ReportContinueButton";
 import { ReportFooter } from "../../src/components/report/ReportFooter";
 import { useReportScreenLayout } from "../../src/report/reportScreenLayout";
+import { themed } from "../../src/theme/themed";
+import { useTheme } from "../../src/theme/ThemeContext";
 
 export default function ReportStep3() {
+  const styles = useStyles();
+  const { colors: ui, isDark } = useTheme();
   const router = useRouter();
   const layout = useReportScreenLayout();
   const { draft, updateDraft } = useReportDraft();
@@ -54,33 +60,33 @@ export default function ReportStep3() {
 
   return (
     <View style={styles.wrapper}>
-      <StatusBar style="dark" />
+      <StatusBar style="auto" />
       <ScrollView
         contentContainerStyle={layout.scrollContentStyle}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
-        <ReportScreenHeader step={3} />
+        <ReportScreenHeader step={3} title="Where was it?" />
 
         <ReportProgress currentStep={3} />
-
-        <Text style={styles.sectionTitle}>Incident Location</Text>
-        <Text style={styles.sectionDesc}>Describe where the incident occurred or use your current GPS location</Text>
 
         <Text style={styles.fieldLabel}>Address or area</Text>
         <TextInput
           style={styles.input}
-          placeholder="e.g. Main St & 5th Ave"
-          placeholderTextColor="#BBB"
+          placeholder="Allen Avenue, Ikeja"
+          placeholderTextColor={ui.textTertiary}
           value={location}
           onChangeText={setLocation}
         />
 
         {error ? <Text style={styles.errorText}>{error}</Text> : null}
 
-        <TouchableOpacity
-          style={[styles.useCurrentBtn, gpsLoading && styles.useCurrentBtnDisabled]}
-          disabled={gpsLoading}
+        <Slab
+          label="Use where I am now"
+          icon="locate"
+          tone="quiet"
+          busy={gpsLoading}
+          style={{ marginBottom: 16 }}
           onPress={async () => {
             setError(null);
             setGpsLoading(true);
@@ -135,19 +141,11 @@ export default function ReportStep3() {
               setGpsLoading(false);
             }
           }}
-        >
-          {gpsLoading ? (
-            <CrimeBookLoader size="small" ballColor="#095497" />
-          ) : (
-            <View style={styles.useCurrentRow}>
-              <Icon name="navigate-outline" size={18} color="#095497" />
-              <Text style={styles.useCurrentText}>Use my current location</Text>
-            </View>
-          )}
-        </TouchableOpacity>
+        />
 
         <View style={styles.mapBox}>
           <MapView
+            customMapStyle={isDark ? MAP_DARK : MAP_LIGHT}
             provider={PROVIDER_GOOGLE}
             style={styles.map}
             region={region}
@@ -159,13 +157,13 @@ export default function ReportStep3() {
             }}
           />
           <View style={styles.mapPinContainer} pointerEvents="none">
-            <Icon name="location" size={32} color="#DC2626" />
+            <Icon name="location" size={44} color={isDark ? ui.onFill : ui.fill} />
           </View>
         </View>
 
         {gpsLat != null && gpsLng != null && (
           <Text style={styles.coordsText}>
-            Using coordinates: {gpsLat.toFixed(5)}, {gpsLng.toFixed(5)}
+            Pin at {gpsLat.toFixed(5)}, {gpsLng.toFixed(5)}
           </Text>
         )}
 
@@ -224,30 +222,11 @@ export default function ReportStep3() {
   );
 }
 
-const styles = StyleSheet.create({
-  wrapper: { flex: 1, backgroundColor: "#fff" },
-  sectionTitle: { fontSize: 18, fontWeight: "700", color: "#111", marginBottom: 4 },
-  sectionDesc: { fontSize: 13, color: "#888", marginBottom: 20 },
-  fieldLabel: { fontSize: 13, fontWeight: "600", color: "#333", marginBottom: 6 },
-  input: {
-    borderWidth: 1,
-    borderColor: "#E2E8F0",
-    borderRadius: 10,
-    paddingHorizontal: 14,
-    paddingVertical: 13,
-    fontSize: 14,
-    color: "#111",
-    marginBottom: 14,
-    backgroundColor: "#FAFAFA" },
-  mapBox: {
-    height: 180,
-    backgroundColor: "#E8F4E8",
-    borderRadius: 14,
-    justifyContent: "center",
-    alignItems: "center",
-    marginBottom: 24,
-    overflow: "hidden",
-    position: "relative" },
+const useStyles = themed((ui) => ({
+  wrapper: { flex: 1, backgroundColor: ui.bg },
+  fieldLabel: { fontSize: 17, fontWeight: "700", color: ui.text, marginBottom: 8 },
+  input: { backgroundColor: ui.surfaceFaint, borderBottomWidth: 2, borderBottomColor: ui.borderStrong, paddingHorizontal: 14, paddingVertical: 14, minHeight: 52, fontSize: 17, color: ui.text, marginBottom: 16 },
+  mapBox: { height: 300, marginHorizontal: -20, marginBottom: 12, backgroundColor: ui.surfaceFaint },
   map: {
     ...StyleSheet.absoluteFillObject },
   mapPinContainer: {
@@ -258,24 +237,8 @@ const styles = StyleSheet.create({
     bottom: 0,
     justifyContent: "center",
     alignItems: "center" },
-  errorText: { fontSize: 12, color: "#DC2626", marginBottom: 8 },
+  errorText: { fontSize: 16, lineHeight: 23, color: ui.danger, marginBottom: 12 },
   resolvingRow: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 12 },
-  resolvingText: { fontSize: 12, color: "#64748B" },
-  coordsText: {
-    fontSize: 12,
-    color: "#64748B",
-    marginBottom: 8,
-    fontFamily: Platform.select({ ios: "Menlo", android: "monospace" }) },
-  useCurrentBtn: {
-    alignSelf: "flex-start",
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: "#BFDBFE",
-    backgroundColor: "#EFF6FF",
-    marginBottom: 14 },
-  useCurrentBtnDisabled: {
-    opacity: 0.7 },
-  useCurrentRow: { flexDirection: "row", alignItems: "center", gap: 6 },
-  useCurrentText: { fontSize: 12, fontWeight: "600", color: "#095497" } });
+  resolvingText: { fontSize: 14, color: ui.textSecondary },
+  coordsText: { fontSize: 15, color: ui.textSecondary },
+ }));

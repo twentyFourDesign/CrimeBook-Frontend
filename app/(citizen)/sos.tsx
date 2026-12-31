@@ -1,33 +1,31 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import {
-  Alert,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View } from "react-native";
-import { CrimeBookLoader } from "../../src/components/common/CrimeBookLoader";
-import { LoadingState } from "../../src/components/common/LoadingState";
+import { Alert, ScrollView, TouchableOpacity, View, useWindowDimensions } from "react-native";
+import { Heading, Text } from "../../src/components/common/Text";
 import * as Location from "expo-location";
 import { StatusBar } from "expo-status-bar";
-import { Icon } from "../../src/components/common/Icon";
+import { Icon, type IconName } from "../../src/components/common/Icon";
 import { useRouter, useFocusEffect } from "expo-router";
 import { CitizenShell } from "../../src/components/citizen/CitizenShell";
 import { ScreenBackButton } from "../../src/components/common/ScreenBackButton";
-import { ReportFooter } from "../../src/components/report/ReportFooter";
 import {
   postSosLocation,
   startCitizenSos,
   cancelSosWithPin,
   checkSosPinsSet } from "../../src/auth/api";
 import { PinKeypad } from "../../src/components/sos/PinKeypad";
+import { Slab } from "../../src/components/common/Slab";
 import { sosAudioService } from "../../src/services/sosAudio";
+import { themed } from "../../src/theme/themed";
+import { useTheme } from "../../src/theme/ThemeContext";
 
 const PING_MS = 15000;
 
 type PendingIntent = "cancel" | "safe";
 
 export default function CitizenSosScreen() {
+  const styles = useStyles();
+  const { colors: ui, isDark } = useTheme();
+  const { height } = useWindowDimensions();
   const router = useRouter();
   const [perm, setPerm] = useState<Location.PermissionStatus | null>(null);
   const [sosId, setSosId] = useState<string | null>(null);
@@ -163,125 +161,72 @@ export default function CitizenSosScreen() {
   };
 
   // ── Render ─────────────────────────────────────────────────────────────────
+  const active = !!sosId;
+  const located = perm === Location.PermissionStatus.GRANTED;
+
   return (
     <CitizenShell>
-      <StatusBar style="dark" />
-      <ScrollView
-        contentContainerStyle={styles.container}
-        showsVerticalScrollIndicator={false}
-      >
-        <View style={styles.top}>
-          <ScreenBackButton fallbackHref="/(citizen)/home" />
-          <Text style={styles.title}>Emergency SOS</Text>
-        </View>
-
+      <StatusBar style={isDark ? "light" : "dark"} />
+      <ScrollView contentContainerStyle={styles.container}>
+        <ScreenBackButton fallbackHref="/(citizen)/home" />
+        <Heading size={34} style={active && { color: ui.danger }}>{active ? "SOS is live" : "Send help to me"}</Heading>
         <Text style={styles.body}>
-          Starts a live SOS with your location. Location updates are sent every{" "}
-          {PING_MS / 1000} seconds. Background audio is recorded in short clips
-          and securely stored. You can cancel anytime using your Safety PIN.
+          {active
+            ? "Your location and audio are being sent to emergency responders. Use your Safety PIN to end this session."
+            : `Your location updates every ${PING_MS / 1000} seconds, with short audio clips. End it any time with your Safety PIN.`}
         </Text>
 
-        {perm !== Location.PermissionStatus.GRANTED ? (
-          <Text style={styles.warn}>
-            Enable location access in system settings to use SOS.
-          </Text>
-        ) : null}
+        <Row
+          icon="location"
+          title={perm === null ? "Checking your location" : located ? "Location is on" : "Location is off"}
+          detail={perm === null || located ? undefined : "Turn on location access in your phone's settings to use SOS."}
+          warn={perm !== null && !located}
+        />
 
-        {/* PIN Status indicator */}
-        {pinsConfigured === false && !sosId && (
-          <View style={styles.pinWarning}>
-            <Icon name="lock-open-outline" size={18} color="#D97706" />
-            <View style={{ flex: 1 }}>
-              <Text style={styles.pinWarningText}>
-                SOS PINs not set up yet. Configure them in Settings before activating SOS.
-              </Text>
-              <TouchableOpacity
-                style={styles.settingsLink}
-                onPress={() => router.push("/(citizen)/sos-pins")}
-              >
-                <Text style={styles.settingsLinkText}>Open SOS Settings</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
+        <Row
+          icon={silent ? "mic-off" : "mic"}
+          title={silent ? "Silent mode is on" : "Silent mode is off"}
+          action={active ? undefined : silent ? "Turn off" : "Turn on"}
+          onPress={() => setSilent(!silent)}
+          disabled={busy}
+        />
+
+        {pinsConfigured === null || active ? null : (
+          <Row
+            icon={pinsConfigured ? "lock-closed" : "lock-open"}
+            title={pinsConfigured ? "Safety PIN is set" : "Set your Safety PIN first"}
+            detail={pinsConfigured ? undefined : "You need a Safety PIN and Duress Code before you can start an SOS."}
+            action={pinsConfigured ? "Manage" : "Set up"}
+            warn={!pinsConfigured}
+            onPress={() => router.push("/(citizen)/sos-pins")}
+          />
         )}
-
-        {pinsConfigured === true && !sosId && (
-          <View style={styles.pinReady}>
-            <Icon name="shield-checkmark-outline" size={16} color="#059669" />
-            <Text style={styles.pinReadyText}>Safety PIN & Duress Code configured</Text>
-            <TouchableOpacity onPress={() => router.push("/(citizen)/sos-pins")}>
-              <Text style={styles.pinManageText}>Manage</Text>
-            </TouchableOpacity>
-          </View>
-        )}
-
-        <TouchableOpacity
-            style={[styles.toggle, silent && styles.toggleOn]}
-            onPress={() => setSilent(!silent)}
-            disabled={!!sosId || busy}
-          >
-            <Icon
-              name={silent ? "mic-off" : "mic"}
-              size={16}
-              color={silent ? "#475569" : "#334155"}
-            />
-            <Text style={styles.toggleText}>
-              Silent mode — {silent ? "ON (discreet)" : "OFF"}
-            </Text>
-          </TouchableOpacity>
-
-        {/* Active SOS info */}
-        {sosId ? (
-          <View style={styles.activeBox}>
-            <View style={styles.activeRow}>
-              <View style={styles.pulseDot} />
-              <Text style={styles.activeTitle}>SOS ACTIVE</Text>
-            </View>
-            <Text style={styles.activeSub}>
-              Your location and audio are being sent to emergency responders.
-              Use your Safety PIN to end this session.
-            </Text>
-          </View>
-        ) : null}
       </ScrollView>
 
-      {/* Action footer */}
-      <ReportFooter style={{ backgroundColor: sosId ? "#FEF2F2" : "#fff" }}>
-          {!sosId ? (
-            <TouchableOpacity
-              style={[styles.dangerBtn, (busy || pinsConfigured === null) && styles.btnDisabled]}
-              onPress={handleStart}
-              disabled={busy || perm !== Location.PermissionStatus.GRANTED || pinsConfigured === null}
-            >
-              {busy ? (
-                <CrimeBookLoader size="small" barColor="#fff" ballColor="#93C5FD" />
-              ) : (
-                <>
-                  <Icon name="siren" size={20} color="#fff" />
-                  <Text style={styles.dangerBtnText}>Start SOS</Text>
-                </>
-              )}
-            </TouchableOpacity>
-          ) : (
-            <>
-              <TouchableOpacity
-                style={[styles.safeBtn, busy && styles.btnDisabled]}
-                onPress={() => openPinModal("safe")}
-                disabled={busy}
-              >
-                <Icon name="shield-checkmark" size={18} color="#fff" />
-                <Text style={styles.safeBtnText}>I'm safe — enter PIN</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={[styles.cancelBtn, busy && styles.btnDisabled]}
-                onPress={() => openPinModal("cancel")}
-                disabled={busy}
-              >
-                <Text style={styles.cancelBtnText}>Cancel SOS — enter PIN</Text>
-              </TouchableOpacity>
-            </>
-        )}
-      </ReportFooter>
+      {active ? (
+        <View>
+          <Slab
+            label="I'm safe: enter PIN"
+            icon="shield-checkmark"
+            busy={busy}
+            onPress={() => openPinModal("safe")}
+            style={styles.endBtn}
+          />
+          <Slab label="Cancel SOS: enter PIN" icon="close" tone="quiet" disabled={busy} onPress={() => openPinModal("cancel")} />
+        </View>
+      ) : (
+        <Slab
+          tall
+          tone="sos"
+          icon="siren"
+          label="Start SOS"
+          labelSize={height < 700 ? 36 : 44}
+          busy={busy}
+          disabled={!located || pinsConfigured === null}
+          onPress={handleStart}
+          style={{ height: Math.max(130, Math.min(230, height * 0.26)) }}
+        />
+      )}
 
       {/* PIN entry modal */}
       <PinKeypad
@@ -304,89 +249,48 @@ export default function CitizenSosScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: { padding: 20, paddingBottom: 40 },
-  top: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 16 },
-  title: { fontSize: 20, fontWeight: "800", color: "#111" },
-  body: { fontSize: 14, color: "#475569", lineHeight: 22, marginBottom: 16 },
-  warn: { color: "#B91C1C", marginBottom: 12, fontSize: 13 },
+function Row({
+  icon,
+  title,
+  detail,
+  action,
+  warn,
+  disabled,
+  onPress,
+}: {
+  icon: IconName;
+  title: string;
+  detail?: string;
+  action?: string;
+  warn?: boolean;
+  disabled?: boolean;
+  onPress?: () => void;
+}) {
+  const styles = useStyles();
+  const { colors: ui } = useTheme();
+  return (
+    <View style={styles.row}>
+      <Icon name={icon} size={24} color={warn ? ui.danger : ui.text} />
+      <View style={{ flex: 1 }}>
+        <Text style={[styles.rowTitle, warn && { color: ui.danger }]}>{title}</Text>
+        {detail ? <Text style={styles.rowDetail}>{detail}</Text> : null}
+      </View>
+      {action ? (
+        <TouchableOpacity onPress={onPress} disabled={disabled} style={styles.rowAction} accessibilityRole="button" accessibilityLabel={`${title}. ${action}`}>
+          <Text style={styles.rowActionText}>{action}</Text>
+        </TouchableOpacity>
+      ) : null}
+    </View>
+  );
+}
 
-  pinWarning: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    gap: 8,
-    backgroundColor: "#FEF3C7",
-    borderRadius: 12,
-    padding: 12,
-    marginBottom: 16,
-    borderWidth: 1,
-    borderColor: "#FDE68A" },
-  pinWarningText: { fontSize: 13, color: "#92400E", fontWeight: "600" },
-  settingsLink: { marginTop: 8 },
-  settingsLinkText: { fontSize: 13, color: "#B45309", fontWeight: "700" },
-
-  pinReady: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    backgroundColor: "#ECFDF5",
-    borderRadius: 10,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    marginBottom: 16,
-    borderWidth: 1,
-    borderColor: "#A7F3D0" },
-  pinReadyText: { flex: 1, fontSize: 13, color: "#065F46", fontWeight: "600" },
-  pinManageText: { fontSize: 13, color: "#047857", fontWeight: "700" },
-
-  toggle: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    borderWidth: 1,
-    borderColor: "#CBD5E1",
-    borderRadius: 10,
-    padding: 12,
-    marginBottom: 20 },
-  toggleOn: { backgroundColor: "#F1F5F9", borderColor: "#94A3B8" },
-  toggleText: { fontSize: 14, fontWeight: "600", color: "#334155" },
-
-  activeBox: {
-    backgroundColor: "#FEF2F2",
-    borderRadius: 14,
-    padding: 16,
-    borderWidth: 1,
-    borderColor: "#FECACA",
-    marginBottom: 8 },
-  activeRow: { flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 8 },
-  pulseDot: {
-    width: 10,
-    height: 10,
-    borderRadius: 5,
-    backgroundColor: "#DC2626" },
-  activeTitle: { fontSize: 16, fontWeight: "800", color: "#991B1B" },
-  activeSub: { fontSize: 13, color: "#7F1D1D", lineHeight: 20 },
-
-  dangerBtn: {
-    backgroundColor: "#DC2626",
-    paddingVertical: 16,
-    borderRadius: 14,
-    alignItems: "center",
-    flexDirection: "row",
-    justifyContent: "center",
-    gap: 8 },
-  dangerBtnText: { color: "#fff", fontWeight: "800", fontSize: 16 },
-  btnDisabled: { opacity: 0.6 },
-
-  safeBtn: {
-    backgroundColor: "#16A34A",
-    paddingVertical: 14,
-    borderRadius: 12,
-    alignItems: "center",
-    marginBottom: 10,
-    flexDirection: "row",
-    justifyContent: "center",
-    gap: 8 },
-  safeBtnText: { color: "#fff", fontWeight: "700" },
-  cancelBtn: { paddingVertical: 12, alignItems: "center" },
-  cancelBtnText: { color: "#64748B", fontWeight: "600" } });
+const useStyles = themed((ui) => ({
+  container: { paddingHorizontal: 20, paddingTop: 8, paddingBottom: 24 },
+  body: { fontSize: 17, lineHeight: 25, marginTop: 8, marginBottom: 14, color: ui.text },
+  row: { flexDirection: "row", alignItems: "center", gap: 14, minHeight: 54, borderTopWidth: 1, borderTopColor: ui.border, paddingVertical: 4 },
+  rowTitle: { fontSize: 17, lineHeight: 23, fontWeight: "600" },
+  rowDetail: { fontSize: 15, lineHeight: 21, color: ui.textSecondary, paddingBottom: 6 },
+  rowAction: { minHeight: 44, minWidth: 44, justifyContent: "center", alignItems: "flex-end" },
+  rowActionText: { fontSize: 17, fontWeight: "700", color: ui.accent },
+  endBtn: { minHeight: 84 },
+}));

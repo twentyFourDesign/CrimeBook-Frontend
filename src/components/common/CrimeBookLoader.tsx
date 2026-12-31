@@ -1,5 +1,7 @@
 import React, { useEffect, useRef } from "react";
-import { Animated, Easing, StyleSheet, View, ViewStyle } from "react-native";
+import { Animated, Easing, View, ViewStyle } from "react-native";
+import { useTheme } from "../../theme/ThemeContext";
+import { themed } from "../../theme/themed";
 
 type LoaderSize = "small" | "medium" | "large";
 
@@ -31,6 +33,7 @@ function AnimatedBar({
   progress: Animated.Value;
   barColor: string;
 }) {
+  const styles = useStyles();
   const baseScales = [0.2, 0.4, 0.6, 0.8, 1];
   const base = baseScales[index];
 
@@ -80,10 +83,14 @@ function AnimatedBar({
 
 export function CrimeBookLoader({
   size = "medium",
-  barColor = "#0F172A",
-  ballColor = "#095497",
+  barColor: bar,
+  ballColor: ball,
   style,
 }: Props) {
+  const { colors } = useTheme();
+  const barColor = bar ?? colors.text;
+  const ballColor = ball ?? colors.line;
+  const styles = useStyles();
   const progress = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
@@ -131,7 +138,7 @@ export function CrimeBookLoader({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed((ui) => ({
   wrapper: {
     alignItems: "center",
     justifyContent: "center",
@@ -146,7 +153,6 @@ const styles = StyleSheet.create({
     bottom: 0,
     width: BAR_WIDTH,
     height: BAR_HEIGHT,
-    borderRadius: 2,
   },
   ball: {
     position: "absolute",
@@ -156,4 +162,4 @@ const styles = StyleSheet.create({
     height: 10,
     borderRadius: 5,
   },
-});
+}));

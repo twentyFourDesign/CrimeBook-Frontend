@@ -1,14 +1,13 @@
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { StyleSheet, TouchableOpacity, View } from "react-native";
+import { Text } from "../common/Text";
 import { Icon } from "../common/Icon";
 import { crimeIcon } from "../../constants/crimeIcons";
 import { useRouter } from "expo-router";
-import { LoadingState } from "../common/LoadingState";
 import type { FeedReportItem, VoteType } from "../../auth/types";
-import {
-  CATEGORY_COLORS,
-  getCategoryLabel,
-  getCategoryMeta,
-} from "./feed-helpers";
+import { getCategoryLabel, getConfirmations } from "./feed-helpers";
+import { LineStop } from "../common/Line";
+import { ListState } from "../common/ScreenTitle";
+import { useTheme } from "../../theme/ThemeContext";
 
 type Props = {
   reports: FeedReportItem[];
@@ -29,183 +28,55 @@ export function IncidentFeedList({
 }: Props) {
   const router = useRouter();
 
-  if (loading) {
-    return <LoadingState message="Loading incidents…" size="medium" />;
-  }
+  const { colors } = useTheme();
 
-  if (error) {
-    return <Text style={styles.errorText}>{error}</Text>;
-  }
-
-  if (!reports.length) {
-    return <Text style={styles.emptyText}>{emptyMessage}</Text>;
-  }
+  if (loading || error || !reports.length) return <ListState loading={loading} error={error} empty={emptyMessage} />;
 
   return (
     <>
-      {reports.map((item) => {
-        const iconName = crimeIcon(item.crimeCategory, "outline");
-        const colors = CATEGORY_COLORS[item.crimeCategory] ?? CATEGORY_COLORS.OTHER;
-
-        return (
-          <TouchableOpacity
-            key={item.id}
-            style={styles.incidentCard}
-            activeOpacity={0.7}
-            onPress={() => router.push(`/(citizen)/community-report/${item.id}`)}
-          >
-            <View style={styles.incidentTop}>
-              <View style={[styles.categoryIcon, { backgroundColor: colors.bg }]}>
-                <Icon name={iconName} size={22} color={colors.fg} />
-              </View>
-              <View style={styles.incidentInfo}>
-                <Text style={styles.incidentTitle} numberOfLines={1}>
-                  {getCategoryLabel(item)}
-                </Text>
-                <Text style={styles.incidentMeta} numberOfLines={1}>
-                  {getCategoryMeta(item)}
-                </Text>
-              </View>
-              {(showVerifiedBadge || item.isPoliceVerified) && (
-                <View style={styles.verifiedTag}>
-                  <Icon name="shield-checkmark" size={14} color="#16A34A" />
-                </View>
-              )}
+      {reports.map((r, i) => (
+        <LineStop
+          key={r.id}
+          icon={crimeIcon(r.crimeCategory)}
+          title={getCategoryLabel(r)}
+          place={r.locationLabel || r.locationAddress || "Location not shared"}
+          note={showVerifiedBadge || r.isPoliceVerified ? "Verified by police" : getConfirmations(r)}
+          noteColor={showVerifiedBadge || r.isPoliceVerified ? colors.success : undefined}
+          aside={new Date(r.createdAt).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}
+          last={i === reports.length - 1}
+          onPress={() => router.push(`/(citizen)/community-report/${r.id}`)}
+        >
+          {onVote ? (
+            <View style={styles.actions}>
+              <Vote icon="thumbs-up" n={r.upvoteCount} on={r.myVote === "UPVOTE"} label="I can confirm this" onPress={() => onVote(r.id, "UPVOTE")} />
+              <Vote icon="thumbs-down" n={r.downvoteCount} on={r.myVote === "DOWNVOTE"} label="This is not right" onPress={() => onVote(r.id, "DOWNVOTE")} />
+              <Vote icon="chatbubble" n={r.commentCount} on={false} label="Comments" onPress={() => router.push(`/(citizen)/community-report/${r.id}`)} />
             </View>
-
-            <View style={styles.incidentDivider} />
-
-            <View style={styles.incidentBottom}>
-              {onVote ? (
-                <View style={styles.socialActions}>
-                  <TouchableOpacity
-                    style={[styles.socialBtn, item.myVote === "UPVOTE" && styles.socialBtnActiveUp]}
-                    onPress={() => onVote(item.id, "UPVOTE")}
-                  >
-                    <Icon
-                      name={item.myVote === "UPVOTE" ? "thumbs-up" : "thumbs-up-outline"}
-                      size={16}
-                      color={item.myVote === "UPVOTE" ? "#fff" : "#095497"}
-                    />
-                    <Text style={[styles.socialBtnText, item.myVote === "UPVOTE" && styles.socialBtnTextActive]}>
-                      {item.upvoteCount}
-                    </Text>
-                  </TouchableOpacity>
-
-                  <TouchableOpacity
-                    style={[styles.socialBtn, item.myVote === "DOWNVOTE" && styles.socialBtnActiveDown]}
-                    onPress={() => onVote(item.id, "DOWNVOTE")}
-                  >
-                    <Icon
-                      name={item.myVote === "DOWNVOTE" ? "thumbs-down" : "thumbs-down-outline"}
-                      size={16}
-                      color={item.myVote === "DOWNVOTE" ? "#fff" : "#B91C1C"}
-                    />
-                    <Text style={[styles.socialBtnText, item.myVote === "DOWNVOTE" && styles.socialBtnTextActive]}>
-                      {item.downvoteCount}
-                    </Text>
-                  </TouchableOpacity>
-
-                  <TouchableOpacity
-                    style={styles.socialBtn}
-                    onPress={() => router.push(`/(citizen)/community-report/${item.id}`)}
-                  >
-                    <Icon name="chatbubble-outline" size={16} color="#64748B" />
-                    <Text style={styles.socialBtnText}>{item.commentCount}</Text>
-                  </TouchableOpacity>
-                </View>
-              ) : (
-                <View style={styles.metaItem}>
-                  <Icon name="document-text-outline" size={12} color="#94A3B8" />
-                  <Text style={styles.metaText} numberOfLines={1}>
-                    Tap to view details
-                  </Text>
-                </View>
-              )}
-
-              <View style={styles.metaItem}>
-                <Icon name="time-outline" size={12} color="#94A3B8" />
-                <Text style={styles.metaText}>
-                  {new Date(item.createdAt).toLocaleDateString()}
-                </Text>
-              </View>
-            </View>
-          </TouchableOpacity>
-        );
-      })}
+          ) : null}
+        </LineStop>
+      ))}
     </>
   );
 }
 
+function Vote({ icon, n, on, label, onPress }: { icon: "thumbs-up" | "thumbs-down" | "chatbubble"; n: number; on: boolean; label: string; onPress: () => void }) {
+  const { colors } = useTheme();
+  const color = on ? colors.onFill : colors.text;
+  return (
+    <TouchableOpacity
+      onPress={onPress}
+      style={[styles.vote, { backgroundColor: on ? colors.fill : colors.surfaceFaint }]}
+      accessibilityRole="button"
+      accessibilityLabel={`${label}, ${n}`}
+      accessibilityState={{ selected: on }}
+    >
+      <Icon name={on ? icon : `${icon}-outline`} size={20} color={color} />
+      <Text style={{ fontSize: 16, fontWeight: "600", color }}>{n}</Text>
+    </TouchableOpacity>
+  );
+}
+
 const styles = StyleSheet.create({
-  incidentCard: {
-    backgroundColor: "#fff",
-    borderRadius: 20,
-    padding: 16,
-    marginBottom: 12,
-    shadowColor: "#0F172A",
-    shadowOpacity: 0.06,
-    shadowRadius: 12,
-    elevation: 3,
-    borderWidth: 1,
-    borderColor: "#F1F5F9",
-  },
-  incidentTop: { flexDirection: "row", alignItems: "center", gap: 12 },
-  categoryIcon: {
-    width: 44,
-    height: 44,
-    borderRadius: 12,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  incidentInfo: { flex: 1 },
-  incidentTitle: { fontSize: 15, fontWeight: "700", color: "#0F172A", marginBottom: 2 },
-  incidentMeta: { fontSize: 12, color: "#64748B", fontWeight: "500" },
-  incidentDivider: {
-    height: 1,
-    backgroundColor: "#F1F5F9",
-    marginVertical: 12,
-  },
-  incidentBottom: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-  },
-  metaItem: { flexDirection: "row", alignItems: "center", gap: 4, flex: 1 },
-  metaText: { fontSize: 12, fontWeight: "500", color: "#94A3B8" },
-  verifiedTag: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    backgroundColor: "#DCFCE7",
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  socialActions: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    flex: 1,
-  },
-  socialBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: "#F1F5F9",
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 8,
-    gap: 6,
-  },
-  socialBtnActiveUp: { backgroundColor: "#095497" },
-  socialBtnActiveDown: { backgroundColor: "#B91C1C" },
-  socialBtnText: { fontSize: 12, fontWeight: "700", color: "#475569" },
-  socialBtnTextActive: { color: "#fff" },
-  errorText: { fontSize: 13, color: "#DC2626", marginBottom: 12 },
-  emptyText: {
-    fontSize: 14,
-    color: "#94A3B8",
-    textAlign: "center",
-    paddingVertical: 32,
-    lineHeight: 22,
-  },
+  actions: { flexDirection: "row", gap: 8, marginTop: 8 },
+  vote: { minHeight: 44, minWidth: 64, paddingHorizontal: 14, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
 });

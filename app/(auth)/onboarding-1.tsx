@@ -1,574 +1,116 @@
-import React, { useRef, useState, useEffect, useCallback } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  Animated,
-  Dimensions,
-  ScrollView,
-  NativeSyntheticEvent,
-  NativeScrollEvent,
-  StatusBar,
-  Platform,
-} from 'react-native';
-import { useRouter } from 'expo-router';
-import { Icon } from "../../src/components/common/Icon";
+import React, { useRef, useState } from "react";
+import { Pressable, ScrollView, View, useWindowDimensions } from "react-native";
+import { StatusBar } from "expo-status-bar";
+import { useRouter } from "expo-router";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Icon, type IconName } from "../../src/components/common/Icon";
+import { Heading, Text } from "../../src/components/common/Text";
+import { Wordmark } from "../../src/components/common/Wordmark";
+import { useTheme } from "../../src/theme/ThemeContext";
+import { themed } from "../../src/theme/themed";
 
-const { width: SCREEN_W, height: SCREEN_H } = Dimensions.get('window');
-
-/* ─────────────────────────────────────────────
-   SLIDE DATA
-───────────────────────────────────────────── */
-const SLIDES = [
+const SLIDES: { icon: IconName; title: string; body: string; tone: "fill" | "fillAlt" | "sos" }[] = [
   {
-    id: 'shield',
-    icon: 'shield-checkmark' as const,
-    bgFrom: '#FFFFFF',
-    bgTo: '#F0F7FF',
-    accentColor: '#095497',
-    glowColor: 'rgba(9, 84, 151,0.08)',
-    title: 'Report Crime\nInstantly',
-    subtitle:
-      'Submit detailed incident reports with photo evidence, precise GPS location, and live police tracking — all in under 60 seconds.',
-    badge: 'INTELLIGENT REPORTING',
-    stats: [
-      { icon: 'camera', label: 'Photo Evidence' },
-      { icon: 'location', label: 'GPS Precise' },
-      { icon: 'flash', label: '60s Submission' },
-    ],
+    icon: "document-text",
+    title: "Report what you saw",
+    body: "Say what happened and where. Add photos, video or a voice note. You can leave your name out.",
+    tone: "fill",
   },
   {
-    id: 'map',
-    icon: 'map' as const,
-    bgFrom: '#FFFFFF',
-    bgTo: '#F0FDF4',
-    accentColor: '#16A34A',
-    glowColor: 'rgba(22,163,74,0.08)',
-    title: 'Live Safety\nIntelligence',
-    subtitle:
-      'AI-powered crime heatmaps reveal danger zones near you in real-time. Know where threats are before you step outside.',
-    badge: 'AI POWERED',
-    stats: [
-      { icon: 'analytics', label: 'Real-time Data' },
-      { icon: 'eye', label: 'Heat Mapping' },
-      { icon: 'trending-up', label: 'Predictions' },
-    ],
+    icon: "map",
+    title: "See what is happening near you",
+    body: "The map shows where incidents have been reported, so you can plan your route.",
+    tone: "fillAlt",
   },
   {
-    id: 'bell',
-    icon: 'notifications' as const,
-    bgFrom: '#FFFFFF',
-    bgTo: '#F5F3FF',
-    accentColor: '#7C3AED',
-    glowColor: 'rgba(124,58,237,0.08)',
-    title: 'Instant Threat\nAlerts',
-    subtitle:
-      'Receive sub-second notifications the moment any crime is detected in your neighbourhood. Stay ahead, stay safe.',
-    badge: 'ALWAYS ALERT',
-    stats: [
-      { icon: 'pulse', label: 'Sub-second' },
-      { icon: 'people', label: 'Community' },
-      { icon: 'lock-closed', label: 'Private & Secure' },
-    ],
+    icon: "siren",
+    title: "Call for help",
+    body: "SOS shares your location and short audio clips until you end it with your Safety PIN.",
+    tone: "sos",
   },
 ];
 
-
-/* ─────────────────────────────────────────────
-   SINGLE SLIDE
-───────────────────────────────────────────── */
-function OnboardingSlide({
-  slide,
-  isActive,
-  index,
-}: {
-  slide: (typeof SLIDES)[0];
-  isActive: boolean;
-  index: number;
-}) {
-  const iconScale = useRef(new Animated.Value(0)).current;
-  const iconRotate = useRef(new Animated.Value(0)).current;
-  const titleY = useRef(new Animated.Value(40)).current;
-  const titleOpacity = useRef(new Animated.Value(0)).current;
-  const subtitleY = useRef(new Animated.Value(30)).current;
-  const subtitleOpacity = useRef(new Animated.Value(0)).current;
-  const badgeOpacity = useRef(new Animated.Value(0)).current;
-  const statsY = useRef(new Animated.Value(20)).current;
-  const statsOpacity = useRef(new Animated.Value(0)).current;
-  const iconFloat = useRef(new Animated.Value(0)).current;
-
-  useEffect(() => {
-    if (isActive) {
-      // Reset
-      iconScale.setValue(0);
-      iconRotate.setValue(0);
-      titleY.setValue(40);
-      titleOpacity.setValue(0);
-      subtitleY.setValue(30);
-      subtitleOpacity.setValue(0);
-      badgeOpacity.setValue(0);
-      statsY.setValue(20);
-      statsOpacity.setValue(0);
-
-      // Entrance sequence
-      Animated.sequence([
-        Animated.spring(iconScale, { toValue: 1, friction: 6, tension: 70, useNativeDriver: true }),
-        Animated.parallel([
-          Animated.timing(badgeOpacity, { toValue: 1, duration: 400, useNativeDriver: true }),
-          Animated.spring(titleY, { toValue: 0, friction: 8, tension: 50, useNativeDriver: true }),
-          Animated.timing(titleOpacity, { toValue: 1, duration: 500, useNativeDriver: true }),
-        ]),
-        Animated.parallel([
-          Animated.spring(subtitleY, { toValue: 0, friction: 8, tension: 50, useNativeDriver: true }),
-          Animated.timing(subtitleOpacity, { toValue: 1, duration: 500, useNativeDriver: true }),
-          Animated.spring(statsY, { toValue: 0, friction: 8, tension: 50, useNativeDriver: true }),
-          Animated.timing(statsOpacity, { toValue: 1, duration: 600, useNativeDriver: true }),
-        ]),
-      ]).start();
-
-      // Continuous float animation
-      Animated.loop(
-        Animated.sequence([
-          Animated.timing(iconFloat, { toValue: -10, duration: 2500, useNativeDriver: true }),
-          Animated.timing(iconFloat, { toValue: 0, duration: 2500, useNativeDriver: true }),
-        ])
-      ).start();
-    }
-  }, [isActive]);
-
-  return (
-    <View style={[styles.slide, { width: SCREEN_W }]}>
-      <View style={styles.iconArea}>
-        <Animated.View
-          style={[
-            styles.iconCircle,
-            {
-              shadowColor: slide.accentColor,
-              transform: [
-                { scale: iconScale },
-                { translateY: iconFloat },
-              ],
-            },
-          ]}
-        >
-          <View
-            style={[
-              styles.iconInnerGlow,
-              { backgroundColor: slide.glowColor },
-            ]}
-          />
-          <Icon name={slide.icon} size={72} color={slide.accentColor} />
-        </Animated.View>
-      </View>
-
-      {/* Badge */}
-      <Animated.View style={[styles.badge, { borderColor: slide.accentColor + '40', opacity: badgeOpacity, backgroundColor: slide.accentColor + '10' }]}>
-        <View style={[styles.badgeDot, { backgroundColor: slide.accentColor }]} />
-        <Text style={[styles.badgeText, { color: slide.accentColor }]}>{slide.badge}</Text>
-      </Animated.View>
-
-      {/* Title */}
-      <Animated.Text
-        style={[
-          styles.title,
-          {
-            opacity: titleOpacity,
-            transform: [{ translateY: titleY }],
-          },
-        ]}
-      >
-        {slide.title}
-      </Animated.Text>
-
-      {/* Accent underline */}
-      <View style={[styles.titleUnderline, { backgroundColor: slide.accentColor }]} />
-
-      {/* Subtitle */}
-      <Animated.Text
-        style={[
-          styles.subtitle,
-          {
-            opacity: subtitleOpacity,
-            transform: [{ translateY: subtitleY }],
-          },
-        ]}
-      >
-        {slide.subtitle}
-      </Animated.Text>
-
-      {/* Stat pills */}
-      <Animated.View
-        style={[
-          styles.statsRow,
-          {
-            opacity: statsOpacity,
-            transform: [{ translateY: statsY }],
-          },
-        ]}
-      >
-        {slide.stats.map((stat, i) => (
-          <View
-            key={i}
-            style={[styles.statPill, { borderColor: slide.accentColor + '15' }]}
-          >
-            <Icon name={stat.icon as any} size={14} color={slide.accentColor} />
-            <Text style={[styles.statLabel, { color: slide.accentColor }]}>{stat.label}</Text>
-          </View>
-        ))}
-      </Animated.View>
-    </View>
-  );
-}
-
-/* ─────────────────────────────────────────────
-   MAIN ONBOARDING SCREEN
-───────────────────────────────────────────── */
 export default function OnboardingScreen() {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const router = useRouter();
-  const scrollRef = useRef<ScrollView>(null);
-  const [activeIndex, setActiveIndex] = useState(0);
-  const scrollX = useRef(new Animated.Value(0)).current;
-  const buttonScale = useRef(new Animated.Value(1)).current;
-
-  const handleScroll = useCallback((e: NativeSyntheticEvent<NativeScrollEvent>) => {
-    const x = e.nativeEvent.contentOffset.x;
-    const index = Math.round(x / SCREEN_W);
-    if (index !== activeIndex) setActiveIndex(index);
-  }, [activeIndex]);
+  const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
+  const scroll = useRef<ScrollView>(null);
+  const [index, setIndex] = useState(0);
+  const last = index === SLIDES.length - 1;
+  const done = () => router.replace("/(auth)/login");
 
   const next = () => {
-    Animated.sequence([
-      Animated.spring(buttonScale, { toValue: 0.95, friction: 7, useNativeDriver: true }),
-      Animated.spring(buttonScale, { toValue: 1, friction: 7, useNativeDriver: true }),
-    ]).start();
-
-    if (activeIndex < SLIDES.length - 1) {
-      scrollRef.current?.scrollTo({ x: (activeIndex + 1) * SCREEN_W, animated: true });
-      setActiveIndex(activeIndex + 1);
-    } else {
-      router.replace('/(auth)/login');
-    }
+    if (last) return done();
+    scroll.current?.scrollTo({ x: (index + 1) * width, animated: true });
+    setIndex(index + 1);
   };
 
-  const skip = () => router.replace('/(auth)/login');
-
-  const currentSlide = SLIDES[activeIndex];
-  const isLast = activeIndex === SLIDES.length - 1;
-
   return (
-    <View style={styles.container}>
-      <StatusBar barStyle="dark-content" backgroundColor="transparent" translucent />
+    <View style={[styles.screen, { backgroundColor: colors[SLIDES[index].tone] }]}>
+      <StatusBar style="light" />
+      <View style={[styles.top, { paddingTop: insets.top + 20 }]}>
+        <Wordmark width={112} color={colors.onFill} />
+        {last ? null : (
+          <Pressable onPress={done} style={styles.skip} accessibilityRole="button">
+            <Text style={styles.skipText}>Skip</Text>
+          </Pressable>
+        )}
+      </View>
 
-      {/* Background with overlapping opacity for transitions */}
-      <View style={[styles.bgBase, { backgroundColor: currentSlide.bgFrom }]} />
-      {SLIDES.map((slide, i) => (
-        <Animated.View
-          key={slide.id}
-          style={[
-            styles.bgLayer,
-            { backgroundColor: slide.bgTo },
-            {
-              opacity: scrollX.interpolate({
-                inputRange: [
-                  (i - 1) * SCREEN_W,
-                  i * SCREEN_W,
-                  (i + 1) * SCREEN_W,
-                ],
-                outputRange: [0, 1, 0],
-                extrapolate: 'clamp',
-              }),
-            },
-          ]}
-        />
-      ))}
-
-      {/* Slides */}
       <ScrollView
-        ref={scrollRef}
+        ref={scroll}
         horizontal
         pagingEnabled
         showsHorizontalScrollIndicator={false}
-        onMomentumScrollEnd={handleScroll}
-        scrollEventThrottle={16}
-        onScroll={Animated.event(
-          [{ nativeEvent: { contentOffset: { x: scrollX } } }],
-          { useNativeDriver: false }
-        )}
-        style={styles.scrollView}
-        contentContainerStyle={{ paddingTop: 60 }}
+        style={{ flex: 1 }}
+        contentContainerStyle={{ flexGrow: 1 }}
+        onMomentumScrollEnd={(e) => setIndex(Math.round(e.nativeEvent.contentOffset.x / width))}
       >
-        {SLIDES.map((slide, i) => (
-          <OnboardingSlide
-            key={slide.id}
-            slide={slide}
-            isActive={i === activeIndex}
-            index={i}
-          />
+        {SLIDES.map((s) => (
+          <ScrollView key={s.title} style={{ width }} contentContainerStyle={styles.slide}>
+            <Icon name={s.icon} size={72} color={colors.onFill} />
+            <Heading size={44} style={styles.title}>{s.title}</Heading>
+            <Text style={styles.body}>{s.body}</Text>
+          </ScrollView>
         ))}
       </ScrollView>
 
-      {/* Bottom Controls */}
-      <View style={styles.controls}>
-        {/* Dot indicators */}
-        <View style={styles.dotsContainer}>
-          {SLIDES.map((_, i) => {
-            const dotWidth = scrollX.interpolate({
-              inputRange: [(i - 1) * SCREEN_W, i * SCREEN_W, (i + 1) * SCREEN_W],
-              outputRange: [8, 28, 8],
-              extrapolate: 'clamp',
-            });
-            const dotOpacity = scrollX.interpolate({
-              inputRange: [(i - 1) * SCREEN_W, i * SCREEN_W, (i + 1) * SCREEN_W],
-              outputRange: [0.3, 1, 0.3],
-              extrapolate: 'clamp',
-            });
-            return (
-              <Animated.View
-                key={i}
-                style={[
-                  styles.dot,
-                  {
-                    width: dotWidth,
-                    opacity: dotOpacity,
-                    backgroundColor: currentSlide.accentColor,
-                  },
-                ]}
-              />
-            );
-          })}
-        </View>
-
-        {/* Skip */}
-        {!isLast && (
-          <TouchableOpacity onPress={skip} style={styles.skipBtn} activeOpacity={0.6}>
-            <Text style={styles.skipText}>Skip introduction</Text>
-          </TouchableOpacity>
-        )}
-
-        {/* CTA Button */}
-        <Animated.View style={{ transform: [{ scale: buttonScale }], width: '100%' }}>
-          <TouchableOpacity
-            onPress={next}
-            activeOpacity={0.9}
-            style={[styles.ctaButton, { backgroundColor: '#0F172A' }]}
-          >
-            <Text style={[styles.ctaText, { color: '#FFFFFF' }]}>
-              {isLast ? 'Get Started' : 'Continue'}
-            </Text>
-            <View style={styles.ctaIconWrapper}>
-              <Icon
-                name={isLast ? 'checkmark-circle' : 'arrow-forward'}
-                size={20}
-                color="#FFFFFF"
-              />
-            </View>
-          </TouchableOpacity>
-        </Animated.View>
-
-        {/* Sign-in link on last screen */}
-        {isLast && (
-          <TouchableOpacity onPress={skip} style={styles.signInLink}>
-            <Text style={styles.signInText}>
-              Already a member?{' '}
-              <Text style={[styles.signInBold, { color: currentSlide.accentColor }]}>
-                Login
-              </Text>
-            </Text>
-          </TouchableOpacity>
-        )}
+      <View
+        style={styles.stops}
+        accessible
+        accessibilityLabel={`Page ${index + 1} of ${SLIDES.length}`}
+      >
+        <View style={styles.rail} />
+        {SLIDES.map((s, i) => (
+          <View key={s.title} style={[styles.stop, i <= index && { backgroundColor: colors.onFill }, i > index && { backgroundColor: colors[SLIDES[index].tone] }]} />
+        ))}
       </View>
+
+      <Pressable
+        onPress={next}
+        accessibilityRole="button"
+        style={({ pressed }) => [styles.next, { paddingBottom: insets.bottom + 20 }, pressed && { opacity: 0.85 }]}
+      >
+        <Text style={styles.nextText}>{last ? "Get started" : "Next"}</Text>
+        <Icon name="arrow-forward" size={26} color={colors.text} />
+      </Pressable>
     </View>
   );
 }
 
-/* ─────────────────────────────────────────────
-   STYLES
-───────────────────────────────────────────── */
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#FFFFFF',
-  },
-  bgBase: {
-    ...StyleSheet.absoluteFillObject,
-  },
-  bgLayer: {
-    ...StyleSheet.absoluteFillObject,
-  },
-  scrollView: {
-    flex: 1,
-  },
-  slide: {
-    alignItems: 'center',
-    paddingHorizontal: 32,
-    paddingTop: 20,
-  },
-
-  // Icon
-  iconArea: {
-    width: 160,
-    height: 160,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 24,
-    marginTop: 20,
-  },
-  iconCircle: {
-    width: 140,
-    height: 140,
-    borderRadius: 70,
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1,
-    borderColor: 'rgba(0,0,0,0.05)',
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowOpacity: 0.12,
-    shadowRadius: 20,
-    shadowOffset: { width: 0, height: 10 },
-    elevation: 8,
-  },
-  iconInnerGlow: {
-    ...StyleSheet.absoluteFillObject,
-    borderRadius: 70,
-  },
-
-  // Badge
-  badge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    borderWidth: 1,
-    borderRadius: 20,
-    paddingHorizontal: 14,
-    paddingVertical: 5,
-    marginBottom: 20,
-  },
-  badgeDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-  },
-  badgeText: {
-    fontSize: 10,
-    fontWeight: '800',
-    letterSpacing: 1.2,
-  },
-
-  // Text
-  title: {
-    fontSize: 32,
-    fontWeight: '800',
-    color: '#0F172A',
-    textAlign: 'center',
-    lineHeight: 40,
-    letterSpacing: -0.5,
-  },
-  titleUnderline: {
-    width: 48,
-    height: 4,
-    borderRadius: 2,
-    marginTop: 12,
-    marginBottom: 20,
-  },
-  subtitle: {
-    fontSize: 16,
-    color: '#475569',
-    textAlign: 'center',
-    lineHeight: 26,
-    paddingHorizontal: 4,
-  },
-
-  // Stat pills
-  statsRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'center',
-    gap: 10,
-    marginTop: 28,
-  },
-  statPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1,
-    borderRadius: 20,
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    shadowColor: '#000',
-    shadowOpacity: 0.04,
-    shadowOffset: { width: 0, height: 2 },
-    shadowRadius: 4,
-    elevation: 1,
-  },
-  statLabel: {
-    fontSize: 13,
-    fontWeight: '700',
-  },
-
-  // Controls
-  controls: {
-    paddingHorizontal: 28,
-    paddingBottom: Platform.OS === 'ios' ? 44 : 28,
-    paddingTop: 16,
-    alignItems: 'center',
-    gap: 14,
-  },
-  dotsContainer: {
-    flexDirection: 'row',
-    gap: 8,
-    alignItems: 'center',
-    marginBottom: 8,
-  },
-  dot: {
-    height: 8,
-    borderRadius: 4,
-  },
-  skipBtn: {
-    paddingVertical: 8,
-    paddingHorizontal: 20,
-  },
-  skipText: {
-    color: '#94A3B8',
-    fontSize: 14,
-    fontWeight: '600',
-  },
-  ctaButton: {
-    width: '100%',
-    height: 60,
-    borderRadius: 18,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: '#000',
-    shadowOpacity: 0.15,
-    shadowRadius: 15,
-    shadowOffset: { width: 0, height: 8 },
-    elevation: 10,
-  },
-  ctaText: {
-    fontSize: 17,
-    fontWeight: '800',
-    letterSpacing: 0.5,
-  },
-  ctaIconWrapper: {
-    marginLeft: 12,
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: 'rgba(255,255,255,0.15)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  signInLink: {
-    paddingVertical: 6,
-  },
-  signInText: {
-    color: '#64748B',
-    fontSize: 14,
-  },
-  signInBold: {
-    fontWeight: '800',
-  },
-});
+const useStyles = themed((ui) => ({
+  screen: { flex: 1 },
+  top: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingHorizontal: 24, minHeight: 48 },
+  skip: { minHeight: 44, minWidth: 60, alignItems: "flex-end", justifyContent: "center" },
+  skipText: { fontSize: 17, fontWeight: "700", color: ui.onFill },
+  slide: { flexGrow: 1, justifyContent: "flex-end", paddingHorizontal: 24, paddingTop: 24, paddingBottom: 28 },
+  title: { color: ui.onFill, marginTop: 24 },
+  body: { fontSize: 18, lineHeight: 27, color: ui.onFill, marginTop: 14 },
+  stops: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", width: 132, marginLeft: 24, marginBottom: 28 },
+  rail: { position: "absolute", left: 4, right: 4, height: 4, backgroundColor: ui.onFill },
+  stop: { width: 20, height: 20, borderRadius: 10, borderWidth: 4, borderColor: ui.onFill },
+  next: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", backgroundColor: ui.bg, paddingHorizontal: 24, paddingTop: 20 },
+  nextText: { fontSize: 20, fontWeight: "700", color: ui.text },
+}));

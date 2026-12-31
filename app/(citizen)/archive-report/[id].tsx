@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
-import { ActivityIndicator, Linking, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, Linking, ScrollView, TouchableOpacity, View } from "react-native";
+import { Text } from "../../../src/components/common/Text";
 import { useLocalSearchParams } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { fetchArchiveReport, type ArchiveIncident } from "../../../src/auth/api";
@@ -12,8 +13,12 @@ import {
   formatDate,
   sentence,
 } from "../../../src/components/community/archive-helpers";
+import { themed } from "../../../src/theme/themed";
+import { useTheme } from "../../../src/theme/ThemeContext";
+import { HEADING_FONT } from "../../../src/theme/fonts";
 
 function Row({ label, value }: { label: string; value: string }) {
+  const styles = useStyles();
   return (
     <View style={styles.row}>
       <Text style={styles.label}>{label}</Text>
@@ -24,6 +29,8 @@ function Row({ label, value }: { label: string; value: string }) {
 
 /** Read-only report for an archive record. No votes, comments or police actions: nobody filed it. */
 export default function ArchiveReportScreen() {
+  const styles = useStyles();
+  const { colors: ui } = useTheme();
   const { id } = useLocalSearchParams<{ id: string }>();
   const [report, setReport] = useState<ArchiveIncident | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -45,7 +52,7 @@ export default function ArchiveReportScreen() {
 
   return (
     <CitizenShell>
-      <StatusBar style="dark" />
+      <StatusBar style="auto" />
       <ScrollView style={styles.scroll} contentContainerStyle={styles.container}>
         <View style={styles.back}>
           <ScreenBackButton fallbackHref="/(citizen)/crime-archive" />
@@ -55,7 +62,7 @@ export default function ArchiveReportScreen() {
             <Text style={styles.link}>{error}. Tap to try again.</Text>
           </TouchableOpacity>
         )}
-        {!report && !error && <ActivityIndicator color="#0F766E" />}
+        {!report && !error && <ActivityIndicator color={ui.accent} />}
         {report && (
           <>
             <Text style={styles.credit}>Archive report</Text>
@@ -95,25 +102,18 @@ export default function ArchiveReportScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  scroll: { flex: 1, backgroundColor: "#F8FAFF" },
+const useStyles = themed((ui) => ({
+  scroll: { flex: 1 },
   container: { paddingHorizontal: 20, paddingBottom: 32, gap: 12 },
   back: { marginTop: 8 },
-  credit: { fontSize: 13, fontWeight: "700", color: "#0F766E" },
-  title: { fontSize: 22, fontWeight: "800", color: "#0F172A" },
-  body: { fontSize: 15, color: "#0F172A", lineHeight: 22 },
-  warning: { fontSize: 14, lineHeight: 20, color: "#92400E", backgroundColor: "#FEF9C3", borderRadius: 12, padding: 12 },
-  heading: { fontSize: 16, fontWeight: "700", color: "#0F172A", marginTop: 4 },
-  card: {
-    backgroundColor: "#FFFFFF",
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: "#E2E8F0",
-    padding: 16,
-    gap: 12,
-  },
-  row: { gap: 2 },
-  label: { fontSize: 13, color: "#64748B" },
-  value: { fontSize: 15, color: "#0F172A", lineHeight: 21 },
-  link: { fontSize: 15, color: "#095497", textDecorationLine: "underline" },
-});
+  credit: { fontSize: 15, fontWeight: "700", color: ui.accent },
+  title: { fontSize: 34, lineHeight: 41, fontFamily: HEADING_FONT, color: ui.text },
+  body: { fontSize: 18, color: ui.text, lineHeight: 28 },
+  warning: { fontSize: 16, lineHeight: 23, color: ui.warning, backgroundColor: ui.warningBg, padding: 12 },
+  heading: { fontSize: 26, lineHeight: 32, fontFamily: HEADING_FONT, color: ui.text, marginTop: 24, marginBottom: 14 },
+  card: { borderTopWidth: 1, borderTopColor: ui.border, paddingTop: 4 },
+  row: { flexDirection: "row", gap: 16, paddingVertical: 11, borderBottomWidth: 1, borderBottomColor: ui.border },
+  label: { flex: 2, fontSize: 16, lineHeight: 23, color: ui.textSecondary },
+  value: { flex: 3, fontSize: 16, color: ui.text, lineHeight: 23, fontWeight: "600" },
+  link: { fontSize: 16, color: ui.accent, textDecorationLine: "underline" },
+}));

@@ -1,22 +1,18 @@
 import { useCallback, useEffect, useState } from "react";
-import {
-  ActivityIndicator,
-  FlatList,
-  RefreshControl,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from "react-native";
-import { Icon } from "../../src/components/common/Icon";
+import { ActivityIndicator, FlatList, RefreshControl, TouchableOpacity, View } from "react-native";
+import { Text } from "../../src/components/common/Text";
 import { StatusBar } from "expo-status-bar";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { fetchArchive, type ArchiveIncident } from "../../src/auth/api";
 import { CitizenShell } from "../../src/components/citizen/CitizenShell";
-import { ScreenBackButton } from "../../src/components/common/ScreenBackButton";
 import { formatDate } from "../../src/components/community/archive-helpers";
+import { ScreenTitle } from "../../src/components/common/ScreenTitle";
+import { themed } from "../../src/theme/themed";
+import { useTheme } from "../../src/theme/ThemeContext";
+import { HEADING_FONT } from "../../src/theme/fonts";
 
 function ArchiveCard({ item }: { item: ArchiveIncident }) {
+  const styles = useStyles();
   const router = useRouter();
   return (
     <TouchableOpacity
@@ -28,7 +24,7 @@ function ArchiveCard({ item }: { item: ArchiveIncident }) {
       <Text style={styles.credit}>{item.reportedBy}</Text>
       <Text style={styles.cardTitle}>{item.title}</Text>
       <Text style={styles.meta}>
-        {formatDate(item)} · {item.state}
+        {formatDate(item)}, {item.state}
       </Text>
       <Text style={styles.body}>{item.summary}</Text>
       <Text style={styles.meta}>
@@ -37,13 +33,15 @@ function ArchiveCard({ item }: { item: ArchiveIncident }) {
           item.reviewStatus === "UNREVIEWED" ? "Not yet checked" : null,
         ]
           .filter(Boolean)
-          .join(" · ")}
+          .join(", ")}
       </Text>
     </TouchableOpacity>
   );
 }
 
 export default function CrimeArchiveScreen() {
+  const styles = useStyles();
+  const { colors: ui } = useTheme();
   const router = useRouter();
   const { state, lga } = useLocalSearchParams<{ state?: string; lga?: string }>();
   const [items, setItems] = useState<ArchiveIncident[]>([]);
@@ -74,7 +72,7 @@ export default function CrimeArchiveScreen() {
 
   return (
     <CitizenShell>
-      <StatusBar style="dark" />
+      <StatusBar style="auto" />
       <FlatList
         style={styles.scroll}
         contentContainerStyle={styles.container}
@@ -87,16 +85,7 @@ export default function CrimeArchiveScreen() {
         }}
         ListHeaderComponent={
           <>
-            <View style={styles.topBar}>
-              <ScreenBackButton fallbackHref="/(citizen)/community" />
-            </View>
-            <View style={styles.titleRow}>
-              <Icon name="library-outline" size={26} color="#0F766E" />
-              <Text style={styles.title}>Crime Archive</Text>
-            </View>
-            <Text style={styles.subtitle}>
-              Past incidents from news reports and public statements. These are not live reports.
-            </Text>
+            <ScreenTitle title="Past incidents" subtitle="From news reports and public statements. These are not live reports." back="/(citizen)/community" />
             <View style={styles.notice}>
               <Text style={styles.noticeText}>
                 The archive is incomplete. A place with no records is not a place where nothing happened.
@@ -124,7 +113,7 @@ export default function CrimeArchiveScreen() {
               <Text style={styles.link}>{error}. Tap to try again.</Text>
             </TouchableOpacity>
           ) : loading ? (
-            <ActivityIndicator color="#0F766E" />
+            <ActivityIndicator color={ui.accent} />
           ) : null
         }
       />
@@ -132,34 +121,15 @@ export default function CrimeArchiveScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  scroll: { flex: 1, backgroundColor: "#F8FAFF" },
+const useStyles = themed((ui) => ({
+  scroll: { flex: 1 },
   container: { paddingHorizontal: 20, paddingBottom: 32 },
-  topBar: { marginTop: 8, marginBottom: 8 },
-  titleRow: { flexDirection: "row", alignItems: "center", gap: 10 },
-  title: { fontSize: 24, fontWeight: "800", color: "#0F172A" },
-  subtitle: { fontSize: 14, color: "#64748B", marginTop: 4, marginBottom: 16, lineHeight: 20 },
-  notice: {
-    backgroundColor: "#F0FDFA",
-    borderRadius: 12,
-    padding: 12,
-    marginBottom: 20,
-    borderWidth: 1,
-    borderColor: "#99F6E4",
-  },
-  noticeText: { fontSize: 13, color: "#0F766E", lineHeight: 19 },
-  card: {
-    backgroundColor: "#FFFFFF",
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: "#E2E8F0",
-    padding: 16,
-    marginBottom: 12,
-    gap: 6,
-  },
-  credit: { fontSize: 12, fontWeight: "700", color: "#0F766E" },
-  cardTitle: { fontSize: 16, fontWeight: "700", color: "#0F172A" },
-  body: { fontSize: 14, color: "#0F172A", lineHeight: 20 },
-  meta: { fontSize: 13, color: "#64748B", lineHeight: 18 },
-  link: { fontSize: 14, color: "#095497", textDecorationLine: "underline", paddingVertical: 4 },
-});
+  notice: { backgroundColor: ui.accentSoft, marginHorizontal: -20, paddingHorizontal: 20, paddingVertical: 14, marginBottom: 8 },
+  noticeText: { fontSize: 16, color: ui.text, lineHeight: 23 },
+  card: { borderBottomWidth: 1, borderBottomColor: ui.border, paddingVertical: 20, gap: 4 },
+  credit: { fontSize: 15, fontWeight: "700", color: ui.accent },
+  cardTitle: { fontSize: 24, lineHeight: 30, fontFamily: HEADING_FONT, color: ui.text },
+  body: { fontSize: 17, color: ui.text, lineHeight: 26 },
+  meta: { fontSize: 15, color: ui.textSecondary, lineHeight: 21 },
+  link: { fontSize: 16, color: ui.accent, textDecorationLine: "underline", paddingVertical: 4 },
+}));

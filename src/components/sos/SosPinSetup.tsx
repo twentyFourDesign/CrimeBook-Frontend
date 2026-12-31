@@ -8,16 +8,15 @@
  */
 
 import React, { useState } from "react";
-import {
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View } from "react-native";
+import { View } from "react-native";
+import { Text } from "../common/Text";
 import { CrimeBookLoader } from "../../../src/components/common/CrimeBookLoader";
-import { LoadingState } from "../../../src/components/common/LoadingState";
-import { Icon } from "../common/Icon";
 import { PinKeypad } from "./PinKeypad";
 import { setSosPins } from "../../auth/api";
+import { ReportProgress } from "../../report/ReportProgress";
+import { themed } from "../../theme/themed";
+import { useTheme } from "../../theme/ThemeContext";
+import { HEADING_FONT } from "../../theme/fonts";
 
 type Step =
   | "cancel_enter"
@@ -32,6 +31,8 @@ interface SosPinSetupProps {
 }
 
 export function SosPinSetup({ onComplete }: SosPinSetupProps) {
+  const styles = useStyles();
+  const { colors: ui } = useTheme();
   const [step, setStep] = useState<Step>("cancel_enter");
   const [cancellationPin, setCancellationPin] = useState("");
   const [duressPin, setDuressPin] = useState("");
@@ -92,11 +93,8 @@ export function SosPinSetup({ onComplete }: SosPinSetupProps) {
   if (step === "done") {
     return (
       <View style={styles.doneBox}>
-        <View style={styles.doneIcon}>
-          <Icon name="shield-checkmark" size={40} color="#10B981" />
-        </View>
-        <Text style={styles.doneTitle}>SOS PINs Saved</Text>
-        <Text style={styles.doneSub}>Your safety codes are set.</Text>
+                <Text style={styles.doneTitle}>Your codes are set</Text>
+        <Text style={styles.doneSub}>You can change them here at any time.</Text>
       </View>
     );
   }
@@ -104,7 +102,7 @@ export function SosPinSetup({ onComplete }: SosPinSetupProps) {
   if (saving) {
     return (
       <View style={styles.doneBox}>
-        <CrimeBookLoader size="large" ballColor="#EF4444" />
+        <CrimeBookLoader size="large" ballColor={ui.accent} />
         <Text style={styles.doneSub}>Saving PINs…</Text>
       </View>
     );
@@ -112,18 +110,18 @@ export function SosPinSetup({ onComplete }: SosPinSetupProps) {
 
   const configs: Record<Step, { title: string; subtitle: string } | null> = {
     cancel_enter: {
-      title: "Set your Safety PIN",
-      subtitle: "This PIN cancels the SOS normally when you're safe." },
+      title: "Choose a Safety PIN",
+      subtitle: "You type this to end an SOS when you are safe." },
     cancel_confirm: {
-      title: "Confirm Safety PIN",
-      subtitle: "Re-enter the same PIN to confirm." },
+      title: "Type it again",
+      subtitle: "To make sure your Safety PIN is right." },
     duress_enter: {
-      title: "Set your Duress Code",
+      title: "Choose a duress code",
       subtitle:
-        "This secret code cancels the visible SOS but keeps police tracking you silently — use it if you're under threat." },
+        "Type this if someone forces you to end an SOS. It looks ended, but police still see where you are." },
     duress_confirm: {
-      title: "Confirm Duress Code",
-      subtitle: "Re-enter the duress code to confirm." },
+      title: "Type it again",
+      subtitle: "To make sure your duress code is right." },
     saving: null,
     done: null };
 
@@ -141,25 +139,11 @@ export function SosPinSetup({ onComplete }: SosPinSetupProps) {
 
   return (
     <>
-      <View style={styles.setupCard}>
-        <View style={styles.setupHeader}>
-          <Icon name="shield-checkmark-outline" size={18} color="#095497" />
-          <Text style={styles.setupTitle}>SOS Security Setup</Text>
-        </View>
+      <View style={{ marginBottom: 16 }}>
         <Text style={styles.setupBody}>
-          Create one Safety PIN and one Duress PIN. Duress PIN silently keeps emergency help active.
+          You choose two codes. The Safety PIN ends an SOS. The duress code looks the same to anyone watching, but help keeps coming.
         </Text>
-        <View style={styles.progressRow}>
-          {Array.from({ length: 4 }).map((_, i) => (
-            <View
-              key={i}
-              style={[
-                styles.progressDot,
-                i < stepIndex ? styles.progressDotActive : styles.progressDotIdle,
-              ]}
-            />
-          ))}
-        </View>
+        <ReportProgress currentStep={stepIndex} totalSteps={4} />
       </View>
 
       {error ? <Text style={styles.error}>{error}</Text> : null}
@@ -187,37 +171,9 @@ export function SosPinSetup({ onComplete }: SosPinSetupProps) {
   );
 }
 
-const styles = StyleSheet.create({
-  setupCard: {
-    backgroundColor: "#EFF6FF",
-    borderRadius: 14,
-    padding: 14,
-    borderWidth: 1,
-    borderColor: "#BFDBFE",
-    marginBottom: 16 },
-  setupHeader: { flexDirection: "row", alignItems: "center", gap: 8 },
-  setupTitle: { fontWeight: "800", color: "#05346C", fontSize: 14 },
-  setupBody: { fontSize: 13, color: "#05346C", lineHeight: 19, marginTop: 6 },
-  progressRow: { flexDirection: "row", gap: 6, marginTop: 10 },
-  progressDot: { width: 18, height: 4, borderRadius: 999 },
-  progressDotActive: { backgroundColor: "#095497" },
-  progressDotIdle: { backgroundColor: "#BFDBFE" },
-  error: {
-    color: "#EF4444",
-    fontSize: 13,
-    fontWeight: "600",
-    marginBottom: 8,
-    textAlign: "center" },
-  doneBox: {
-    alignItems: "center",
-    paddingVertical: 40,
-    gap: 12 },
-  doneIcon: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
-    backgroundColor: "#ECFDF5",
-    justifyContent: "center",
-    alignItems: "center" },
-  doneTitle: { fontSize: 20, fontWeight: "800", color: "#111" },
-  doneSub: { fontSize: 14, color: "#64748B" } });
+const useStyles = themed((ui) => ({
+  setupBody: { fontSize: 17, color: ui.text, lineHeight: 26, marginBottom: 20 },
+  error: { color: ui.danger, fontSize: 16, fontWeight: "600", marginBottom: 8 },
+  doneBox: { paddingVertical: 24, gap: 6 },
+  doneTitle: { fontSize: 24, lineHeight: 30, fontFamily: HEADING_FONT, color: ui.text },
+  doneSub: { fontSize: 17, color: ui.textSecondary } }));

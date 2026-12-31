@@ -1,15 +1,19 @@
 import { useCallback } from "react";
-import { RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
-import { Icon } from "../../src/components/common/Icon";
+import { RefreshControl, ScrollView, View } from "react-native";
+import { Text } from "../../src/components/common/Text";
 import { StatusBar } from "expo-status-bar";
 import { CitizenShell } from "../../src/components/citizen/CitizenShell";
-import { ScreenBackButton } from "../../src/components/common/ScreenBackButton";
-import { LoadingState } from "../../src/components/common/LoadingState";
 import { fetchCitizenAppeals } from "../../src/auth/api";
 import { useAppDataCache } from "../../src/cache/AppDataCacheContext";
 import { useCachedData } from "../../src/hooks/useCachedData";
+import { ListState, ScreenTitle } from "../../src/components/common/ScreenTitle";
+import { shortDate } from "../../src/constants/labels";
+import { themed } from "../../src/theme/themed";
+import { useTheme } from "../../src/theme/ThemeContext";
+import { HEADING_FONT } from "../../src/theme/fonts";
 
 export default function PoliceAppealsScreen() {
+  const styles = useStyles();
   const { setPublicAppeals } = useAppDataCache();
   const {
     data: appeals,
@@ -30,46 +34,26 @@ export default function PoliceAppealsScreen() {
 
   return (
     <CitizenShell>
-      <StatusBar style="dark" />
+      <StatusBar style="auto" />
       <ScrollView
         style={styles.scroll}
         contentContainerStyle={styles.container}
         refreshControl={<RefreshControl refreshing={revalidating} onRefresh={refreshAll} />}
       >
-        <View style={styles.topBar}>
-          <ScreenBackButton fallbackHref="/(citizen)/community" />
-        </View>
-
-        <View style={styles.titleRow}>
-          <Icon name="megaphone" size={26} color="#7C3AED" />
-          <Text style={styles.title}>Police Appeals</Text>
-        </View>
-        <Text style={styles.subtitle}>
-          Public requests for information on open investigations
-        </Text>
+        <ScreenTitle title="Police appeals" subtitle="Officers are asking for your help." back="/(citizen)/community" />
 
         {error ? <Text style={styles.errorText}>{error}</Text> : null}
 
         {loading ? (
-          <LoadingState message="Loading appeals…" />
+          <ListState loading />
         ) : !appeals?.length ? (
-          <Text style={styles.emptyText}>No active police appeals right now.</Text>
+          <Text style={styles.emptyText}>No appeals right now.</Text>
         ) : (
           appeals.map((a) => (
             <View key={a.id} style={styles.appealCard}>
-              <View style={styles.appealBadge}>
-                <Icon name="alert-circle" size={14} color="#92400E" />
-                <Text style={styles.appealBadgeText}>POLICE APPEAL</Text>
-              </View>
               <Text style={styles.appealTitle}>{a.title}</Text>
-              <Text style={styles.appealCase}>Case #{a.caseNumber}</Text>
               <Text style={styles.appealBody}>{a.description}</Text>
-              <View style={styles.appealFooter}>
-                <Icon name="time-outline" size={12} color="#A8A29E" />
-                <Text style={styles.appealMeta}>
-                  {new Date(a.createdAt).toLocaleDateString()}
-                </Text>
-              </View>
+              <Text style={styles.appealMeta}>Case {a.caseNumber}, {shortDate(a.createdAt)}</Text>
             </View>
           ))
         )}
@@ -78,51 +62,13 @@ export default function PoliceAppealsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  scroll: { flex: 1, backgroundColor: "#F8FAFF" },
+const useStyles = themed((ui) => ({
+  scroll: { flex: 1 },
   container: { paddingHorizontal: 20, paddingBottom: 32 },
-  topBar: { marginTop: 8, marginBottom: 8 },
-  titleRow: { flexDirection: "row", alignItems: "center", gap: 10 },
-  title: { fontSize: 24, fontWeight: "800", color: "#0F172A" },
-  subtitle: { fontSize: 14, color: "#64748B", marginTop: 4, marginBottom: 20, lineHeight: 20 },
-  appealCard: {
-    borderRadius: 20,
-    padding: 20,
-    marginBottom: 16,
-    borderWidth: 1,
-    borderColor: "#FDE68A",
-    backgroundColor: "#FFFBEB",
-  },
-  appealBadge: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: "#FEF3C7",
-    alignSelf: "flex-start",
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 6,
-    gap: 4,
-    marginBottom: 12,
-  },
-  appealBadgeText: {
-    fontSize: 10,
-    fontWeight: "800",
-    color: "#92400E",
-    letterSpacing: 0.5,
-  },
-  appealTitle: { fontSize: 17, fontWeight: "700", color: "#451a03" },
-  appealCase: { fontSize: 13, fontWeight: "600", color: "#92400E", marginTop: 4, marginBottom: 8 },
-  appealBody: { fontSize: 14, color: "#78350f", lineHeight: 22 },
-  appealFooter: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginTop: 16,
-    paddingTop: 12,
-    borderTopWidth: 1,
-    borderTopColor: "rgba(146, 64, 14, 0.1)",
-    gap: 6,
-  },
-  appealMeta: { fontSize: 12, fontWeight: "600", color: "#A8A29E" },
-  errorText: { fontSize: 13, color: "#DC2626", marginBottom: 12 },
-  emptyText: { fontSize: 14, color: "#94A3B8", textAlign: "center", paddingVertical: 32 },
-});
+  appealCard: { borderTopWidth: 1, borderTopColor: ui.border, paddingVertical: 18 },
+  appealTitle: { fontSize: 24, lineHeight: 30, fontFamily: HEADING_FONT, color: ui.text },
+  appealBody: { fontSize: 17, color: ui.text, lineHeight: 26, marginTop: 8 },
+  appealMeta: { fontSize: 15, color: ui.textSecondary, marginTop: 10 },
+  errorText: { fontSize: 15, color: ui.danger, marginBottom: 12 },
+  emptyText: { fontSize: 17, color: ui.textSecondary },
+}));

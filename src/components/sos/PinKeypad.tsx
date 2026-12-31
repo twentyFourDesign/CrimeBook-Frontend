@@ -1,14 +1,10 @@
 import React, { useEffect, useRef, useState } from "react";
-import {
-  Animated,
-  Modal,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  Vibration,
-  View,
-} from "react-native";
+import { Animated, Modal, TouchableOpacity, Vibration, View } from "react-native";
+import { Text } from "../common/Text";
 import { Icon } from "../common/Icon";
+import { themed } from "../../theme/themed";
+import { useTheme } from "../../theme/ThemeContext";
+import { HEADING_FONT } from "../../theme/fonts";
 
 interface PinKeypadProps {
   visible: boolean;
@@ -40,6 +36,8 @@ export function PinKeypad({
   pinLength = 4,
   resetKey,
 }: PinKeypadProps) {
+  const styles = useStyles();
+  const { colors: ui } = useTheme();
   const [digits, setDigits] = useState<string[]>([]);
   const shakeAnim = useRef(new Animated.Value(0)).current;
   const dotAnims = useRef(
@@ -114,7 +112,7 @@ export function PinKeypad({
             </View>
             {onCancel ? (
               <TouchableOpacity style={styles.cancelBtn} onPress={onCancel} disabled={loading}>
-                <Icon name="close" size={20} color="#94A3B8" />
+                <Icon name="close" size={26} color={ui.text} />
               </TouchableOpacity>
             ) : null}
           </View>
@@ -163,7 +161,7 @@ export function PinKeypad({
                     activeOpacity={0.6}
                   >
                     {key === "⌫" ? (
-                      <Icon name="backspace-outline" size={24} color="#CBD5E1" />
+                      <Icon name="backspace-outline" size={30} color={ui.text} />
                     ) : (
                       <Text style={styles.keyText}>{key}</Text>
                     )}
@@ -174,7 +172,7 @@ export function PinKeypad({
           </View>
 
           {loading && (
-            <Text style={styles.verifying}>Verifying…</Text>
+            <Text style={styles.verifying}>Checking…</Text>
           )}
         </View>
       </View>
@@ -182,115 +180,34 @@ export function PinKeypad({
   );
 }
 
-const styles = StyleSheet.create({
-  overlay: {
-    flex: 1,
-    backgroundColor: "rgba(0,0,0,0.65)",
-    justifyContent: "flex-end",
-  },
-  sheet: {
-    backgroundColor: "#0F172A",
-    borderTopLeftRadius: 32,
-    borderTopRightRadius: 32,
-    paddingTop: 28,
-    paddingBottom: 40,
-    paddingHorizontal: 24,
-    alignItems: "center",
-  },
-  headerRow: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    justifyContent: "space-between",
-    width: "100%",
-    marginBottom: 28,
-  },
+const useStyles = themed((ui) => ({
+  overlay: { flex: 1, backgroundColor: "rgba(4,24,47,0.6)", justifyContent: "flex-end" },
+  sheet: { backgroundColor: ui.bg, paddingTop: 28, paddingBottom: 28, alignItems: "center" },
+  headerRow: { flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", width: "100%", paddingHorizontal: 24, marginBottom: 24 },
   headerTextBlock: { flex: 1 },
-  title: {
-    fontSize: 20,
-    fontWeight: "800",
-    color: "#F1F5F9",
-    lineHeight: 28,
-  },
-  subtitle: {
-    fontSize: 13,
-    color: "#64748B",
-    marginTop: 4,
-    fontWeight: "500",
-  },
-  cancelBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: "#1E293B",
-    justifyContent: "center",
-    alignItems: "center",
-    marginLeft: 12,
-  },
+  title: { fontSize: 30, lineHeight: 36, fontFamily: HEADING_FONT, color: ui.text },
+  subtitle: { fontSize: 17, lineHeight: 25, color: ui.textSecondary, marginTop: 6 },
+  cancelBtn: { width: 44, height: 44, justifyContent: "center", alignItems: "center", marginRight: -10 },
   dots: {
     flexDirection: "row",
     gap: 16,
     marginBottom: 8,
   },
-  dot: {
-    width: 18,
-    height: 18,
-    borderRadius: 9,
-  },
-  dotEmpty: {
-    borderWidth: 2,
-    borderColor: "#334155",
-    backgroundColor: "transparent",
-  },
-  dotFilled: {
-    backgroundColor: "#EF4444",
-    borderWidth: 0,
-  },
-  error: {
-    color: "#F87171",
-    fontSize: 13,
-    fontWeight: "600",
-    marginBottom: 20,
-    textAlign: "center",
-  },
-  errorPlaceholder: {
-    fontSize: 13,
-    marginBottom: 20,
-  },
-  keypad: {
-    width: "100%",
-    gap: 12,
-  },
-  keyRow: {
-    flexDirection: "row",
-    justifyContent: "center",
-    gap: 16,
-  },
-  key: {
-    width: 88,
-    height: 64,
-    borderRadius: 20,
-    backgroundColor: "#1E293B",
-    justifyContent: "center",
-    alignItems: "center",
-    borderWidth: 1,
-    borderColor: "#334155",
-  },
-  keyInvisible: {
-    backgroundColor: "transparent",
-    borderColor: "transparent",
-  },
-  keyBackspace: {
-    backgroundColor: "#1E293B",
-  },
-  keyText: {
-    fontSize: 26,
-    fontWeight: "700",
-    color: "#F1F5F9",
-  },
+  dot: { width: 22, height: 22, borderRadius: 11 },
+  dotEmpty: { borderWidth: 4, borderColor: ui.borderStrong, backgroundColor: ui.bg },
+  dotFilled: { backgroundColor: ui.line },
+  error: { color: ui.danger, fontSize: 16, lineHeight: 23, fontWeight: "600", marginVertical: 12, paddingHorizontal: 24, textAlign: "center" },
+  errorPlaceholder: { fontSize: 16, lineHeight: 23, marginVertical: 12 },
+  keypad: { width: "100%", gap: 4 },
+  keyRow: { flexDirection: "row", gap: 4 },
+  key: { flex: 1, height: 72, backgroundColor: ui.surfaceFaint, justifyContent: "center", alignItems: "center" },
+  keyInvisible: { backgroundColor: "transparent" },
+  keyBackspace: { backgroundColor: ui.surfaceFaint },
+  keyText: { fontSize: 32, fontWeight: "600", color: ui.text },
   verifying: {
     marginTop: 16,
-    color: "#64748B",
-    fontSize: 13,
+    color: ui.textSecondary,
+    fontSize: 15,
     fontWeight: "600",
   },
-});
+}));

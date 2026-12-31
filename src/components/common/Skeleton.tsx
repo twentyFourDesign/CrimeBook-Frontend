@@ -1,5 +1,7 @@
 import React, { useEffect, useRef } from "react";
-import { Animated, StyleSheet, View, ViewStyle } from "react-native";
+import { Animated, View, ViewStyle } from "react-native";
+import { themed } from "../../theme/themed";
+import { useTheme } from "../../theme/ThemeContext";
 
 interface SkeletonProps {
   width?: number | string;
@@ -12,10 +14,11 @@ interface SkeletonProps {
 export const Skeleton: React.FC<SkeletonProps> = ({
   width,
   height,
-  borderRadius = 8,
+  borderRadius = 0,
   style,
   circle,
 }) => {
+  const { colors: ui } = useTheme();
   const opacity = useRef(new Animated.Value(0.3)).current;
 
   useEffect(() => {
@@ -45,7 +48,7 @@ export const Skeleton: React.FC<SkeletonProps> = ({
     //@ts-ignore
     height: height || 20,
     borderRadius: circle ? (typeof height === "number" ? height / 2 : 999) : borderRadius,
-    backgroundColor: "#E2E8F0",
+    backgroundColor: ui.surfaceFaint,
   };
 
   return <Animated.View style={[skeletonStyle, { opacity }, style]} />;
@@ -54,11 +57,14 @@ export const Skeleton: React.FC<SkeletonProps> = ({
 export const SkeletonRow: React.FC<{ children: React.ReactNode; style?: ViewStyle }> = ({
   children,
   style,
-}) => <View style={[styles.row, style]}>{children}</View>;
+}) => {
+  const styles = useStyles();
+  return <View style={[styles.row, style]}>{children}</View>;
+};
 
-const styles = StyleSheet.create({
+const useStyles = themed((ui) => ({
   row: {
     flexDirection: "row",
     alignItems: "center",
   },
-});
+}));

@@ -3,7 +3,7 @@ import { useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 /** Horizontal padding for report flows — keeps content off screen edges. */
-export const REPORT_H_PAD = 24;
+export const REPORT_H_PAD = 20;
 
 const GRID_GAP = 12;
 const GRID_COLS = 3;

@@ -1,6 +1,7 @@
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Alert, BackHandler } from "react-native";
-import { CrimeBookLoader } from "../../src/components/common/CrimeBookLoader";
-import { LoadingState } from "../../src/components/common/LoadingState";
+import { Alert, BackHandler, Pressable, ScrollView, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Heading, Text } from "../../src/components/common/Text";
+import { Slab } from "../../src/components/common/Slab";
 import { useRouter, useFocusEffect } from "expo-router";
 import { ScreenBackButton } from "../../src/components/common/ScreenBackButton";
 import { useCallback, useState } from "react";
@@ -9,35 +10,34 @@ import { useAuth } from "../../src/auth/AuthContext";
 import { setOnboardingIntent } from "../../src/auth/api";
 import type { OnboardingIntent } from "../../src/auth/types";
 import { Icon, type IconName } from "../../src/components/common/Icon";
+import { themed } from "../../src/theme/themed";
+import { useTheme } from "../../src/theme/ThemeContext";
 
 const roles = [
   {
     id: "citizen" as const,
     intent: "STANDARD_CITIZEN" as OnboardingIntent,
     title: "Citizen",
-    subtitle: "Standard user",
-    icon: "person" as IconName,
-    perks: ["Report crimes", "View activity", "Receive safety alerts"],
-    badge: null },
+    subtitle: "Report crimes, follow your reports and use SOS.",
+    icon: "person" as IconName, },
   {
     id: "verified_citizen" as const,
     intent: "VERIFIED_COMMUNITY" as OnboardingIntent,
     title: "Verified citizen",
-    subtitle: "Community leader",
-    icon: "checkmark-circle" as IconName,
-    perks: ["Validate incident reports", "Neighbourhood alerts", "Moderate community activity"],
-    badge: { label: "Requires ID verification", color: "#F59E0B" } },
+    subtitle: "All of that, plus confirm other people's reports. We check your ID first.",
+    icon: "checkmark-circle" as IconName, },
   {
     id: "police" as const,
     intent: "POLICE" as OnboardingIntent,
     title: "Police officer",
-    subtitle: "Law enforcement",
-    icon: "shield" as IconName,
-    perks: ["Respond to incidents", "View live reports", "Case management"],
-    badge: { label: "Requires admin approval", color: "#10B981" } },
+    subtitle: "Respond to incidents and run cases. An administrator approves you first.",
+    icon: "shield" as IconName, },
 ];
 
 export default function ChooseRole() {
+  const styles = useStyles();
+  const { colors: ui } = useTheme();
+  const insets = useSafeAreaInsets();
   const router = useRouter();
   const { refreshUser } = useAuth();
   const [selected, setSelected] = useState<(typeof roles)[number]["id"]>("verified_citizen");
@@ -82,67 +82,47 @@ export default function ChooseRole() {
   };
 
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={styles.container}>
-      <StatusBar style="dark" />
-
-      <View style={styles.header}>
+    <ScrollView
+      style={{ flex: 1, backgroundColor: ui.bg }}
+      contentContainerStyle={{ flexGrow: 1, paddingTop: insets.top + 12, paddingBottom: insets.bottom }}
+    >
+      <StatusBar style="auto" />
+      <View style={{ paddingHorizontal: 20, marginBottom: 20 }}>
         <ScreenBackButton fallbackHref="/(auth)/login" />
-        <Text style={styles.title}>Choose your role</Text>
+        <Heading size={36}>How will you use CrimeBook?</Heading>
       </View>
 
-      {roles.map((role) => (
-        <TouchableOpacity
-          key={role.id}
-          style={[styles.card, selected === role.id && styles.selectedCard]}
-          onPress={() => setSelected(role.id)}
-          activeOpacity={0.8}
-        >
-          <View style={styles.cardHeader}>
-            <View style={styles.iconCircle}>
-              <Icon name={role.icon} size={20} color="#095497" />
-            </View>
-            <View style={styles.cardTitleBlock}>
-              <Text style={styles.roleTitle}>{role.title}</Text>
-              <Text style={styles.roleSubtitle}>{role.subtitle}</Text>
-            </View>
-            {selected === role.id && <Icon name="checkmark" size={20} color="#095497" />}
-          </View>
+      <View style={{ flex: 1 }} accessibilityRole="radiogroup">
+        {roles.map((role) => {
+          const on = selected === role.id;
+          return (
+            <Pressable
+              key={role.id}
+              onPress={() => setSelected(role.id)}
+              accessibilityRole="radio"
+              accessibilityState={{ checked: on }}
+              style={[styles.role, on && { backgroundColor: ui.fill }]}
+            >
+              <Icon name={role.icon} size={32} color={on ? ui.onFill : ui.accent} />
+              <View style={{ flex: 1 }}>
+                <Text style={[styles.roleTitle, on && { color: ui.onFill }]}>{role.title}</Text>
+                <Text style={[styles.roleText, on && { color: ui.onFill }]}>{role.subtitle}</Text>
+              </View>
+              {on ? <Icon name="checkmark" size={26} color={ui.onFill} /> : null}
+            </Pressable>
+          );
+        })}
+      </View>
 
-          {role.perks.map((perk, i) => (
-            <Text key={i} style={styles.perk}>
-              • {perk}
-            </Text>
-          ))}
-
-          {role.badge && (
-            <View style={[styles.badge, { borderColor: role.badge.color }]}>
-              <Text style={[styles.badgeText, { color: role.badge.color }]}>{role.badge.label}</Text>
-            </View>
-          )}
-        </TouchableOpacity>
-      ))}
-
-      <TouchableOpacity style={styles.button} onPress={onContinue} disabled={loading}>
-        {loading ? <CrimeBookLoader size="small" barColor="#fff" ballColor="#93C5FD" /> : <Text style={styles.buttonText}>Continue</Text>}
-      </TouchableOpacity>
+      <View style={{ padding: 20 }}>
+        <Slab label="Continue" trailing="arrow-forward" onPress={onContinue} busy={loading} />
+      </View>
     </ScrollView>
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: "#fff" },
-  container: { flexGrow: 1, backgroundColor: "#fff", paddingHorizontal: 20, paddingTop: 56, paddingBottom: 40 },
-  header: { flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 28 },
-  title: { fontSize: 20, fontWeight: "700", color: "#111" },
-  card: { borderWidth: 1.5, borderColor: "#E2E8F0", borderRadius: 14, padding: 16, marginBottom: 14, backgroundColor: "#fff" },
-  selectedCard: { borderColor: "#095497", backgroundColor: "#EFF6FF" },
-  cardHeader: { flexDirection: "row", alignItems: "center", marginBottom: 10, gap: 10 },
-  iconCircle: { width: 36, height: 36, borderRadius: 18, backgroundColor: "#E0EAFF", justifyContent: "center", alignItems: "center" },
-  cardTitleBlock: { flex: 1 },
-  roleTitle: { fontSize: 15, fontWeight: "700", color: "#111" },
-  roleSubtitle: { fontSize: 12, color: "#888" },
-  perk: { fontSize: 13, color: "#444", lineHeight: 22 },
-  badge: { marginTop: 10, borderWidth: 1, borderRadius: 6, paddingHorizontal: 8, paddingVertical: 3, alignSelf: "flex-start" },
-  badgeText: { fontSize: 11, fontWeight: "600" },
-  button: { width: "100%", backgroundColor: "#095497", paddingVertical: 16, borderRadius: 12, alignItems: "center", marginTop: 8 },
-  buttonText: { color: "#fff", fontSize: 16, fontWeight: "600" } });
+const useStyles = themed((ui) => ({
+  role: { flexDirection: "row", alignItems: "flex-start", gap: 16, paddingHorizontal: 20, paddingVertical: 22, borderTopWidth: 1, borderTopColor: ui.border },
+  roleTitle: { fontSize: 20, lineHeight: 26, fontWeight: "700", color: ui.text },
+  roleText: { fontSize: 16, lineHeight: 24, color: ui.textSecondary, marginTop: 2 },
+}));

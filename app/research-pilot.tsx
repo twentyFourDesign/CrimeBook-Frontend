@@ -1,13 +1,6 @@
 import { useEffect, useState } from "react";
-import {
-  ActivityIndicator,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
-} from "react-native";
+import { ActivityIndicator, ScrollView, TouchableOpacity, View } from "react-native";
+import { Text, TextInput } from "../src/components/common/Text";
 import { SafeAreaView } from "react-native-safe-area-context";
 import {
   fetchOpenPilots,
@@ -17,6 +10,9 @@ import {
 } from "../src/auth/api";
 import { ScreenBackButton } from "../src/components/common/ScreenBackButton";
 import { Icon } from "../src/components/common/Icon";
+import { themed } from "../src/theme/themed";
+import { useTheme } from "../src/theme/ThemeContext";
+import { HEADING_FONT } from "../src/theme/fonts";
 
 const EVENTS = [
   ["ARMED_ATTACK", "Armed attack"],
@@ -46,6 +42,7 @@ function Choice<T extends string>(props: {
   value: T | null;
   onChange: (v: T) => void;
 }) {
+  const styles = useStyles();
   return (
     <View style={styles.block} accessibilityRole="radiogroup">
       <Text style={styles.question}>{props.question}</Text>
@@ -81,6 +78,8 @@ function toIsoDate(d: string, m: string, y: string) {
  * keeps nothing on the phone.
  */
 export default function ResearchPilotScreen() {
+  const styles = useStyles();
+  const { colors: ui } = useTheme();
   const [pilot, setPilot] = useState<OpenPilot | null>(null);
   const [loading, setLoading] = useState(true);
   const [agreed, setAgreed] = useState(false);
@@ -150,7 +149,7 @@ export default function ResearchPilotScreen() {
         <Text style={styles.warning}>
           This is a study. Nobody will be sent to help. In an emergency, call 112.
         </Text>
-        {loading && <ActivityIndicator color="#0F766E" />}
+        {loading && <ActivityIndicator color={ui.accent} />}
         {!loading && !pilot && <Text style={styles.body}>No study is open at the moment.</Text>}
 
         {receipt ? (
@@ -215,7 +214,7 @@ export default function ResearchPilotScreen() {
             <Text style={styles.question}>Delete an earlier report</Text>
             <TextInput style={styles.input} value={code} onChangeText={setCode} placeholder="Your code" accessibilityLabel="Your code" autoCapitalize="characters" autoCorrect={false} />
             <TouchableOpacity
-              style={[styles.option, code.length < 16 && styles.buttonOff]}
+              style={[styles.option, code.length < 16 && { opacity: 0.6 }]}
               disabled={code.length < 16 || busy}
               onPress={withdraw}
               accessibilityRole="button"
@@ -229,22 +228,22 @@ export default function ResearchPilotScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: "#F8FAFF" },
+const useStyles = themed((ui) => ({
+  screen: { flex: 1, backgroundColor: ui.bg },
   container: { padding: 20, paddingBottom: 48, gap: 16 },
-  title: { fontSize: 24, fontWeight: "800", color: "#0F172A" },
-  warning: { fontSize: 14, lineHeight: 20, color: "#92400E", backgroundColor: "#FEF9C3", borderRadius: 12, padding: 12 },
-  body: { fontSize: 15, lineHeight: 22, color: "#0F172A" },
-  block: { gap: 8 },
-  question: { fontSize: 16, fontWeight: "700", color: "#0F172A" },
-  option: { borderWidth: 1, borderColor: "#CBD5E1", borderRadius: 12, padding: 14, backgroundColor: "#FFFFFF" },
-  optionOn: { borderColor: "#0F766E", backgroundColor: "#F0FDFA" },
-  optionText: { fontSize: 15, color: "#0F172A" },
-  optionTextOn: { color: "#0F766E", fontWeight: "600" },
+  title: { fontSize: 34, lineHeight: 41, fontFamily: HEADING_FONT, color: ui.text },
+  warning: { fontSize: 16, lineHeight: 23, color: ui.warning, backgroundColor: ui.warningBg, padding: 12 },
+  body: { fontSize: 17, color: ui.text, lineHeight: 26 },
+  block: { gap: 4, marginTop: 12 },
+  question: { fontSize: 24, lineHeight: 30, fontFamily: HEADING_FONT, color: ui.text },
+  option: { minHeight: 52, justifyContent: "center", paddingHorizontal: 16, paddingVertical: 12, backgroundColor: ui.surfaceFaint },
+  optionOn: { backgroundColor: ui.fill },
+  optionText: { fontSize: 17, fontWeight: "600", color: ui.text },
+  optionTextOn: { color: ui.onFill },
   row: { flexDirection: "row", gap: 8 },
-  input: { flex: 1, minWidth: 0, minHeight: 48, borderWidth: 1, borderColor: "#CBD5E1", borderRadius: 12, paddingHorizontal: 12, fontSize: 16, color: "#0F172A", backgroundColor: "#FFFFFF" },
-  button: { backgroundColor: "#0F766E", borderRadius: 12, padding: 16, alignItems: "center" },
-  buttonOff: { opacity: 0.45 },
-  buttonText: { color: "#FFFFFF", fontSize: 16, fontWeight: "700" },
-  receipt: { fontSize: 22, fontWeight: "700", letterSpacing: 1, color: "#0F172A", textAlign: "center", padding: 16, backgroundColor: "#FFFFFF", borderRadius: 12 },
-});
+  input: { flex: 1, minWidth: 0, minHeight: 52, backgroundColor: ui.surfaceFaint, borderBottomWidth: 2, borderBottomColor: ui.borderStrong, paddingHorizontal: 14, fontSize: 17, color: ui.text },
+  button: { backgroundColor: ui.fill, minHeight: 60, paddingHorizontal: 20, justifyContent: "center" },
+  buttonOff: { backgroundColor: ui.fillDisabled },
+  buttonText: { color: ui.onFill, fontSize: 18, fontWeight: "700" },
+  receipt: { fontSize: 30, fontFamily: HEADING_FONT, color: ui.text, paddingVertical: 16 },
+}));

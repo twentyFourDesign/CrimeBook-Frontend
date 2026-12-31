@@ -1,130 +1,99 @@
-// ─────────────────────────────────────────────
-// Design Tokens – Light & Dark Palettes
-// Uber / iOS level aesthetic
-// ─────────────────────────────────────────────
-
+// CrimeBook colours. Everything comes from the logo's navy, blue and teal, plus one red kept for SOS and danger.
 import { BRAND } from "../constants/branding";
 
-export const LIGHT = {
-  // Backgrounds
-  bg:               "#F8FAFF",
-  surface:          "#FFFFFF",
-  surfaceElevated:  "#FFFFFF",
-  surfaceFaint:     "#F1F5F9",
-
-  // Borders
-  border:           "#F1F5F9",
-  borderStrong:     "#E2E8F0",
-
-  // Text
-  text:             "#0F172A",
-  textSecondary:    "#475569",
-  textTertiary:     "#94A3B8",
-  textInverse:      "#FFFFFF",
-
-  // Accent (Blue)
-  accent:           BRAND.blue,
-  accentSoft:       "#EFF6FF",
-  accentMuted:      "#DBEAFE",
-
-  // Status colors
-  success:          "#16A34A",
-  successBg:        "#DCFCE7",
-  warning:          "#D97706",
-  warningBg:        "#FEF9C3",
-  danger:           "#DC2626",
-  dangerBg:         "#FEE2E2",
-
-  // Tab bar
-  tabBg:            "#FFFFFF",
-  tabBorder:        "#E8ECF1",
-  tabActive:        BRAND.blue,
-  tabInactive:      "#94A3B8",
-
-  // Safe area
-  safeArea:         "#FFFFFF",
-
-  // Shell
-  shellBg:          "#F8FAFF",
-
-  // Card shadow
-  shadow:           "#000000",
-  shadowOpacity:    0.05,
-} as const;
-
-export const DARK = {
-  // Backgrounds — true black, like Uber
-  bg:               "#000000",
-  surface:          "#141414",
-  surfaceElevated:  "#1F1F1F",
-  surfaceFaint:     "#0A0A0A",
-
-  // Borders — very subtle
-  border:           "#2A2A2A",
-  borderStrong:     "#3A3A3A",
-
-  // Text — white and greys
-  text:             "#FFFFFF",
-  textSecondary:    "#A3A3A3",
-  textTertiary:     "#525252",
-  textInverse:      "#000000",
-
-  // Accent — the logo teal, because the logo blue is too dark on black
-  accent:           BRAND.teal,
-  accentSoft:       "#0D1F3C",
-  accentMuted:      "#1A3057",
-
-  // Status — muted in dark, nearly monochrome
-  success:          "#30D158",
-  successBg:        "#0A2010",
-  warning:          "#FFD60A",
-  warningBg:        "#1F1800",
-  danger:           "#FF453A",
-  dangerBg:         "#200805",
-
-  // Tab bar
-  tabBg:            "#141414",
-  tabBorder:        "#2A2A2A",
-  tabActive:        BRAND.teal,
-  tabInactive:      "#525252",
-
-  // Safe area
-  safeArea:         "#141414",
-
-  // Shell
-  shellBg:          "#000000",
-
-  // Card shadow
-  shadow:           "#000000",
-  shadowOpacity:    0.6,
-} as const;
-
 export type ColorPalette = {
+  /** Page */
   bg: string;
+  /** Inputs, sheets and anything that sits on the page */
   surface: string;
-  surfaceElevated: string;
+  /** Quiet blocks: tab bar, notes, selected rows */
   surfaceFaint: string;
   border: string;
   borderStrong: string;
+
   text: string;
   textSecondary: string;
   textTertiary: string;
-  textInverse: string;
+
+  /** Links, icons and small highlights */
   accent: string;
   accentSoft: string;
-  accentMuted: string;
+  /** Solid blocks and main buttons. Text on them is always onFill. */
+  fill: string;
+  fillAlt: string;
+  fillDisabled: string;
+  onFill: string;
+  onFillSoft: string;
+  /** The progress line, map markers and step dots */
+  line: string;
+  onLine: string;
+
   success: string;
   successBg: string;
   warning: string;
   warningBg: string;
   danger: string;
   dangerBg: string;
-  tabBg: string;
-  tabBorder: string;
-  tabActive: string;
-  tabInactive: string;
-  safeArea: string;
-  shellBg: string;
-  shadow: string;
-  shadowOpacity: number;
+  /** SOS and other emergencies, the same in light and dark */
+  sos: string;
+};
+
+export const LIGHT: ColorPalette = {
+  bg: "#FFFFFF",
+  surface: "#FFFFFF",
+  surfaceFaint: "#E9F2F8",
+  border: "#C9D8E6",
+  borderStrong: "#8AA5BD",
+
+  text: BRAND.navy,
+  textSecondary: "#3B5878",
+  textTertiary: "#506C88",
+
+  accent: BRAND.blue,
+  accentSoft: "#CFE6F1",
+  fill: BRAND.navy,
+  fillAlt: BRAND.blue,
+  fillDisabled: "#567593",
+  onFill: "#FFFFFF",
+  onFillSoft: "#CFE6F1",
+  line: BRAND.blue,
+  onLine: "#FFFFFF",
+
+  success: "#17633D",
+  successBg: "#D8EEE2",
+  warning: "#7A4A00",
+  warningBg: "#FBE8C4",
+  danger: "#B0121E",
+  dangerBg: "#FBE0E1",
+  sos: "#BE1622",
+};
+
+export const DARK: ColorPalette = {
+  bg: "#04182F",
+  surface: "#0A2747",
+  surfaceFaint: "#0A2A4C",
+  border: "#234567",
+  borderStrong: "#4B7197",
+
+  text: "#FFFFFF",
+  textSecondary: "#B4CADF",
+  textTertiary: "#9DB6CE",
+
+  accent: "#6CC3E6",
+  accentSoft: "#123F66",
+  fill: "#0B5CA5",
+  fillAlt: BRAND.blue,
+  fillDisabled: "#2C4F72",
+  onFill: "#FFFFFF",
+  onFillSoft: "#CFE6F1",
+  line: BRAND.teal,
+  onLine: "#04182F",
+
+  success: "#7FDBAA",
+  successBg: "#0F3B2A",
+  warning: "#F7C566",
+  warningBg: "#40300E",
+  danger: "#FF9A9A",
+  dangerBg: "#4A141C",
+  sos: "#BE1622",
 };
