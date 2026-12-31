@@ -126,10 +126,10 @@ export default function CreateGroupScreen() {
           <View style={styles.locationCard}>
             <Text style={styles.locationLabel}>Group Location</Text>
             {locLoading ? (
-              <CrimeBookLoader size="small" ballColor="#2563EB" />
+              <CrimeBookLoader size="small" ballColor="#095497" />
             ) : location ? (
               <Text style={styles.locationValue}>
-                <Icon name="location" size={14} color="#2563EB" /> {location.latitude.toFixed(4)}, {location.longitude.toFixed(4)} (Current)
+                <Icon name="location" size={14} color="#095497" /> {location.latitude.toFixed(4)}, {location.longitude.toFixed(4)} (Current)
               </Text>
             ) : (
               <Text style={styles.locationError}>Location not acquired</Text>
@@ -174,11 +174,11 @@ const styles = StyleSheet.create({
     padding: 16,
     borderWidth: 1,
     borderColor: "#DBEAFE" },
-  locationLabel: { fontSize: 12, fontWeight: "700", color: "#2563EB", marginBottom: 4, textTransform: "uppercase" },
+  locationLabel: { fontSize: 12, fontWeight: "700", color: "#095497", marginBottom: 4, textTransform: "uppercase" },
   locationValue: { fontSize: 14, color: "#1E293B" },
   locationError: { fontSize: 14, color: "#EF4444" },
   createBtn: {
-    backgroundColor: "#2563EB",
+    backgroundColor: "#095497",
     borderRadius: 14,
     paddingVertical: 16,
     alignItems: "center",

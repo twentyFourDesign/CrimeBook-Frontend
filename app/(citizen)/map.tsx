@@ -135,7 +135,7 @@ export default function MapScreen() {
             <View>
               <View style={styles.headerContent}>
                 <Text style={styles.title}>Live Safety Map</Text>
-                {loading && <CrimeBookLoader size="small" ballColor="#2563EB" />}
+                {loading && <CrimeBookLoader size="small" ballColor="#095497" />}
               </View>
               <Text style={styles.subtitle}>
                 {points.length > 0
@@ -144,7 +144,7 @@ export default function MapScreen() {
               </Text>
             </View>
             <TouchableOpacity onPress={toggleFilters} style={styles.filterToggleButton}>
-              <Icon name="filter" size={20} color={showFilters ? "#2563EB" : "#64748B"} />
+              <Icon name="filter" size={20} color={showFilters ? "#095497" : "#64748B"} />
             </TouchableOpacity>
           </View>
 
@@ -309,13 +309,13 @@ const styles = StyleSheet.create({
     borderColor: "transparent" },
   filterPillActive: {
     backgroundColor: "#EFF6FF",
-    borderColor: "#3B82F6" },
+    borderColor: "#095497" },
   filterPillText: {
     fontSize: 13,
     fontWeight: "600",
     color: "#475569" },
   filterPillTextActive: {
-    color: "#2563EB" },
+    color: "#095497" },
   errorOverlay: {
     position: "absolute",
     top: 90,

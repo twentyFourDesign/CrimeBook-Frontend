@@ -26,7 +26,7 @@ export default function PoliceReview() {
         <View style={styles.container}>
           <View style={styles.iconWrap}>
             <View style={styles.iconCircle}>
-              <Icon name="shield" size={44} color="#2563EB" />
+              <Icon name="shield" size={44} color="#095497" />
             </View>
           </View>
 
@@ -80,7 +80,7 @@ const styles = StyleSheet.create({
     height: 96,
     borderRadius: 48,
     borderWidth: 3,
-    borderColor: "#2563EB",
+    borderColor: "#095497",
     justifyContent: "center",
     alignItems: "center",
     backgroundColor: "#EFF6FF",
@@ -98,14 +98,14 @@ const styles = StyleSheet.create({
     borderColor: "#CBD5E1",
   },
   timelineDotDone: { backgroundColor: "#CBD5E1", borderColor: "#94A3B8" },
-  timelineDotActive: { backgroundColor: "#2563EB", borderColor: "#2563EB" },
+  timelineDotActive: { backgroundColor: "#095497", borderColor: "#095497" },
   timelineLabel: { fontSize: 13, color: "#888" },
-  timelineLabelActive: { color: "#2563EB", fontWeight: "600" },
+  timelineLabelActive: { color: "#095497", fontWeight: "600" },
   estimatedText: { fontSize: 12, color: "#888", marginTop: 4 },
-  estimatedHighlight: { color: "#2563EB", fontWeight: "600" },
+  estimatedHighlight: { color: "#095497", fontWeight: "600" },
   button: {
     width: "100%",
-    backgroundColor: "#2563EB",
+    backgroundColor: "#095497",
     paddingVertical: 16,
     borderRadius: 12,
     alignItems: "center",

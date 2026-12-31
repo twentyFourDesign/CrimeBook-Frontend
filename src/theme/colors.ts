@@ -3,6 +3,8 @@
 // Uber / iOS level aesthetic
 // ─────────────────────────────────────────────
 
+import { BRAND } from "../constants/branding";
+
 export const LIGHT = {
   // Backgrounds
   bg:               "#F8FAFF",
@@ -21,7 +23,7 @@ export const LIGHT = {
   textInverse:      "#FFFFFF",
 
   // Accent (Blue)
-  accent:           "#2563EB",
+  accent:           BRAND.blue,
   accentSoft:       "#EFF6FF",
   accentMuted:      "#DBEAFE",
 
@@ -36,7 +38,7 @@ export const LIGHT = {
   // Tab bar
   tabBg:            "#FFFFFF",
   tabBorder:        "#E8ECF1",
-  tabActive:        "#095497",
+  tabActive:        BRAND.blue,
   tabInactive:      "#94A3B8",
 
   // Safe area
@@ -67,8 +69,8 @@ export const DARK = {
   textTertiary:     "#525252",
   textInverse:      "#000000",
 
-  // Accent — blue is the ONLY color accent
-  accent:           "#276EF1",
+  // Accent — the logo teal, because the logo blue is too dark on black
+  accent:           BRAND.teal,
   accentSoft:       "#0D1F3C",
   accentMuted:      "#1A3057",
 
@@ -83,7 +85,7 @@ export const DARK = {
   // Tab bar
   tabBg:            "#141414",
   tabBorder:        "#2A2A2A",
-  tabActive:        "#0A8DBB",
+  tabActive:        BRAND.teal,
   tabInactive:      "#525252",
 
   // Safe area

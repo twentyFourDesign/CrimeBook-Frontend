@@ -216,7 +216,7 @@ export default function CommunityReportDetail() {
               {report.locationLabel || report.locationAddress ? (
                 <View style={styles.locationCard}>
                   <View style={styles.locationIconWrap}>
-                    <Icon name="location" size={20} color="#2563EB" />
+                    <Icon name="location" size={20} color="#095497" />
                   </View>
                   <View style={styles.locationTextWrap}>
                     <Text style={styles.locationHeading}>Incident location</Text>
@@ -284,7 +284,7 @@ export default function CommunityReportDetail() {
                 <Icon 
                   name={myVote === "UPVOTE" ? "thumbs-up" : "thumbs-up-outline"} 
                   size={18} 
-                  color={myVote === "UPVOTE" ? "#fff" : "#2563EB"} 
+                  color={myVote === "UPVOTE" ? "#fff" : "#095497"} 
                 />
                 <Text style={[styles.voteBtnText, myVote === "UPVOTE" && styles.voteBtnTextActive]}>
                   {upvotes}
@@ -507,7 +507,7 @@ const styles = StyleSheet.create({
     shadowRadius: 8,
     elevation: 2,
   },
-  category: { fontSize: 12, fontWeight: "700", color: "#2563EB", textTransform: "uppercase" },
+  category: { fontSize: 12, fontWeight: "700", color: "#095497", textTransform: "uppercase" },
   title: { fontSize: 20, fontWeight: "700", color: "#111", marginTop: 4 },
   locationCard: {
     flexDirection: "row",
@@ -533,7 +533,7 @@ const styles = StyleSheet.create({
   locationHeading: {
     fontSize: 11,
     fontWeight: "700",
-    color: "#1D4ED8",
+    color: "#095497",
     textTransform: "uppercase",
     letterSpacing: 0.4,
     marginBottom: 4,
@@ -555,7 +555,7 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     borderRadius: 20,
   },
-  verifiedPillText: { fontSize: 12, fontWeight: "700", color: "#2563EB" },
+  verifiedPillText: { fontSize: 12, fontWeight: "700", color: "#095497" },
   confirmLine: { marginTop: 10, fontSize: 14, fontWeight: "600", color: "#111" },
   actions: { flexDirection: "row", gap: 12, marginBottom: 16 },
   btn: {
@@ -565,7 +565,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  btnPrimary: { backgroundColor: "#2563EB" },
+  btnPrimary: { backgroundColor: "#095497" },
   btnPrimaryText: { color: "#fff", fontWeight: "700", fontSize: 15 },
   btnOutline: {
     backgroundColor: "#fff",
@@ -585,7 +585,7 @@ const styles = StyleSheet.create({
     borderColor: "#E2E8F0",
   },
   confName: { fontWeight: "700", color: "#111" },
-  confBadge: { fontSize: 12, color: "#2563EB", marginTop: 2 },
+  confBadge: { fontSize: 12, color: "#095497", marginTop: 2 },
   confComment: { fontSize: 14, color: "#475569", marginTop: 6 },
   confTime: { fontSize: 12, color: "#94A3B8", marginTop: 4 },
   modalBackdrop: {
@@ -651,7 +651,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   voteBtnActive: {
-    backgroundColor: "#2563EB",
+    backgroundColor: "#095497",
   },
   voteBtnActiveDown: {
     backgroundColor: "#DC2626",
@@ -684,7 +684,7 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 12,
-    backgroundColor: "#2563EB",
+    backgroundColor: "#095497",
     justifyContent: "center",
     alignItems: "center",
   },
@@ -716,7 +716,7 @@ const styles = StyleSheet.create({
   avatarText: {
     fontSize: 14,
     fontWeight: "700",
-    color: "#2563EB",
+    color: "#095497",
   },
   commentUser: {
     fontSize: 13,

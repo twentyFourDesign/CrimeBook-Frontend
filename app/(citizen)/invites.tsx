@@ -102,7 +102,7 @@ export default function InvitesScreen() {
               </View>
               <View style={styles.inviteActions}>
                 {respondingId === inv.id ? (
-                  <CrimeBookLoader size="small" ballColor="#2563EB" />
+                  <CrimeBookLoader size="small" ballColor="#095497" />
                 ) : (
                   <>
                     <TouchableOpacity
@@ -184,7 +184,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: 8,
-    backgroundColor: "#2563EB" },
+    backgroundColor: "#095497" },
   acceptText: { fontSize: 13, fontWeight: "600", color: "#fff" },
   emptyCard: {
     padding: 40,

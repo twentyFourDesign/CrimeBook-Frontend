@@ -91,7 +91,7 @@ export default function CitizenStep1() {
         </View>
 
         <View style={styles.infoBanner}>
-          <Icon name="lock-closed" size={16} color="#2563EB" />
+          <Icon name="lock-closed" size={16} color="#095497" />
           <Text style={styles.infoText}>
             Verification helps maintain community trust. Your details are stored securely.
           </Text>
@@ -131,7 +131,7 @@ export default function CitizenStep1() {
             </>
           ) : (
             <>
-              <Icon name="attach" size={28} color="#2563EB" style={styles.uploadIcon} />
+              <Icon name="attach" size={28} color="#095497" style={styles.uploadIcon} />
               <Text style={styles.uploadText}>Tap to upload ID photo</Text>
               <Text style={styles.uploadHint}>Stored in your Supabase crime-media bucket</Text>
             </>
@@ -172,7 +172,7 @@ const styles = StyleSheet.create({
   step: { fontSize: 12, color: "#888", marginTop: 1 },
   progressRow: { flexDirection: "row", gap: 6, marginBottom: 16 },
   progressSegment: { flex: 1, height: 5, borderRadius: 4, backgroundColor: "#E2E8F0" },
-  progressActive: { backgroundColor: "#2563EB" },
+  progressActive: { backgroundColor: "#095497" },
   infoBanner: {
     flexDirection: "row",
     backgroundColor: "#F8FAFF",
@@ -192,9 +192,9 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "#CBD5E1",
     backgroundColor: "#FAFAFA" },
-  chipOn: { borderColor: "#2563EB", backgroundColor: "#EFF6FF" },
+  chipOn: { borderColor: "#095497", backgroundColor: "#EFF6FF" },
   chipText: { fontSize: 12, color: "#475569", fontWeight: "600" },
-  chipTextOn: { color: "#2563EB" },
+  chipTextOn: { color: "#095497" },
   uploadBox: {
     borderWidth: 1.5,
     borderColor: "#CBD5E1",
@@ -225,7 +225,7 @@ const styles = StyleSheet.create({
     marginBottom: 16,
     backgroundColor: "#FAFAFA" },
   button: {
-    backgroundColor: "#2563EB",
+    backgroundColor: "#095497",
     paddingVertical: 16,
     borderRadius: 12,
     alignItems: "center",

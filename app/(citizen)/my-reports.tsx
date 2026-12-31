@@ -111,7 +111,7 @@ const styles = StyleSheet.create({
   errBox: { marginBottom: 12 },
   errText: { color: "#B91C1C", fontSize: 14 },
   retry: { marginTop: 8, alignSelf: "flex-start" },
-  retryText: { color: "#2563EB", fontWeight: "600" },
+  retryText: { color: "#095497", fontWeight: "600" },
   empty: { color: "#64748B", fontSize: 14, lineHeight: 20 },
   reportCard: {
     borderWidth: 1,
@@ -125,4 +125,4 @@ const styles = StyleSheet.create({
   reportStatus: { fontSize: 13, color: "#334155", marginTop: 8, fontWeight: "600" },
   reportLoc: { fontSize: 12, color: "#64748B", marginTop: 6 },
   reportDate: { fontSize: 11, color: "#94A3B8", marginTop: 10 },
-  chevron: { fontSize: 13, color: "#2563EB", fontWeight: "600", marginTop: 10 } });
+  chevron: { fontSize: 13, color: "#095497", fontWeight: "600", marginTop: 10 } });

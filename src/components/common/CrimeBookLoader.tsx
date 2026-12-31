@@ -81,7 +81,7 @@ function AnimatedBar({
 export function CrimeBookLoader({
   size = "medium",
   barColor = "#0F172A",
-  ballColor = "#2C8FFF",
+  ballColor = "#095497",
   style,
 }: Props) {
   const progress = useRef(new Animated.Value(0)).current;

@@ -197,7 +197,7 @@ const styles = StyleSheet.create({
   },
   primaryBtn: {
     flex: 1,
-    backgroundColor: "#1D4ED8",
+    backgroundColor: "#095497",
     borderRadius: 12,
     paddingVertical: 12,
     flexDirection: "row",

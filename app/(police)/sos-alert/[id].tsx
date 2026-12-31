@@ -172,7 +172,7 @@ const styles = StyleSheet.create({
   errorText: { color: "#FCA5A5", fontSize: 14, fontWeight: "700", textAlign: "center" },
   retryBtn: {
     marginTop: 8,
-    backgroundColor: "#1D4ED8",
+    backgroundColor: "#095497",
     borderRadius: 10,
     paddingHorizontal: 16,
     paddingVertical: 10 },
@@ -202,7 +202,7 @@ const styles = StyleSheet.create({
   value: { color: "#F8FAFC", fontSize: 15, fontWeight: "700" },
   mapBtn: {
     marginTop: 16,
-    backgroundColor: "#1D4ED8",
+    backgroundColor: "#095497",
     borderRadius: 12,
     paddingVertical: 14,
     flexDirection: "row",

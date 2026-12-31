@@ -124,7 +124,7 @@ export default function ReportStep5() {
               <CrimeBookLoader size="medium" />
             ) : (
               <>
-                <Icon name="camera-outline" size={36} color="#2563EB" style={styles.uploadIcon} />
+                <Icon name="camera-outline" size={36} color="#095497" style={styles.uploadIcon} />
                 <Text style={styles.uploadLabel}>Take photo / video</Text>
               </>
             )}
@@ -139,7 +139,7 @@ export default function ReportStep5() {
               <CrimeBookLoader size="medium" />
             ) : (
               <>
-                <Icon name="images-outline" size={36} color="#2563EB" style={styles.uploadIcon} />
+                <Icon name="images-outline" size={36} color="#095497" style={styles.uploadIcon} />
                 <Text style={styles.uploadLabel}>Library</Text>
               </>
             )}

@@ -87,7 +87,7 @@ const styles = StyleSheet.create({
   title: { fontSize: 24, fontWeight: "700", color: "#111", marginBottom: 8 },
   subtitle: { fontSize: 14, color: "#666", textAlign: "center", marginBottom: 20 },
   input: { width: "100%", borderWidth: 1, borderColor: "#CBD5E1", borderRadius: 12, paddingVertical: 16, paddingHorizontal: 14, fontSize: 18, textAlign: "center", letterSpacing: 6, marginBottom: 16 },
-  button: { width: "100%", backgroundColor: "#2563EB", borderRadius: 12, alignItems: "center", paddingVertical: 16, marginBottom: 12 },
+  button: { width: "100%", backgroundColor: "#095497", borderRadius: 12, alignItems: "center", paddingVertical: 16, marginBottom: 12 },
   buttonText: { color: "#fff", fontSize: 16, fontWeight: "600" },
-  resend: { color: "#2563EB", fontSize: 14, fontWeight: "600" },
+  resend: { color: "#095497", fontSize: 14, fontWeight: "600" },
 });

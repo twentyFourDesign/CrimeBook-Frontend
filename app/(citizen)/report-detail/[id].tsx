@@ -107,7 +107,7 @@ function CollapsibleSection({
         accessibilityState={{ expanded }}
       >
         <View style={styles.sectionHeaderIconWrap}>
-          <Icon name={icon} size={18} color="#1D4ED8" />
+          <Icon name={icon} size={18} color="#095497" />
         </View>
         <View style={styles.sectionHeaderText}>
           <Text style={styles.sectionHeaderTitle}>{title}</Text>
@@ -182,7 +182,7 @@ function CitizenMediaCard({
           <Icon
             name={playingKey === playKey ? "pause-circle-outline" : "play-circle-outline"}
             size={20}
-            color="#1D4ED8"
+            color="#095497"
           />
           <Text style={styles.audioBtnText}>{playingKey === playKey ? "Pause" : "Play audio"}</Text>
         </TouchableOpacity>
@@ -244,7 +244,7 @@ function PoliceEvidenceCard({
           <Icon
             name={playingKey === playKey ? "pause-circle-outline" : "play-circle-outline"}
             size={20}
-            color="#1D4ED8"
+            color="#095497"
           />
           <Text style={styles.audioBtnText}>{playingKey === playKey ? "Pause" : "Play audio"}</Text>
         </TouchableOpacity>
@@ -609,7 +609,7 @@ export default function ReportDetailScreen() {
                   <Icon 
                     name={myVote === "UPVOTE" ? "thumbs-up" : "thumbs-up-outline"} 
                     size={20} 
-                    color={myVote === "UPVOTE" ? "#fff" : "#1D4ED8"} 
+                    color={myVote === "UPVOTE" ? "#fff" : "#095497"} 
                   />
                   <Text style={[styles.voteBtnText, myVote === "UPVOTE" && styles.voteBtnTextActive]}>
                     {upvotes}
@@ -659,7 +659,7 @@ export default function ReportDetailScreen() {
 
               <View style={styles.commentList}>
                 {commentsLoading && comments.length === 0 ? (
-                  <CrimeBookLoader size="small" ballColor="#1D4ED8" />
+                  <CrimeBookLoader size="small" ballColor="#095497" />
                 ) : null}
                 
                 {comments.map((c) => (
@@ -918,7 +918,7 @@ const styles = StyleSheet.create({
   errBox: { marginBottom: 12 },
   errText: { color: "#B91C1C", fontSize: 14 },
   retry: { marginTop: 8, alignSelf: "flex-start" },
-  retryText: { color: "#2563EB", fontWeight: "600" },
+  retryText: { color: "#095497", fontWeight: "600" },
   accordionOuter: {
     marginBottom: 12,
     borderRadius: 16,
@@ -962,7 +962,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     borderRadius: 12,
     marginBottom: 14 },
-  statusBadgeLargeText: { fontSize: 15, fontWeight: "800", color: "#1D4ED8" },
+  statusBadgeLargeText: { fontSize: 15, fontWeight: "800", color: "#095497" },
   mutedInline: { fontSize: 13, color: "#94A3B8", marginBottom: 8 },
   historyRow: { marginBottom: 12 },
   historyMeta: { fontSize: 11, color: "#94A3B8" },
@@ -1007,7 +1007,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     alignSelf: "flex-start",
     marginTop: 14,
-    backgroundColor: "#2563EB",
+    backgroundColor: "#095497",
     paddingHorizontal: 16,
     paddingVertical: 11,
     borderRadius: 12,
@@ -1042,7 +1042,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 10 },
-  audioBtnText: { color: "#1D4ED8", fontSize: 14, fontWeight: "600" },
+  audioBtnText: { color: "#095497", fontSize: 14, fontWeight: "600" },
   openBtn: {
     alignSelf: "flex-start",
     marginTop: 8,
@@ -1061,7 +1061,7 @@ const styles = StyleSheet.create({
   investigationSubHint: { fontSize: 12, color: "#64748B", marginBottom: 12 },
   tagsWrap: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   tagChip: { backgroundColor: "#EFF6FF", borderRadius: 999, paddingHorizontal: 10, paddingVertical: 6 },
-  tagText: { fontSize: 12, color: "#1E40AF", fontWeight: "600" },
+  tagText: { fontSize: 12, color: "#05346C", fontWeight: "600" },
   noteCard: {
     borderWidth: 1,
     borderColor: "#E2E8F0",
@@ -1105,7 +1105,7 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 12,
-    backgroundColor: "#2563EB",
+    backgroundColor: "#095497",
     alignItems: "center",
     justifyContent: "center" },
   threadSendBtnDisabled: { opacity: 0.6 },
@@ -1127,15 +1127,15 @@ const styles = StyleSheet.create({
     minWidth: 90,
     justifyContent: "center" },
   voteBtnActive: {
-    backgroundColor: "#1D4ED8",
-    borderColor: "#1D4ED8" },
+    backgroundColor: "#095497",
+    borderColor: "#095497" },
   voteBtnActiveDown: {
     backgroundColor: "#B91C1C",
     borderColor: "#B91C1C" },
   voteBtnText: {
     fontSize: 14,
     fontWeight: "700",
-    color: "#1D4ED8" },
+    color: "#095497" },
   voteBtnTextActive: {
     color: "#fff" },
   commentComposer: {
@@ -1159,7 +1159,7 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 12,
-    backgroundColor: "#2563EB",
+    backgroundColor: "#095497",
     alignItems: "center",
     justifyContent: "center" },
   commentSendBtnDisabled: {

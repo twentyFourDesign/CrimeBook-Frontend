@@ -26,8 +26,8 @@ const SLIDES = [
     icon: 'shield-checkmark' as const,
     bgFrom: '#FFFFFF',
     bgTo: '#F0F7FF',
-    accentColor: '#2563EB',
-    glowColor: 'rgba(37,99,235,0.08)',
+    accentColor: '#095497',
+    glowColor: 'rgba(9, 84, 151,0.08)',
     title: 'Report Crime\nInstantly',
     subtitle:
       'Submit detailed incident reports with photo evidence, precise GPS location, and live police tracking — all in under 60 seconds.',

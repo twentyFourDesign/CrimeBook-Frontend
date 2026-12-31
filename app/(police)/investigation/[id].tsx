@@ -77,7 +77,7 @@ function mapUiToCaseStatus(
 }
 
 const quickCapture = [
-  { icon: "camera-outline" as const, label: "Photo", color: "#1D4ED8" },
+  { icon: "camera-outline" as const, label: "Photo", color: "#095497" },
   { icon: "mic-outline" as const, label: "Audio", color: "#EF4444" },
   { icon: "document-text-outline" as const, label: "Note", color: "#F59E0B" },
   { icon: "cloud-upload-outline" as const, label: "Upload", color: "#10B981" },
@@ -298,7 +298,7 @@ export default function InvestigationDetail() {
             style={styles.actionBtn}
             onPress={() => caseId && router.push({ pathname: "/(police)/investigation-notes/[id]", params: { id: caseId } })}
           >
-            <Icon name="journal-outline" size={20} color="#1D4ED8" />
+            <Icon name="journal-outline" size={20} color="#095497" />
           </TouchableOpacity>
         </View>
 
@@ -309,7 +309,7 @@ export default function InvestigationDetail() {
         >
           {caseLoading && !refreshing ? (
             <View style={styles.loadingBox}>
-              <CrimeBookLoader size="medium" ballColor="#1D4ED8" />
+              <CrimeBookLoader size="medium" ballColor="#095497" />
               <Text style={styles.loadingText}>Accessing secure case files...</Text>
             </View>
           ) : (
@@ -317,7 +317,7 @@ export default function InvestigationDetail() {
               {/* Status Section */}
               <View style={styles.card}>
                 <View style={styles.sectionHeader}>
-                  <Icon name="shield-outline" size={18} color="#1D4ED8" />
+                  <Icon name="shield-outline" size={18} color="#095497" />
                   <Text style={styles.sectionTitle}>Operational Status</Text>
                 </View>
                 <View style={styles.statusGrid}>
@@ -576,7 +576,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     borderWidth: 1,
     borderColor: "#E2E8F0" },
-  statusChipActive: { backgroundColor: "#1D4ED8", borderColor: "#1D4ED8" },
+  statusChipActive: { backgroundColor: "#095497", borderColor: "#095497" },
   statusChipText: { fontSize: 13, fontWeight: "700", color: "#64748B" },
   statusChipTextActive: { color: "#fff" },
 
@@ -615,7 +615,7 @@ const styles = StyleSheet.create({
     padding: 12,
     borderRadius: 16 },
   bubbleMe: {
-    backgroundColor: "#1D4ED8",
+    backgroundColor: "#095497",
     borderBottomRightRadius: 4 },
   bubbleOther: {
     backgroundColor: "#F1F5F9",
@@ -647,7 +647,7 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: "#1D4ED8",
+    backgroundColor: "#095497",
     justifyContent: "center",
     alignItems: "center" },
   sendBtnDisabled: { backgroundColor: "#94A3B8" },
@@ -726,6 +726,6 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     borderRadius: 16,
     alignItems: "center",
-    backgroundColor: "#1D4ED8" },
+    backgroundColor: "#095497" },
   modalSubmitDisabled: { opacity: 0.5 },
   modalSubmitText: { fontSize: 14, fontWeight: "800", color: "#fff" } });

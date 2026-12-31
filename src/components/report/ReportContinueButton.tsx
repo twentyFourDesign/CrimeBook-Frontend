@@ -24,8 +24,8 @@ export function ReportContinueButton({ label = "Continue", onPress, disabled }: 
 }
 
 const styles = StyleSheet.create({
-  button: { backgroundColor: "#2563EB", paddingVertical: 16, borderRadius: 12, alignItems: "center" },
-  buttonDisabled: { backgroundColor: "#A0BCEF" },
+  button: { backgroundColor: "#095497", paddingVertical: 16, borderRadius: 12, alignItems: "center" },
+  buttonDisabled: { backgroundColor: "#9DBBD5" },
   buttonText: { color: "#fff", fontSize: 16, fontWeight: "600" },
   row: { flexDirection: "row", alignItems: "center", gap: 4 },
 });

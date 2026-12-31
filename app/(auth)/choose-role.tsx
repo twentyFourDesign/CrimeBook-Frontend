@@ -99,13 +99,13 @@ export default function ChooseRole() {
         >
           <View style={styles.cardHeader}>
             <View style={styles.iconCircle}>
-              <Icon name={role.icon} size={20} color="#2563EB" />
+              <Icon name={role.icon} size={20} color="#095497" />
             </View>
             <View style={styles.cardTitleBlock}>
               <Text style={styles.roleTitle}>{role.title}</Text>
               <Text style={styles.roleSubtitle}>{role.subtitle}</Text>
             </View>
-            {selected === role.id && <Icon name="checkmark" size={20} color="#2563EB" />}
+            {selected === role.id && <Icon name="checkmark" size={20} color="#095497" />}
           </View>
 
           {role.perks.map((perk, i) => (
@@ -135,7 +135,7 @@ const styles = StyleSheet.create({
   header: { flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 28 },
   title: { fontSize: 20, fontWeight: "700", color: "#111" },
   card: { borderWidth: 1.5, borderColor: "#E2E8F0", borderRadius: 14, padding: 16, marginBottom: 14, backgroundColor: "#fff" },
-  selectedCard: { borderColor: "#2563EB", backgroundColor: "#EFF6FF" },
+  selectedCard: { borderColor: "#095497", backgroundColor: "#EFF6FF" },
   cardHeader: { flexDirection: "row", alignItems: "center", marginBottom: 10, gap: 10 },
   iconCircle: { width: 36, height: 36, borderRadius: 18, backgroundColor: "#E0EAFF", justifyContent: "center", alignItems: "center" },
   cardTitleBlock: { flex: 1 },
@@ -144,5 +144,5 @@ const styles = StyleSheet.create({
   perk: { fontSize: 13, color: "#444", lineHeight: 22 },
   badge: { marginTop: 10, borderWidth: 1, borderRadius: 6, paddingHorizontal: 8, paddingVertical: 3, alignSelf: "flex-start" },
   badgeText: { fontSize: 11, fontWeight: "600" },
-  button: { width: "100%", backgroundColor: "#2563EB", paddingVertical: 16, borderRadius: 12, alignItems: "center", marginTop: 8 },
+  button: { width: "100%", backgroundColor: "#095497", paddingVertical: 16, borderRadius: 12, alignItems: "center", marginTop: 8 },
   buttonText: { color: "#fff", fontSize: 16, fontWeight: "600" } });

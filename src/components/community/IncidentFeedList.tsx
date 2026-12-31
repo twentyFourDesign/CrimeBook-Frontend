@@ -85,7 +85,7 @@ export function IncidentFeedList({
                     <Icon
                       name={item.myVote === "UPVOTE" ? "thumbs-up" : "thumbs-up-outline"}
                       size={16}
-                      color={item.myVote === "UPVOTE" ? "#fff" : "#1D4ED8"}
+                      color={item.myVote === "UPVOTE" ? "#fff" : "#095497"}
                     />
                     <Text style={[styles.socialBtnText, item.myVote === "UPVOTE" && styles.socialBtnTextActive]}>
                       {item.upvoteCount}
@@ -196,7 +196,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     gap: 6,
   },
-  socialBtnActiveUp: { backgroundColor: "#1D4ED8" },
+  socialBtnActiveUp: { backgroundColor: "#095497" },
   socialBtnActiveDown: { backgroundColor: "#B91C1C" },
   socialBtnText: { fontSize: 12, fontWeight: "700", color: "#475569" },
   socialBtnTextActive: { color: "#fff" },

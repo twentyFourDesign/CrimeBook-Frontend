@@ -104,7 +104,7 @@ export default function IncidentReport() {
             <RefreshControl
               refreshing={refreshing}
               onRefresh={() => load("refresh")}
-              tintColor="#1D4ED8"
+              tintColor="#095497"
             />
           }
         >
@@ -126,7 +126,7 @@ export default function IncidentReport() {
 
           {loading && !incident && (
             <View style={styles.loadingState}>
-              <CrimeBookLoader size="medium" ballColor="#1D4ED8" />
+              <CrimeBookLoader size="medium" ballColor="#095497" />
               <Text style={styles.loadingText}>Retrieving intelligence...</Text>
             </View>
           )}
@@ -169,7 +169,7 @@ export default function IncidentReport() {
               <View style={styles.sectionCard}>
                 <View style={styles.sectionHeader}>
                   <View style={styles.sectionIconBox}>
-                    <Icon name="location" size={16} color="#1D4ED8" />
+                    <Icon name="location" size={16} color="#095497" />
                   </View>
                   <Text style={styles.sectionTitle}>Dispatch Location</Text>
                 </View>
@@ -216,7 +216,7 @@ export default function IncidentReport() {
               <View style={styles.sectionCard}>
                 <View style={styles.sectionHeader}>
                   <View style={styles.sectionIconBox}>
-                    <Icon name="document-text" size={16} color="#1D4ED8" />
+                    <Icon name="document-text" size={16} color="#095497" />
                   </View>
                   <Text style={styles.sectionTitle}>Incident Report</Text>
                 </View>
@@ -232,7 +232,7 @@ export default function IncidentReport() {
                     activeOpacity={0.7}
                   >
                     <View style={styles.sectionIconBox}>
-                      <Icon name="hardware-chip" size={16} color="#1D4ED8" />
+                      <Icon name="hardware-chip" size={16} color="#095497" />
                     </View>
                     <View style={{ flex: 1 }}>
                       <Text style={styles.sectionTitle}>Forensic Authenticity</Text>
@@ -258,7 +258,7 @@ export default function IncidentReport() {
               <View style={styles.sectionCard}>
                 <View style={styles.sectionHeader}>
                   <View style={styles.sectionIconBox}>
-                    <Icon name="images" size={16} color="#1D4ED8" />
+                    <Icon name="images" size={16} color="#095497" />
                   </View>
                   <Text style={styles.sectionTitle}>Evidence & Media</Text>
                 </View>
@@ -423,7 +423,7 @@ const styles = StyleSheet.create({
   categoryText: {
     fontSize: 12,
     fontWeight: "700",
-    color: "#1D4ED8",
+    color: "#095497",
     textTransform: "capitalize" },
 
   // Section Cards
@@ -469,14 +469,14 @@ const styles = StyleSheet.create({
     width: 30,
     height: 30,
     borderRadius: 15,
-    backgroundColor: "rgba(29, 78, 216, 0.2)",
+    backgroundColor: "rgba(9, 84, 151, 0.2)",
     justifyContent: "center",
     alignItems: "center" },
   markerInner: {
     width: 12,
     height: 12,
     borderRadius: 6,
-    backgroundColor: "#1D4ED8",
+    backgroundColor: "#095497",
     borderWidth: 2,
     borderColor: "#fff" },
   locationDetails: {
@@ -495,10 +495,10 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: 8,
-    backgroundColor: "#1D4ED8",
+    backgroundColor: "#095497",
     paddingVertical: 14,
     borderRadius: 16,
-    shadowColor: "#1D4ED8",
+    shadowColor: "#095497",
     shadowOpacity: 0.2,
     shadowRadius: 8,
     elevation: 4 },

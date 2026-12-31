@@ -143,7 +143,7 @@ export function SosPinSetup({ onComplete }: SosPinSetupProps) {
     <>
       <View style={styles.setupCard}>
         <View style={styles.setupHeader}>
-          <Icon name="shield-checkmark-outline" size={18} color="#2563EB" />
+          <Icon name="shield-checkmark-outline" size={18} color="#095497" />
           <Text style={styles.setupTitle}>SOS Security Setup</Text>
         </View>
         <Text style={styles.setupBody}>
@@ -196,11 +196,11 @@ const styles = StyleSheet.create({
     borderColor: "#BFDBFE",
     marginBottom: 16 },
   setupHeader: { flexDirection: "row", alignItems: "center", gap: 8 },
-  setupTitle: { fontWeight: "800", color: "#1E3A8A", fontSize: 14 },
-  setupBody: { fontSize: 13, color: "#1E40AF", lineHeight: 19, marginTop: 6 },
+  setupTitle: { fontWeight: "800", color: "#05346C", fontSize: 14 },
+  setupBody: { fontSize: 13, color: "#05346C", lineHeight: 19, marginTop: 6 },
   progressRow: { flexDirection: "row", gap: 6, marginTop: 10 },
   progressDot: { width: 18, height: 4, borderRadius: 999 },
-  progressDotActive: { backgroundColor: "#2563EB" },
+  progressDotActive: { backgroundColor: "#095497" },
   progressDotIdle: { backgroundColor: "#BFDBFE" },
   error: {
     color: "#EF4444",

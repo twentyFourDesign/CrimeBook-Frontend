@@ -149,12 +149,12 @@ export default function PoliceMapScreen() {
           <View style={styles.headerGlass}>
             <View style={styles.headerLeft}>
               <View style={styles.iconBox}>
-                <Icon name="map" size={20} color="#1D4ED8" />
+                <Icon name="map" size={20} color="#095497" />
               </View>
               <View>
                 <Text style={styles.headerTitle}>Operational Heatmap</Text>
                 <View style={styles.statusRow}>
-                  {revalidating ? <CrimeBookLoader size="small" ballColor="#1D4ED8" /> : <View style={styles.liveDot} />}
+                  {revalidating ? <CrimeBookLoader size="small" ballColor="#095497" /> : <View style={styles.liveDot} />}
                   <Text style={styles.headerSubtitle}>
                     {total} incidents active
                   </Text>
@@ -166,7 +166,7 @@ export default function PoliceMapScreen() {
               style={styles.refreshBtn}
               activeOpacity={0.7}
             >
-              <Icon name="filter" size={20} color={showFilters ? "#1D4ED8" : "#64748B"} />
+              <Icon name="filter" size={20} color={showFilters ? "#095497" : "#64748B"} />
             </TouchableOpacity>
           </View>
 
@@ -246,7 +246,7 @@ export default function PoliceMapScreen() {
         {loading && !incidents.length && (
           <View style={styles.loadingOverlay}>
             <View style={styles.loadingCard}>
-              <CrimeBookLoader size="large" ballColor="#1D4ED8" />
+              <CrimeBookLoader size="large" ballColor="#095497" />
               <Text style={styles.loadingText}>Synchronizing Heatmap...</Text>
             </View>
           </View>
@@ -351,13 +351,13 @@ const styles = StyleSheet.create({
     borderColor: "transparent" },
   filterPillActive: {
     backgroundColor: "#EFF6FF",
-    borderColor: "#1D4ED8" },
+    borderColor: "#095497" },
   filterPillText: {
     fontSize: 13,
     fontWeight: "600",
     color: "#475569" },
   filterPillTextActive: {
-    color: "#1D4ED8" },
+    color: "#095497" },
 
   markerContainer: { width: 24, height: 24, justifyContent: "center", alignItems: "center" },
   markerPulse: { position: "absolute", width: 24, height: 24, borderRadius: 12 },

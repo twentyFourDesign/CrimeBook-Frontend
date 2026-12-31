@@ -38,11 +38,11 @@ export function ThemeToggle() {
         </View>
         {/* Moon icon (dark) */}
         <View style={styles.iconRight}>
-          <Icon name="moon" size={11} color={isDark ? "#58A6FF" : "#CBD5E1"} />
+          <Icon name="moon" size={11} color={isDark ? "#0A8DBB" : "#CBD5E1"} />
         </View>
         {/* Thumb */}
         <Animated.View style={[styles.thumb, { transform: [{ translateX: thumbX }] }]}>
-          <Icon name={isDark ? "moon" : "sunny"} size={12} color={isDark ? "#58A6FF" : "#F59E0B"} />
+          <Icon name={isDark ? "moon" : "sunny"} size={12} color={isDark ? "#0A8DBB" : "#F59E0B"} />
         </Animated.View>
       </Animated.View>
     </Pressable>

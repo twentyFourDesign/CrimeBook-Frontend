@@ -124,7 +124,7 @@ const styles = StyleSheet.create({
   statusSub: { fontSize: 13, color: "#64748B", lineHeight: 20 },
   primaryBtn: {
     marginTop: 8,
-    backgroundColor: "#2563EB",
+    backgroundColor: "#095497",
     paddingVertical: 14,
     borderRadius: 12,
     flexDirection: "row",

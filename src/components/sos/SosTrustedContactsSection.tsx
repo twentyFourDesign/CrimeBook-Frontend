@@ -90,7 +90,7 @@ export function SosTrustedContactsSection() {
   return (
     <View style={styles.card}>
       <View style={styles.headerRow}>
-        <Icon name="people-outline" size={20} color="#2563EB" />
+        <Icon name="people-outline" size={20} color="#095497" />
         <Text style={styles.title}>Family & Friends Alerts</Text>
       </View>
       <Text style={styles.body}>
@@ -203,7 +203,7 @@ const styles = StyleSheet.create({
     color: "#0F172A" },
   inputFlex: { flex: 1 },
   addBtn: {
-    backgroundColor: "#2563EB",
+    backgroundColor: "#095497",
     borderRadius: 10,
     paddingHorizontal: 16,
     justifyContent: "center",
@@ -229,7 +229,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#DBEAFE",
     alignItems: "center",
     justifyContent: "center" },
-  avatarText: { color: "#1D4ED8", fontWeight: "800", fontSize: 14 },
+  avatarText: { color: "#095497", fontWeight: "800", fontSize: 14 },
   contactInfo: { flex: 1 },
   nameRow: { flexDirection: "row", alignItems: "center", gap: 6, flexWrap: "wrap" },
   contactName: { fontSize: 14, fontWeight: "700", color: "#0F172A" },
@@ -245,7 +245,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: 6 },
-  emailBadgeText: { fontSize: 10, fontWeight: "700", color: "#1D4ED8" },
+  emailBadgeText: { fontSize: 10, fontWeight: "700", color: "#095497" },
   removeBtn: {
     width: 36,
     height: 36,

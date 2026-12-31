@@ -14,6 +14,7 @@ import { CrimeBookLoader } from "../../src/components/common/CrimeBookLoader";
 import { LoadingState } from "../../src/components/common/LoadingState";
 import { StatusBar } from "expo-status-bar";
 import { router, useRouter } from "expo-router";
+import { BRAND } from "../../src/constants/branding";
 import { Icon } from "../../src/components/common/Icon";
 import * as ImagePicker from "expo-image-picker";
 import * as Location from "expo-location";
@@ -134,7 +135,7 @@ export default function PoliceProfileScreen() {
         {/* Profile Card */}
         <Animated.View style={[styles.headerCard, { backgroundColor: animSurface, borderColor: animBorder }]}>
           <TouchableOpacity style={styles.avatarWrapper} onPress={pickAvatar} disabled={uploadingAvatar}>
-            <View style={[styles.avatarCircle, { backgroundColor: colors.accent }]}>
+            <View style={[styles.avatarCircle, { backgroundColor: BRAND.blue }]}>
               {uploadingAvatar ? <CrimeBookLoader size="small" barColor="#fff" ballColor="#93C5FD" /> :
                 profile?.avatarUrl ? <Image source={{ uri: profile.avatarUrl }} style={styles.avatarImage} /> :
                   <Text style={styles.avatarInitial}>{profile?.name ? initials(profile.name) : "P"}</Text>}
@@ -169,7 +170,7 @@ export default function PoliceProfileScreen() {
         {/* Achievement Vault */}
         <View style={styles.sectionHeaderRow}>
           <Text style={[styles.sectionTitle, { color: colors.textTertiary, marginTop: 0 }]}>Achievement Vault</Text>
-          <View style={[styles.badgeCountBadge, { backgroundColor: colors.accent }]}>
+          <View style={[styles.badgeCountBadge, { backgroundColor: BRAND.blue }]}>
             <Text style={styles.badgeCountText}>{userBadges.length}</Text>
           </View>
         </View>
@@ -225,7 +226,7 @@ export default function PoliceProfileScreen() {
             />
           </View>
           <TouchableOpacity
-            style={[styles.saveUsernameBtn, { backgroundColor: colors.accent }, savingUsername && { opacity: 0.7 }]}
+            style={[styles.saveUsernameBtn, { backgroundColor: BRAND.blue }, savingUsername && { opacity: 0.7 }]}
             onPress={saveUsername}
             disabled={savingUsername}
           >
@@ -282,11 +283,11 @@ export default function PoliceProfileScreen() {
                   setLngInput(pos.coords.longitude.toString());
                 } finally { setGpsLoading(false); }
               }}>
-              {gpsLoading ? <CrimeBookLoader size="small" ballColor="#2563EB" /> : (
+              {gpsLoading ? <CrimeBookLoader size="small" ballColor={colors.accent} /> : (
                 <><Icon name="locate" size={16} color={colors.accent} /><Text style={[styles.gpsBtnText, { color: colors.accent }]}>Use GPS</Text></>
               )}
             </TouchableOpacity>
-            <TouchableOpacity style={[styles.saveBtn, { backgroundColor: colors.accent }]} onPress={handleSaveLocation}>
+            <TouchableOpacity style={[styles.saveBtn, { backgroundColor: BRAND.blue }]} onPress={handleSaveLocation}>
               <Text style={styles.saveBtnText}>Update Location</Text>
             </TouchableOpacity>
           </View>
@@ -317,7 +318,7 @@ export default function PoliceProfileScreen() {
           <View style={styles.menuRow}>
             <View style={styles.menuLeft}>
               <View style={[styles.menuIcon, { backgroundColor: isDark ? "#1F1F1F" : "#F3F0FF" }]}>
-                <Icon name={isDark ? "moon" : "sunny"} size={20} color={isDark ? "#276EF1" : "#F59E0B"} />
+                <Icon name={isDark ? "moon" : "sunny"} size={20} color={isDark ? colors.accent : "#F59E0B"} />
               </View>
               <View>
                 <Text style={[styles.menuText, { color: colors.text }]}>Dark Mode</Text>

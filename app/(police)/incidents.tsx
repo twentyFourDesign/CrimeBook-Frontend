@@ -126,7 +126,7 @@ export default function PoliceIncidentsScreen() {
           </View>
           <TouchableOpacity onPress={refresh} style={[styles.refreshBtn, { backgroundColor: colors.accentSoft }]}>
             {revalidating
-              ? <CrimeBookLoader size="small" ballColor="#2563EB" />
+              ? <CrimeBookLoader size="small" ballColor={colors.accent} />
               : <Icon name="refresh" size={18} color={colors.accent} />}
           </TouchableOpacity>
         </Animated.View>
@@ -139,7 +139,7 @@ export default function PoliceIncidentsScreen() {
         >
           {loading && !incidents.length ? (
             <View style={styles.loadingState}>
-              <CrimeBookLoader size="medium" ballColor="#2563EB" />
+              <CrimeBookLoader size="medium" ballColor={colors.accent} />
               <Text style={[styles.loadingText, { color: colors.textTertiary }]}>Loading incident reports…</Text>
             </View>
           ) : null}

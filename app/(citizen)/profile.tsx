@@ -265,14 +265,14 @@ export default function ProfileScreen() {
                   router.push("/(citizen)/sos-pins");
                 }}
               >
-                <Icon name="key-outline" size={20} color="#2563EB" />
-                <Text style={[styles.menuItemText, { color: "#2563EB" }]}>SOS Settings</Text>
+                <Icon name="key-outline" size={20} color="#095497" />
+                <Text style={[styles.menuItemText, { color: "#095497" }]}>SOS Settings</Text>
               </TouchableOpacity>
 
               {user?.identityVerificationStatus !== "approved" && (
                 <TouchableOpacity style={styles.menuItem} onPress={() => { setIsMenuOpen(false); router.push("/(auth)/verification"); }}>
-                  <Icon name="shield-checkmark-outline" size={20} color="#2563EB" />
-                  <Text style={[styles.menuItemText, { color: "#2563EB" }]}>Identity Verification</Text>
+                  <Icon name="shield-checkmark-outline" size={20} color="#095497" />
+                  <Text style={[styles.menuItemText, { color: "#095497" }]}>Identity Verification</Text>
                 </TouchableOpacity>
               )}
 
@@ -366,7 +366,7 @@ export default function ProfileScreen() {
               <View style={styles.avatarRow}>
                 <TouchableOpacity style={styles.avatarWrap} onPress={pickAvatar} disabled={uploadingAvatar}>
                   {uploadingAvatar ? (
-                    <CrimeBookLoader size="small" style={styles.avatarLoader} />
+                    <CrimeBookLoader size="small" barColor="#fff" ballColor="#93C5FD" style={styles.avatarLoader} />
                   ) : profile.avatarUrl ? (
                     <Image source={{ uri: profile.avatarUrl }} style={styles.avatarImg} />
                   ) : (
@@ -382,7 +382,7 @@ export default function ProfileScreen() {
                   <View style={styles.nameRow}>
                     <Text style={styles.userName}>{profile.name}</Text>
                     {user?.identityVerificationStatus === "approved" && (
-                      <Icon name="checkmark-circle" size={18} color="#2563EB" style={{ marginLeft: 4 }} />
+                      <Icon name="checkmark-circle" size={18} color="#095497" style={{ marginLeft: 4 }} />
                     )}
                   </View>
                   <Text style={styles.username}>@{username || profile.username}</Text>
@@ -468,7 +468,7 @@ export default function ProfileScreen() {
                   userBadges.map((ub) => (
                     <View key={ub.id} style={styles.achievementCard}>
                       <View style={styles.badgeIconBg}>
-                        <Icon name={ub.badge.iconUrl as any || "ribbon-outline"} size={28} color="#2563EB" />
+                        <Icon name={ub.badge.iconUrl as any || "ribbon-outline"} size={28} color="#095497" />
                       </View>
                       <Text style={styles.badgeName} numberOfLines={1}>{ub.badge.name}</Text>
                       <Text style={styles.badgeDesc} numberOfLines={2}>{ub.badge.description}</Text>
@@ -501,7 +501,7 @@ export default function ProfileScreen() {
                 style={styles.sosPinSettingsBtn}
                 onPress={() => router.push("/(citizen)/sos-pins")}
               >
-                <Icon name="key-outline" size={18} color="#2563EB" />
+                <Icon name="key-outline" size={18} color="#095497" />
                 <Text style={styles.sosPinSettingsText}>SOS Settings</Text>
                 <Icon name="chevron-forward" size={18} color="#94A3B8" />
               </TouchableOpacity>
@@ -642,7 +642,7 @@ export default function ProfileScreen() {
                 }}
               >
                 {gpsLoading ? (
-                  <CrimeBookLoader size="small" ballColor="#1D4ED8" />
+                  <CrimeBookLoader size="small" ballColor="#095497" />
                 ) : (
                   <Text style={styles.useCurrentText}>Use my current location</Text>
                 )}
@@ -720,7 +720,7 @@ const styles = StyleSheet.create({
   errBox: { marginBottom: 12 },
   errText: { color: "#B91C1C", fontSize: 14 },
   retry: { marginTop: 8, alignSelf: "flex-start" },
-  retryText: { color: "#2563EB", fontWeight: "600" },
+  retryText: { color: "#095497", fontWeight: "600" },
   avatarRow: { flexDirection: "row", alignItems: "center", marginBottom: 12, gap: 16 },
   avatarWrap: { position: "relative" },
   avatarImg: { width: 96, height: 96, borderRadius: 48, backgroundColor: "#E2E8F0" },
@@ -728,7 +728,7 @@ const styles = StyleSheet.create({
     width: 96,
     height: 96,
     borderRadius: 48,
-    backgroundColor: "#2563EB",
+    backgroundColor: "#095497",
     alignItems: "center",
     justifyContent: "center" },
   avatarInitials: { fontSize: 28, fontWeight: "700", color: "#fff" },
@@ -793,7 +793,7 @@ const styles = StyleSheet.create({
     marginBottom: 10 },
   viewAllBtn: {
     fontSize: 13,
-    color: "#2563EB",
+    color: "#095497",
     fontWeight: "600" },
   reportsScrollContainer: {
     marginHorizontal: -20,
@@ -860,7 +860,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 12,
     marginBottom: 16 },
-  sosPinSettingsText: { flex: 1, fontSize: 15, fontWeight: "700", color: "#1D4ED8" },
+  sosPinSettingsText: { flex: 1, fontSize: 15, fontWeight: "700", color: "#095497" },
   badgesScrollContainer: {
     marginHorizontal: -20,
     paddingHorizontal: 20,
@@ -930,7 +930,7 @@ const styles = StyleSheet.create({
     gap: 8 },
   earnMoreText: { fontSize: 11, fontWeight: "600", color: "#64748B" },
   badgeCountBadge: {
-    backgroundColor: "#2563EB",
+    backgroundColor: "#095497",
     width: 20,
     height: 20,
     borderRadius: 10,
@@ -977,7 +977,7 @@ const styles = StyleSheet.create({
     borderColor: "#BFDBFE",
     backgroundColor: "#EFF6FF" },
   useCurrentBtnDisabled: { opacity: 0.65 },
-  useCurrentText: { fontSize: 13, fontWeight: "600", color: "#1D4ED8" },
+  useCurrentText: { fontSize: 13, fontWeight: "600", color: "#095497" },
   saveHomeBtn: {
     marginTop: 10,
     alignSelf: "flex-start",
@@ -991,7 +991,7 @@ const styles = StyleSheet.create({
   saveHomeBtnText: { color: "#fff", fontSize: 14, fontWeight: "600" },
   saveBtn: {
     marginTop: 24,
-    backgroundColor: "#2563EB",
+    backgroundColor: "#095497",
     paddingVertical: 16,
     borderRadius: 12,
     alignItems: "center" },
@@ -1080,5 +1080,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: 8,
-    backgroundColor: "#2563EB" },
+    backgroundColor: "#095497" },
   acceptText: { fontSize: 13, fontWeight: "600", color: "#fff" } });

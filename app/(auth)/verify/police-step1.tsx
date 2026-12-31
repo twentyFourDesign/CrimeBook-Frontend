@@ -167,10 +167,10 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     alignItems: "center",
     marginTop: 4 },
-  uploadText: { fontSize: 14, color: "#2563EB", fontWeight: "600" },
+  uploadText: { fontSize: 14, color: "#095497", fontWeight: "600" },
   button: {
     marginTop: 24,
-    backgroundColor: "#2563EB",
+    backgroundColor: "#095497",
     paddingVertical: 16,
     borderRadius: 12,
     alignItems: "center" },

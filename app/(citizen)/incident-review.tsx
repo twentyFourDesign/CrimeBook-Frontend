@@ -35,12 +35,12 @@ export default function IncidentReview() {
         {/* Location */}
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
-            <Icon name="location" size={16} color="#2563EB" />
+            <Icon name="location" size={16} color="#095497" />
             <Text style={styles.sectionTitle}>Location</Text>
           </View>
           {/* Map Placeholder */}
           <View style={styles.mapPlaceholder}>
-            <Icon name="map-outline" size={48} color="#2563EB" />
+            <Icon name="map-outline" size={48} color="#095497" />
           </View>
           <View style={styles.locationRow}>
             <Text style={styles.locationText}><Icon name="location-outline" size={12} /> Main St & 5th Ave</Text>
@@ -51,7 +51,7 @@ export default function IncidentReview() {
         {/* Description */}
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
-            <Icon name="document-text" size={16} color="#2563EB" />
+            <Icon name="document-text" size={16} color="#095497" />
             <Text style={styles.sectionTitle}>Description</Text>
           </View>
           <Text style={styles.descText}>
@@ -62,12 +62,12 @@ export default function IncidentReview() {
         {/* Evidence */}
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
-            <Icon name="camera" size={16} color="#2563EB" />
+            <Icon name="camera" size={16} color="#095497" />
             <Text style={styles.sectionTitle}>Evidence</Text>
           </View>
           <View style={styles.evidenceRow}>
-            <View style={styles.evidenceBox}><Icon name="camera-outline" size={28} color="#2563EB" /></View>
-            <View style={styles.evidenceBox}><Icon name="camera-outline" size={28} color="#2563EB" /></View>
+            <View style={styles.evidenceBox}><Icon name="camera-outline" size={28} color="#095497" /></View>
+            <View style={styles.evidenceBox}><Icon name="camera-outline" size={28} color="#095497" /></View>
           </View>
         </View>
 

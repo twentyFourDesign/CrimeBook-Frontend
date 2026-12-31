@@ -45,7 +45,7 @@ export default function ReportStep4() {
 
         <View style={styles.toggleRow}>
           <View style={styles.toggleLeft}>
-            <Icon name="eye-off-outline" size={22} color="#2563EB" />
+            <Icon name="eye-off-outline" size={22} color="#095497" />
             <View>
               <Text style={styles.toggleTitle}>Anonymous report</Text>
               <Text style={styles.toggleSub}>Your identity will be hidden from the public feed</Text>
@@ -54,7 +54,7 @@ export default function ReportStep4() {
           <Switch
             value={anonymous}
             onValueChange={setAnonymous}
-            trackColor={{ false: "#E2E8F0", true: "#2563EB" }}
+            trackColor={{ false: "#E2E8F0", true: "#095497" }}
             thumbColor="#fff"
           />
         </View>

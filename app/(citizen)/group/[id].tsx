@@ -66,7 +66,7 @@ function PostMediaGallery({
 
       {docs.map(d => (
         <TouchableOpacity key={d.id} style={styles.mediaAttachmentItem} onPress={() => Alert.alert("Download", `Opening ${d.fileName}...`)}>
-          <Icon name="document-text" size={20} color="#2563EB" />
+          <Icon name="document-text" size={20} color="#095497" />
           <Text style={styles.mediaAttachmentName} numberOfLines={1}>{d.fileName}</Text>
         </TouchableOpacity>
       ))}
@@ -533,7 +533,7 @@ export default function GroupDetail() {
 
                   <View style={styles.postInputActions}>
                     <TouchableOpacity style={styles.addMediaBtn} onPress={() => setMediaMenuVisible(true)}>
-                      <Icon name="add-circle-outline" size={28} color="#2563EB" />
+                      <Icon name="add-circle-outline" size={28} color="#095497" />
                       <Text style={styles.addMediaBtnText}>Add Media</Text>
                     </TouchableOpacity>
 
@@ -683,17 +683,17 @@ export default function GroupDetail() {
             <Text style={styles.infoSectionTitle}>Group Details</Text>
             <View style={styles.infoGrid}>
               <View style={styles.infoGridItem}>
-                <Icon name="people" size={20} color="#2563EB" />
+                <Icon name="people" size={20} color="#095497" />
                 <Text style={styles.infoGridValue}>{group.memberCount}</Text>
                 <Text style={styles.infoGridLabel}>Members</Text>
               </View>
               <View style={styles.infoGridItem}>
-                <Icon name="location" size={20} color="#2563EB" />
+                <Icon name="location" size={20} color="#095497" />
                 <Text style={styles.infoGridValue}>{group.radiusKm} km</Text>
                 <Text style={styles.infoGridLabel}>Radius</Text>
               </View>
               <View style={styles.infoGridItem}>
-                <Icon name="calendar" size={20} color="#2563EB" />
+                <Icon name="calendar" size={20} color="#095497" />
                 <Text style={styles.infoGridValue}>{new Date(group.createdAt).getFullYear()}</Text>
                 <Text style={styles.infoGridLabel}>Created</Text>
               </View>
@@ -704,7 +704,7 @@ export default function GroupDetail() {
             <Text style={styles.infoSectionTitle}>Group Actions</Text>
             <View style={styles.actionList}>
               <TouchableOpacity style={styles.actionBtn} onPress={() => setInviteModalVisible(true)}>
-                <Icon name="person-add" size={20} color="#2563EB" />
+                <Icon name="person-add" size={20} color="#095497" />
                 <Text style={styles.actionBtnText}>Invite Neighbors</Text>
               </TouchableOpacity>
 
@@ -714,7 +714,7 @@ export default function GroupDetail() {
                 disabled={joinLoading}
               >
                 {joinLoading ? (
-                  <CrimeBookLoader size="small" ballColor="#2563EB" />
+                  <CrimeBookLoader size="small" ballColor="#095497" />
                 ) : (
                   <>
                     <Icon
@@ -789,7 +789,7 @@ export default function GroupDetail() {
             <View style={styles.mediaOptionsGrid}>
               <TouchableOpacity style={styles.mediaOption} onPress={pickImage}>
                 <View style={[styles.mediaOptionIcon, { backgroundColor: "#DBEAFE" }]}>
-                  <Icon name="image" size={24} color="#2563EB" />
+                  <Icon name="image" size={24} color="#095497" />
                 </View>
                 <Text style={styles.mediaOptionLabel}>Image</Text>
               </TouchableOpacity>
@@ -902,13 +902,13 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center" },
   segmentBtnActive: {
-    borderBottomColor: "#2563EB" },
+    borderBottomColor: "#095497" },
   segmentText: {
     fontSize: 14,
     fontWeight: "600",
     color: "#64748B" },
   segmentTextActive: {
-    color: "#2563EB" },
+    color: "#095497" },
   listContainer: { padding: 20, paddingBottom: 40 },
   descriptionCard: {
     backgroundColor: "#fff",
@@ -919,7 +919,7 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.05,
     shadowRadius: 10,
     elevation: 2 },
-  descriptionLabel: { fontSize: 12, fontWeight: "700", color: "#2563EB", marginBottom: 8, textTransform: "uppercase" },
+  descriptionLabel: { fontSize: 12, fontWeight: "700", color: "#095497", marginBottom: 8, textTransform: "uppercase" },
   descriptionText: { fontSize: 14, color: "#475569", lineHeight: 20 },
   postInputCard: {
     backgroundColor: "#fff",
@@ -935,7 +935,7 @@ const styles = StyleSheet.create({
     textAlignVertical: "top",
     marginBottom: 12 },
   postBtn: {
-    backgroundColor: "#2563EB",
+    backgroundColor: "#095497",
     borderRadius: 8,
     paddingVertical: 10,
     paddingHorizontal: 20,
@@ -969,7 +969,7 @@ const styles = StyleSheet.create({
     marginBottom: 8 },
   lockedText: { fontSize: 14, color: "#64748B", textAlign: "center", marginBottom: 24, lineHeight: 22 },
   joinSmallBtn: {
-    backgroundColor: "#2563EB",
+    backgroundColor: "#095497",
     paddingHorizontal: 20,
     paddingVertical: 10,
     borderRadius: 8 },
@@ -998,7 +998,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     marginRight: 10 },
-  avatarInitial: { color: "#2563EB", fontWeight: "700", fontSize: 14 },
+  avatarInitial: { color: "#095497", fontWeight: "700", fontSize: 14 },
   authorName: { fontSize: 14, fontWeight: "600", color: "#1E293B" },
   postTime: { fontSize: 11, color: "#94A3B8", marginTop: 1 },
   pinnedBadge: {
@@ -1062,7 +1062,7 @@ const styles = StyleSheet.create({
   msgSenderName: {
     fontSize: 12,
     fontWeight: "700",
-    color: "#2563EB",
+    color: "#095497",
     marginBottom: 4 },
   msgText: {
     fontSize: 14,
@@ -1100,7 +1100,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: "#2563EB",
+    backgroundColor: "#095497",
     justifyContent: "center",
     alignItems: "center" },
   sendBtnDisabled: {
@@ -1210,7 +1210,7 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     alignItems: "center",
     borderRadius: 10,
-    backgroundColor: "#2563EB" },
+    backgroundColor: "#095497" },
   modalInviteBtnDisabled: { backgroundColor: "#94A3B8" },
   modalInviteText: { color: "#fff", fontWeight: "700" },
 
@@ -1226,7 +1226,7 @@ const styles = StyleSheet.create({
   addMediaBtnText: {
     fontSize: 14,
     fontWeight: "600",
-    color: "#2563EB" },
+    color: "#095497" },
   mediaPreviewList: {
     marginBottom: 12 },
   mediaPreviewItem: {
@@ -1316,7 +1316,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: "#2563EB",
+    backgroundColor: "#095497",
     justifyContent: "center",
     alignItems: "center" },
   audioInfo: {

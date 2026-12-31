@@ -137,10 +137,10 @@ export default function ReportStep3() {
           }}
         >
           {gpsLoading ? (
-            <CrimeBookLoader size="small" ballColor="#1D4ED8" />
+            <CrimeBookLoader size="small" ballColor="#095497" />
           ) : (
             <View style={styles.useCurrentRow}>
-              <Icon name="navigate-outline" size={18} color="#1D4ED8" />
+              <Icon name="navigate-outline" size={18} color="#095497" />
               <Text style={styles.useCurrentText}>Use my current location</Text>
             </View>
           )}
@@ -278,4 +278,4 @@ const styles = StyleSheet.create({
   useCurrentBtnDisabled: {
     opacity: 0.7 },
   useCurrentRow: { flexDirection: "row", alignItems: "center", gap: 6 },
-  useCurrentText: { fontSize: 12, fontWeight: "600", color: "#1D4ED8" } });
+  useCurrentText: { fontSize: 12, fontWeight: "600", color: "#095497" } });

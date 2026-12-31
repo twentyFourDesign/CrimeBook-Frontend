@@ -184,5 +184,5 @@ const styles = StyleSheet.create({
   body: { fontSize: 14, color: "#0F172A", lineHeight: 20 },
   figures: { fontSize: 14, fontWeight: "600", color: "#0F172A" },
   meta: { fontSize: 13, color: "#64748B", lineHeight: 18 },
-  link: { fontSize: 14, color: "#2563EB", textDecorationLine: "underline", paddingVertical: 4 },
+  link: { fontSize: 14, color: "#095497", textDecorationLine: "underline", paddingVertical: 4 },
 });

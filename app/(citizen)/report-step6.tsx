@@ -211,7 +211,7 @@ export default function ReportStep6() {
               /* ─── Loading Phase ─── */
               <>
                 <View style={styles.engineHeader}>
-                  <Icon name="hardware-chip-outline" size={28} color="#2563EB" />
+                  <Icon name="hardware-chip-outline" size={28} color="#095497" />
                   <Text style={styles.engineTitle}>AI Forensic Engine</Text>
                 </View>
 
@@ -434,7 +434,7 @@ const styles = StyleSheet.create({
 
   // Buttons
   error: { color: "#DC2626", marginBottom: 12, textAlign: "center" },
-  button: { backgroundColor: "#2563EB", paddingVertical: 16, borderRadius: 12, alignItems: "center" },
+  button: { backgroundColor: "#095497", paddingVertical: 16, borderRadius: 12, alignItems: "center" },
   buttonDisabled: { opacity: 0.7 },
   buttonText: { color: "#fff", fontSize: 16, fontWeight: "600" },
   submitRow: { flexDirection: "row", alignItems: "center", gap: 8 },
@@ -469,7 +469,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center" },
   stepDotDone: { backgroundColor: "#059669" },
-  stepDotActive: { backgroundColor: "#2563EB" },
+  stepDotActive: { backgroundColor: "#095497" },
   stepText: { fontSize: 13, color: "#94A3B8", flex: 1 },
   stepTextDone: { color: "#059669", fontWeight: "600" },
   stepTextActive: { color: "#1E293B", fontWeight: "700" },
@@ -480,7 +480,7 @@ const styles = StyleSheet.create({
     width: "100%",
     overflow: "hidden",
     marginTop: 8 },
-  progressBarFill: { height: "100%", backgroundColor: "#2563EB", borderRadius: 3 },
+  progressBarFill: { height: "100%", backgroundColor: "#095497", borderRadius: 3 },
   progressPct: { fontSize: 11, color: "#94A3B8", marginTop: 6, alignSelf: "flex-end" },
 
   // Result Phase

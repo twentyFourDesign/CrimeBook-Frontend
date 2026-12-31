@@ -56,7 +56,7 @@ export default function CitizenStep3() {
         </View>
 
         <View style={styles.infoBanner}>
-          <Icon name="lock-closed" size={16} color="#2563EB" />
+          <Icon name="lock-closed" size={16} color="#095497" />
           <Text style={styles.infoText}>
             Selfie matching can be added later. For now, confirm to send your application for review.
           </Text>
@@ -104,7 +104,7 @@ const styles = StyleSheet.create({
   step: { fontSize: 12, color: "#888", marginTop: 1 },
   progressRow: { flexDirection: "row", gap: 6, marginBottom: 16 },
   progressSegment: { flex: 1, height: 5, borderRadius: 4, backgroundColor: "#E2E8F0" },
-  progressActive: { backgroundColor: "#2563EB" },
+  progressActive: { backgroundColor: "#095497" },
   infoBanner: {
     flexDirection: "row",
     backgroundColor: "#F8FAFF",
@@ -127,7 +127,7 @@ const styles = StyleSheet.create({
   summaryLabel: { fontWeight: "700", color: "#0F172A" },
   err: { color: "#B91C1C", fontSize: 13, marginBottom: 8 },
   button: {
-    backgroundColor: "#2563EB",
+    backgroundColor: "#095497",
     paddingVertical: 16,
     borderRadius: 12,
     alignItems: "center",

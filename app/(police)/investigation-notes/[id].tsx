@@ -191,7 +191,7 @@ export default function InvestigationNotesScreen() {
                       <Icon
                         name={playingEvidenceId === e.id ? "pause-circle-outline" : "play-circle-outline"}
                         size={18}
-                        color="#1D4ED8"
+                        color="#095497"
                       />
                       <Text style={styles.audioBtnText}>
                         {playingEvidenceId === e.id ? "Pause audio" : "Play audio"}
@@ -275,7 +275,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 8 },
-  audioBtnText: { color: "#1D4ED8", fontSize: 13, fontWeight: "600" },
+  audioBtnText: { color: "#095497", fontSize: 13, fontWeight: "600" },
   openBtn: {
     marginTop: 10,
     alignSelf: "flex-start",

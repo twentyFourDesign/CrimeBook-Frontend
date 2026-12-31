@@ -64,7 +64,7 @@ export default function PoliceCasesScreen() {
             <RefreshControl
               refreshing={revalidating}
               onRefresh={refresh}
-              tintColor="#1D4ED8"
+              tintColor={colors.accent}
             />
           }
         >
@@ -87,7 +87,7 @@ export default function PoliceCasesScreen() {
 
           {loading && !cases.length && (
             <View style={styles.loadingState}>
-              <CrimeBookLoader size="small" ballColor="#1D4ED8" />
+              <CrimeBookLoader size="small" ballColor={colors.accent} />
               <Text style={styles.loadingText}>Syncing dossier...</Text>
             </View>
           )}
@@ -158,8 +158,8 @@ export default function PoliceCasesScreen() {
                     </Text>
                   </View>
                   <View style={styles.viewBtn}>
-                    <Text style={styles.viewBtnText}>View Details</Text>
-                    <Icon name="arrow-forward" size={14} color="#1D4ED8" />
+                    <Text style={[styles.viewBtnText, { color: colors.accent }]}>View Details</Text>
+                    <Icon name="arrow-forward" size={14} color={colors.accent} />
                   </View>
                 </View>
               </TouchableOpacity>
@@ -303,5 +303,4 @@ const styles = StyleSheet.create({
     gap: 4 },
   viewBtnText: {
     fontSize: 13,
-    fontWeight: "700",
-    color: "#1D4ED8" } });
+    fontWeight: "700" } });

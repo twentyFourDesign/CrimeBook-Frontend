@@ -565,7 +565,7 @@ const styles = StyleSheet.create({
   actionGrid: { flexDirection: "row", gap: 12 },
   mapBtn: {
     flex: 1.2, flexDirection: "row", alignItems: "center", justifyContent: "center",
-    gap: 8, backgroundColor: "#1D4ED8", paddingVertical: 14, borderRadius: 16 },
+    gap: 8, backgroundColor: "#095497", paddingVertical: 14, borderRadius: 16 },
   mapBtnText: { color: "#fff", fontWeight: "800", fontSize: 14 },
   resolveBtn: {
     flex: 0.8, flexDirection: "row", alignItems: "center", justifyContent: "center",

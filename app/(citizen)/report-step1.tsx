@@ -36,7 +36,7 @@ const crimes: { id: string; label: string; icon: IconName }[] = [
   { id: "other", label: "Other", icon: "ellipsis-horizontal-circle-outline" },
 ];
 
-const ACTIVE = "#2563EB";
+const ACTIVE = "#095497";
 const ICON_DIM = "#64748B";
 
 export default function ReportStep1() {

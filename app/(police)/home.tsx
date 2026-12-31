@@ -159,7 +159,7 @@ export default function PoliceHome() {
 
         {loading && !incidents.length ? (
           <View style={styles.loadingRow}>
-            <CrimeBookLoader size="small" ballColor="#2563EB" />
+            <CrimeBookLoader size="small" ballColor={colors.accent} />
             <Text style={[styles.loadingText, { color: colors.textTertiary }]}>Loading…</Text>
           </View>
         ) : null}

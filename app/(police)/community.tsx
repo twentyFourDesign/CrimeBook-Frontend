@@ -102,7 +102,7 @@ export default function PoliceFeedScreen() {
 
           {loading && !reports.length && (
             <View style={styles.loadingState}>
-              <CrimeBookLoader size="small" ballColor="#1D4ED8" />
+              <CrimeBookLoader size="small" ballColor={colors.accent} />
               <Text style={styles.loadingText}>Loading jurisdiction feed...</Text>
             </View>
           )}
@@ -158,8 +158,8 @@ export default function PoliceFeedScreen() {
                   <Text style={styles.confirmText}>{r.communityConfirmCount} confirmations</Text>
                 </View>
                 <View style={styles.viewAction}>
-                  <Text style={styles.viewActionText}>Investigate</Text>
-                  <Icon name="arrow-forward" size={14} color="#1D4ED8" />
+                  <Text style={[styles.viewActionText, { color: colors.accent }]}>Investigate</Text>
+                  <Icon name="arrow-forward" size={14} color={colors.accent} />
                 </View>
               </View>
             </TouchableOpacity>
@@ -327,5 +327,4 @@ const styles = StyleSheet.create({
     gap: 4 },
   viewActionText: {
     fontSize: 13,
-    fontWeight: "700",
-    color: "#1D4ED8" } });
+    fontWeight: "700" } });

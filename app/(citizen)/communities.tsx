@@ -59,7 +59,7 @@ export default function CommunitiesScreen() {
           style={styles.createBtn}
           onPress={() => router.push("/(citizen)/create-group")}
         >
-          <Icon name="add-circle-outline" size={20} color="#2563EB" />
+          <Icon name="add-circle-outline" size={20} color="#095497" />
           <Text style={styles.createBtnText}>Create a group</Text>
         </TouchableOpacity>
 
@@ -139,7 +139,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     marginBottom: 20,
   },
-  createBtnText: { fontSize: 14, fontWeight: "700", color: "#2563EB" },
+  createBtnText: { fontSize: 14, fontWeight: "700", color: "#095497" },
   sectionTitle: { fontSize: 16, fontWeight: "700", color: "#111", marginBottom: 12, marginTop: 8 },
   groupCard: {
     flexDirection: "row",
@@ -160,7 +160,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
   },
-  groupIconText: { fontSize: 20, fontWeight: "700", color: "#2563EB" },
+  groupIconText: { fontSize: 20, fontWeight: "700", color: "#095497" },
   groupBody: { flex: 1 },
   groupTitle: { fontSize: 15, fontWeight: "700", color: "#0F172A" },
   groupDesc: { fontSize: 13, color: "#64748B", marginTop: 2 },

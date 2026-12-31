@@ -44,7 +44,7 @@ export default function CitizenStep2() {
         </View>
 
         <View style={styles.infoBanner}>
-          <Icon name="lock-closed" size={16} color="#2563EB" />
+          <Icon name="lock-closed" size={16} color="#095497" />
           <Text style={styles.infoText}>
             Confirm your residential address to establish your community zone.
           </Text>
@@ -112,7 +112,7 @@ const styles = StyleSheet.create({
   step: { fontSize: 12, color: "#888", marginTop: 1 },
   progressRow: { flexDirection: "row", gap: 6, marginBottom: 16 },
   progressSegment: { flex: 1, height: 5, borderRadius: 4, backgroundColor: "#E2E8F0" },
-  progressActive: { backgroundColor: "#2563EB" },
+  progressActive: { backgroundColor: "#095497" },
   infoBanner: {
     flexDirection: "row",
     backgroundColor: "#F8FAFF",
@@ -139,7 +139,7 @@ const styles = StyleSheet.create({
   },
   row: { flexDirection: "row" },
   button: {
-    backgroundColor: "#2563EB",
+    backgroundColor: "#095497",
     paddingVertical: 16,
     borderRadius: 12,
     alignItems: "center",

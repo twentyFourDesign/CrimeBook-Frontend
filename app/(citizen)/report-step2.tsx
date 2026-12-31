@@ -49,7 +49,7 @@ export default function ReportStep2() {
 
         <View style={styles.toggleRow}>
           <View style={styles.toggleLeft}>
-            <Icon name="time-outline" size={22} color="#2563EB" />
+            <Icon name="time-outline" size={22} color="#095497" />
             <View>
               <Text style={styles.toggleTitle}>Happening now</Text>
               <Text style={styles.toggleSub}>Incident is ongoing</Text>
@@ -58,7 +58,7 @@ export default function ReportStep2() {
           <Switch
             value={happeningNow}
             onValueChange={setHappeningNow}
-            trackColor={{ false: "#E2E8F0", true: "#2563EB" }}
+            trackColor={{ false: "#E2E8F0", true: "#095497" }}
             thumbColor="#fff"
           />
         </View>
