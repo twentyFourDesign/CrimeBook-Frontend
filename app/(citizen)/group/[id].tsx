@@ -37,7 +37,6 @@ import { useTheme } from "../../../src/theme/ThemeContext";
 import { Fact } from "../../../src/components/common/ProfileParts";
 import { ScreenTitle } from "../../../src/components/common/ScreenTitle";
 import { dateTime, shortDate } from "../../../src/constants/labels";
-import { HEADING_FONT } from "../../../src/theme/fonts";
 
 function PostMediaGallery({
   media,
@@ -823,7 +822,7 @@ const useStyles = themed((ui) => ({
   postBtnDisabled: { backgroundColor: ui.fillDisabled },
   postBtnText: { color: ui.onFill, fontWeight: "700", fontSize: 17 },
   lockedCard: { paddingVertical: 12 },
-  lockedTitle: { fontSize: 24, lineHeight: 30, fontFamily: HEADING_FONT, color: ui.text },
+  lockedTitle: { fontSize: 24, lineHeight: 30, fontWeight: "700", color: ui.text },
   lockedText: { fontSize: 17, lineHeight: 25, color: ui.textSecondary, marginTop: 6, marginBottom: 20 },
   joinSmallBtn: { backgroundColor: ui.fill, paddingHorizontal: 20, minHeight: 60, justifyContent: "center" },
   joinSmallBtnText: { color: ui.onFill, fontWeight: "700", fontSize: 18 },
@@ -878,7 +877,7 @@ const useStyles = themed((ui) => ({
   backBtnText: { color: ui.textSecondary, fontWeight: "600" },
   modalOverlay: { flex: 1, backgroundColor: "rgba(4,24,47,0.6)", justifyContent: "flex-end" },
   modalContent: { backgroundColor: ui.bg, padding: 24, paddingBottom: 36 },
-  modalTitle: { fontSize: 24, lineHeight: 30, fontFamily: HEADING_FONT, color: ui.text },
+  modalTitle: { fontSize: 24, lineHeight: 30, fontWeight: "700", color: ui.text },
   modalSubtitle: { fontSize: 16, color: ui.textSecondary, marginBottom: 20, lineHeight: 23 },
   modalInput: { backgroundColor: ui.surfaceFaint, borderBottomWidth: 2, borderBottomColor: ui.borderStrong, paddingHorizontal: 14, paddingVertical: 14, minHeight: 52, fontSize: 17, color: ui.text, marginBottom: 16 },
   modalButtons: { flexDirection: "row", gap: 4 },
@@ -963,7 +962,7 @@ const useStyles = themed((ui) => ({
   gridMoreText: {
     color: ui.onFill,
     fontSize: 20,
-    fontFamily: HEADING_FONT },
+    fontWeight: "700" },
   videoPlayerContainer: {
     overflow: "hidden",
     backgroundColor: ui.fill,
@@ -990,7 +989,7 @@ const useStyles = themed((ui) => ({
     color: ui.text,
     flex: 1 },
   mediaMenuContent: { backgroundColor: ui.bg, padding: 24, paddingBottom: 36 },
-  mediaMenuTitle: { fontSize: 24, lineHeight: 30, fontFamily: HEADING_FONT, color: ui.text, marginBottom: 16 },
+  mediaMenuTitle: { fontSize: 24, lineHeight: 30, fontWeight: "700", color: ui.text, marginBottom: 16 },
   mediaOptionsGrid: { flexDirection: "row", gap: 8 },
   mediaOption: { flex: 1, gap: 8 },
   mediaOptionIcon: { height: 72, justifyContent: "center", alignItems: "center" },

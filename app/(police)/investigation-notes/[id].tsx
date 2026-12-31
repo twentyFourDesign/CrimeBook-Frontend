@@ -14,7 +14,6 @@ import { useTheme } from "../../../src/theme/ThemeContext";
 import { ProgressLine } from "../../../src/components/common/Line";
 import { ScreenTitle } from "../../../src/components/common/ScreenTitle";
 import { dateTime, sentenceCase } from "../../../src/constants/labels";
-import { HEADING_FONT } from "../../../src/theme/fonts";
 
 function isLikelyVideo(urlOrName: string) {
   return /\.(mp4|mov|webm|m4v)$/i.test(urlOrName);
@@ -216,7 +215,7 @@ const useStyles = themed((ui) => ({
   container: { paddingHorizontal: 20, paddingBottom: 40 },
   center: { paddingVertical: 24, alignItems: "center" },
   error: { color: ui.danger, fontSize: 15, marginBottom: 8 },
-  section: { fontSize: 26, lineHeight: 32, fontFamily: HEADING_FONT, color: ui.text, marginTop: 28, marginBottom: 12 },
+  section: { fontSize: 26, lineHeight: 32, fontWeight: "700", color: ui.text, marginTop: 28, marginBottom: 12 },
   card: { borderTopWidth: 1, borderTopColor: ui.border, paddingVertical: 16 },
   cardTitle: { fontSize: 18, lineHeight: 24, fontWeight: "700", color: ui.text },
   cardText: { fontSize: 17, lineHeight: 25, color: ui.text },

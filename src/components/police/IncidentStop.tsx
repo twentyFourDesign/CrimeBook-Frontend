@@ -42,9 +42,11 @@ export function IncidentStop({ incident: i, from, last, full }: Props) {
         <View style={styles.meta}>
           {km != null ? <Text style={[styles.metaText, { color: colors.textSecondary }]}>{timeAgo(i.createdAt)}</Text> : null}
           {conf ? <Text style={[styles.metaText, { color: colors.textSecondary }]}>{conf}</Text> : null}
-          <Count icon="thumbs-up-outline" n={i.upvoteCount} label="agree" />
-          <Count icon="thumbs-down-outline" n={i.downvoteCount} label="disagree" />
-          <Count icon="chatbubble-outline" n={i.commentCount} label="comments" />
+          <View style={styles.counts}>
+            <Count icon="thumbs-up-outline" n={i.upvoteCount} label="agree" />
+            <Count icon="thumbs-down-outline" n={i.downvoteCount} label="disagree" />
+            <Count icon="chatbubble-outline" n={i.commentCount} label="comments" />
+          </View>
         </View>
       ) : null}
     </LineStop>
@@ -65,5 +67,6 @@ function Count({ icon, n, label }: { icon: IconName; n: number; label: string })
 const styles = StyleSheet.create({
   meta: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: 14, rowGap: 2, marginTop: 2 },
   metaText: { fontSize: 15, lineHeight: 21 },
+  counts: { flexDirection: "row", gap: 14 },
   count: { flexDirection: "row", alignItems: "center", gap: 5 },
 });

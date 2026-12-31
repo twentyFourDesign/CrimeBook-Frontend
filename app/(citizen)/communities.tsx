@@ -12,7 +12,6 @@ import { ListState, ScreenTitle } from "../../src/components/common/ScreenTitle"
 import { Slab } from "../../src/components/common/Slab";
 import { themed } from "../../src/theme/themed";
 import { useTheme } from "../../src/theme/ThemeContext";
-import { HEADING_FONT } from "../../src/theme/fonts";
 
 export default function CommunitiesScreen() {
   const styles = useStyles();
@@ -113,7 +112,7 @@ export default function CommunitiesScreen() {
 const useStyles = themed((ui) => ({
   scroll: { flex: 1 },
   container: { paddingHorizontal: 20, paddingBottom: 32 },
-  sectionTitle: { fontSize: 26, lineHeight: 32, fontFamily: HEADING_FONT, color: ui.text, marginTop: 24, marginBottom: 14 },
+  sectionTitle: { fontSize: 26, lineHeight: 32, fontWeight: "700", color: ui.text, marginTop: 24, marginBottom: 14 },
   groupCard: { flexDirection: "row", alignItems: "center", borderTopWidth: 1, borderTopColor: ui.border, paddingVertical: 16, gap: 14 },
   groupIcon: { width: 48, height: 48, backgroundColor: ui.fillAlt, alignItems: "center", justifyContent: "center" },
   groupIconText: { fontSize: 24, fontWeight: "700", color: ui.onFill },

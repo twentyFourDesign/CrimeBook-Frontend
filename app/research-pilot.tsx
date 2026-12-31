@@ -12,7 +12,6 @@ import { ScreenBackButton } from "../src/components/common/ScreenBackButton";
 import { Icon } from "../src/components/common/Icon";
 import { themed } from "../src/theme/themed";
 import { useTheme } from "../src/theme/ThemeContext";
-import { HEADING_FONT } from "../src/theme/fonts";
 
 const EVENTS = [
   ["ARMED_ATTACK", "Armed attack"],
@@ -231,11 +230,11 @@ export default function ResearchPilotScreen() {
 const useStyles = themed((ui) => ({
   screen: { flex: 1, backgroundColor: ui.bg },
   container: { padding: 20, paddingBottom: 48, gap: 16 },
-  title: { fontSize: 34, lineHeight: 41, fontFamily: HEADING_FONT, color: ui.text },
+  title: { fontSize: 34, lineHeight: 41, fontWeight: "700", color: ui.text },
   warning: { fontSize: 16, lineHeight: 23, color: ui.warning, backgroundColor: ui.warningBg, padding: 12 },
   body: { fontSize: 17, color: ui.text, lineHeight: 26 },
   block: { gap: 4, marginTop: 12 },
-  question: { fontSize: 24, lineHeight: 30, fontFamily: HEADING_FONT, color: ui.text },
+  question: { fontSize: 24, lineHeight: 30, fontWeight: "700", color: ui.text },
   option: { minHeight: 52, justifyContent: "center", paddingHorizontal: 16, paddingVertical: 12, backgroundColor: ui.surfaceFaint },
   optionOn: { backgroundColor: ui.fill },
   optionText: { fontSize: 17, fontWeight: "600", color: ui.text },
@@ -245,5 +244,5 @@ const useStyles = themed((ui) => ({
   button: { backgroundColor: ui.fill, minHeight: 60, paddingHorizontal: 20, justifyContent: "center" },
   buttonOff: { backgroundColor: ui.fillDisabled },
   buttonText: { color: ui.onFill, fontSize: 18, fontWeight: "700" },
-  receipt: { fontSize: 30, fontFamily: HEADING_FONT, color: ui.text, paddingVertical: 16 },
+  receipt: { fontSize: 30, fontWeight: "700", color: ui.text, paddingVertical: 16 },
 }));

@@ -2,7 +2,6 @@ import React from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { Icon, type IconName } from "./Icon";
 import { Text } from "./Text";
-import { HEADING_FONT } from "../../theme/fonts";
 import { useTheme } from "../../theme/ThemeContext";
 import { statusLabel } from "../../constants/labels";
 
@@ -114,7 +113,7 @@ export function LineStop({ icon, title, place, note, noteColor, aside, last, onP
       <View style={styles.stopBody}>
         <View style={styles.stopTop}>
           <Text style={styles.stopTitle} numberOfLines={2}>{title}</Text>
-          {aside ? <Text style={[styles.aside, { color: colors.text }]}>{aside}</Text> : null}
+          {aside ? <Text style={[styles.aside, { color: colors.textSecondary }]}>{aside}</Text> : null}
         </View>
         <Text style={{ fontSize: 15, lineHeight: 21, color: colors.textSecondary }} numberOfLines={1}>{place}</Text>
         {note ? <Text style={{ fontSize: 15, lineHeight: 21, fontWeight: "500", color: noteColor ?? colors.text }}>{note}</Text> : null}
@@ -135,5 +134,5 @@ const styles = StyleSheet.create({
   stopBody: { flex: 1, paddingBottom: 18 },
   stopTop: { flexDirection: "row", alignItems: "flex-start", gap: 10 },
   stopTitle: { flex: 1, fontSize: 18, lineHeight: 24, fontWeight: "700" },
-  aside: { fontFamily: HEADING_FONT, fontSize: 20, lineHeight: 25 },
+  aside: { fontSize: 15, lineHeight: 24 },
 });

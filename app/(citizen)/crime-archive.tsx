@@ -9,7 +9,6 @@ import { formatDate } from "../../src/components/community/archive-helpers";
 import { ScreenTitle } from "../../src/components/common/ScreenTitle";
 import { themed } from "../../src/theme/themed";
 import { useTheme } from "../../src/theme/ThemeContext";
-import { HEADING_FONT } from "../../src/theme/fonts";
 
 function ArchiveCard({ item }: { item: ArchiveIncident }) {
   const styles = useStyles();
@@ -128,7 +127,7 @@ const useStyles = themed((ui) => ({
   noticeText: { fontSize: 16, color: ui.text, lineHeight: 23 },
   card: { borderBottomWidth: 1, borderBottomColor: ui.border, paddingVertical: 20, gap: 4 },
   credit: { fontSize: 15, fontWeight: "700", color: ui.accent },
-  cardTitle: { fontSize: 24, lineHeight: 30, fontFamily: HEADING_FONT, color: ui.text },
+  cardTitle: { fontSize: 24, lineHeight: 30, fontWeight: "700", color: ui.text },
   body: { fontSize: 17, color: ui.text, lineHeight: 26 },
   meta: { fontSize: 15, color: ui.textSecondary, lineHeight: 21 },
   link: { fontSize: 16, color: ui.accent, textDecorationLine: "underline", paddingVertical: 4 },

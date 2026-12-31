@@ -14,7 +14,6 @@ import { uploadCrimeMediaFile } from "../../../src/auth/api";
 import { Icon } from "../../../src/components/common/Icon";
 import { themed } from "../../../src/theme/themed";
 import { useTheme } from "../../../src/theme/ThemeContext";
-import { HEADING_FONT } from "../../../src/theme/fonts";
 
 const DOC_TYPES: { key: IdDocumentType; label: string }[] = [
   { key: "national_id", label: "National ID" },
@@ -146,7 +145,7 @@ export default function CitizenStep1() {
 const useStyles = themed((ui) => ({
   wrapper: { flex: 1, backgroundColor: ui.bg },
   container: { paddingHorizontal: 20, paddingTop: 52, paddingBottom: 40 },
-  sectionTitle: { fontSize: 24, lineHeight: 30, fontFamily: HEADING_FONT, color: ui.text, marginTop: 20, marginBottom: 6 },
+  sectionTitle: { fontSize: 24, lineHeight: 30, fontWeight: "700", color: ui.text, marginTop: 20, marginBottom: 6 },
   sectionDesc: { fontSize: 16, color: ui.textSecondary, lineHeight: 24, marginBottom: 18 },
   chipRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 16 },
   chip: { paddingHorizontal: 14, minHeight: 44, justifyContent: "center", backgroundColor: ui.surfaceFaint },

@@ -10,7 +10,6 @@ import { ListState, ScreenTitle } from "../../src/components/common/ScreenTitle"
 import { shortDate } from "../../src/constants/labels";
 import { themed } from "../../src/theme/themed";
 import { useTheme } from "../../src/theme/ThemeContext";
-import { HEADING_FONT } from "../../src/theme/fonts";
 
 export default function PoliceAppealsScreen() {
   const styles = useStyles();
@@ -66,7 +65,7 @@ const useStyles = themed((ui) => ({
   scroll: { flex: 1 },
   container: { paddingHorizontal: 20, paddingBottom: 32 },
   appealCard: { borderTopWidth: 1, borderTopColor: ui.border, paddingVertical: 18 },
-  appealTitle: { fontSize: 24, lineHeight: 30, fontFamily: HEADING_FONT, color: ui.text },
+  appealTitle: { fontSize: 24, lineHeight: 30, fontWeight: "700", color: ui.text },
   appealBody: { fontSize: 17, color: ui.text, lineHeight: 26, marginTop: 8 },
   appealMeta: { fontSize: 15, color: ui.textSecondary, marginTop: 10 },
   errorText: { fontSize: 15, color: ui.danger, marginBottom: 12 },

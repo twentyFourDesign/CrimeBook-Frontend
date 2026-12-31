@@ -30,7 +30,6 @@ import { useTheme } from "../../../src/theme/ThemeContext";
 import { Fact } from "../../../src/components/common/ProfileParts";
 import { ScreenTitle } from "../../../src/components/common/ScreenTitle";
 import { crimeLabel, dateTime, shortDate } from "../../../src/constants/labels";
-import { HEADING_FONT } from "../../../src/theme/fonts";
 
 const LOCKED: Record<Exclude<ConfirmAccess, "allowed">, { note: string; action?: string }> = {
   not_verified: { note: "Only verified citizens can confirm or dispute reports, so police can rely on them.", action: "Verify who you are" },
@@ -478,7 +477,7 @@ const useStyles = themed((ui) => ({
   btnOutlineText: { color: ui.text, fontWeight: "700", fontSize: 18 },
   hint: { fontSize: 16, lineHeight: 23, color: ui.textSecondary, marginVertical: 14 },
   yourVote: { fontSize: 16, lineHeight: 23, color: ui.text, marginBottom: 12 },
-  sectionTitle: { fontSize: 26, lineHeight: 32, fontFamily: HEADING_FONT, color: ui.text, marginTop: 12, marginBottom: 14 },
+  sectionTitle: { fontSize: 26, lineHeight: 32, fontWeight: "700", color: ui.text, marginTop: 12, marginBottom: 14 },
   confRow: { borderTopWidth: 1, borderTopColor: ui.border, paddingVertical: 14 },
   confName: { fontSize: 17, fontWeight: "700", color: ui.text },
   confBadge: { fontSize: 16, color: ui.text },
@@ -486,13 +485,13 @@ const useStyles = themed((ui) => ({
   confTime: { fontSize: 15, color: ui.textSecondary, marginTop: 4 },
   modalBackdrop: { flex: 1, backgroundColor: "rgba(4,24,47,0.6)", justifyContent: "flex-end" },
   modalCard: { backgroundColor: ui.bg, padding: 24, paddingBottom: 36 },
-  modalTitle: { fontSize: 24, lineHeight: 30, fontFamily: HEADING_FONT, color: ui.text },
+  modalTitle: { fontSize: 24, lineHeight: 30, fontWeight: "700", color: ui.text },
   modalHint: { fontSize: 16, lineHeight: 23, color: ui.textSecondary, marginTop: 6 },
   input: { marginTop: 14, minHeight: 100, backgroundColor: ui.surfaceFaint, borderBottomWidth: 2, borderBottomColor: ui.borderStrong, padding: 14, fontSize: 17, textAlignVertical: "top" },
   modalActions: { flexDirection: "row", gap: 4, marginTop: 20 },
 
   resolvePromptCard: { backgroundColor: ui.accentSoft, padding: 20, marginHorizontal: -20, marginBottom: 20 },
-  resolveTitle: { fontSize: 24, lineHeight: 30, fontFamily: HEADING_FONT, color: ui.text },
+  resolveTitle: { fontSize: 24, lineHeight: 30, fontWeight: "700", color: ui.text },
   resolveText: { fontSize: 17, color: ui.text, lineHeight: 25, marginTop: 4, marginBottom: 16 },
   resolveActions: { flexDirection: "row", gap: 4 },
   resolveBtn: { flex: 1, minHeight: 60, paddingHorizontal: 18, justifyContent: "center" },

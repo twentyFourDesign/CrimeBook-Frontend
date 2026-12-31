@@ -8,7 +8,6 @@ import { StatusBar } from "expo-status-bar";
 import { useVerificationDraft } from "../../../src/verification/VerificationDraftContext";
 import { themed } from "../../../src/theme/themed";
 import { useTheme } from "../../../src/theme/ThemeContext";
-import { HEADING_FONT } from "../../../src/theme/fonts";
 
 export default function CitizenStep2() {
   const styles = useStyles();
@@ -86,7 +85,7 @@ export default function CitizenStep2() {
 const useStyles = themed((ui) => ({
   wrapper: { flex: 1, backgroundColor: ui.bg },
   container: { paddingHorizontal: 20, paddingTop: 52, paddingBottom: 40 },
-  sectionTitle: { fontSize: 24, lineHeight: 30, fontFamily: HEADING_FONT, color: ui.text, marginTop: 20, marginBottom: 6 },
+  sectionTitle: { fontSize: 24, lineHeight: 30, fontWeight: "700", color: ui.text, marginTop: 20, marginBottom: 6 },
   sectionDesc: { fontSize: 16, color: ui.textSecondary, lineHeight: 24, marginBottom: 18 },
   fieldLabel: { fontSize: 16, fontWeight: "600", color: ui.text, marginBottom: 6 },
   input: { backgroundColor: ui.surfaceFaint, borderBottomWidth: 2, borderBottomColor: ui.borderStrong, paddingHorizontal: 14, paddingVertical: 14, minHeight: 52, fontSize: 17, color: ui.text, marginBottom: 16 },

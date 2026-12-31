@@ -11,7 +11,6 @@ import {
   fetchSosTrustedContacts,
   removeSosTrustedContact,
   type SosTrustedContactItem } from "../../auth/api";
-import { HEADING_FONT } from "../../theme/fonts";
 import { themed } from "../../theme/themed";
 import { useTheme } from "../../theme/ThemeContext";
 
@@ -168,7 +167,7 @@ export function SosTrustedContactsSection() {
 
 const useStyles = themed((ui) => ({
   card: { gap: 12, marginTop: 28 },
-  title: { fontSize: 24, lineHeight: 30, fontFamily: HEADING_FONT, color: ui.text },
+  title: { fontSize: 24, lineHeight: 30, fontWeight: "700", color: ui.text },
   body: { fontSize: 17, color: ui.textSecondary, lineHeight: 25 },
   inputRow: { flexDirection: "row", gap: 4 },
   input: { backgroundColor: ui.surfaceFaint, borderBottomWidth: 2, borderBottomColor: ui.borderStrong, paddingHorizontal: 14, paddingVertical: 14, minHeight: 52, fontSize: 17, color: ui.text },
