@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Modal, RefreshControl, ScrollView, TouchableOpacity, View } from "react-native";
 import { Text, TextInput } from "../../../src/components/common/Text";
 import { Icon } from "../../../src/components/common/Icon";
-import { useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { CitizenShell } from "../../../src/components/citizen/CitizenShell";
 import { CrimeBookLoader } from "../../../src/components/common/CrimeBookLoader";
@@ -17,7 +17,9 @@ import {
   fetchReportComments,
   submitReportComment,
 } from "../../../src/auth/api";
+import { LinkRow } from "../../../src/components/common/LinkRow";
 import type { 
+  ConfirmAccess,
   CommunityReportPayload, 
   ReportConfirmationListItem, 
   VoteType,
@@ -30,9 +32,16 @@ import { ScreenTitle } from "../../../src/components/common/ScreenTitle";
 import { crimeLabel, dateTime, shortDate } from "../../../src/constants/labels";
 import { HEADING_FONT } from "../../../src/theme/fonts";
 
+const LOCKED: Record<Exclude<ConfirmAccess, "allowed">, { note: string; action?: string }> = {
+  not_verified: { note: "Only verified citizens can confirm or dispute reports, so police can rely on them.", action: "Verify who you are" },
+  in_review: { note: "We are still checking your ID. You can confirm or dispute reports once it is approved." },
+  rejected: { note: "Your ID was not approved, so you can't confirm or dispute reports yet.", action: "Send your ID again" },
+};
+
 export default function CommunityReportDetail() {
   const styles = useStyles();
   const { colors: ui } = useTheme();
+  const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const reportId = String(id ?? "");
 
@@ -175,6 +184,8 @@ export default function CommunityReportDetail() {
     }
   };
 
+  const locked = report && !report.isOwnReport && report.confirmAccess !== "allowed" ? LOCKED[report.confirmAccess] : null;
+
   return (
     <CitizenShell>
       <StatusBar style="auto" />
@@ -264,7 +275,21 @@ export default function CommunityReportDetail() {
               </TouchableOpacity>
             </View>
 
-            {!report.isOwnReport && (
+            {locked && (
+              <View style={{ marginBottom: 20 }}>
+                <Text style={styles.hint}>{locked.note}</Text>
+                {locked.action ? (
+                  <LinkRow
+                    icon="shield-checkmark"
+                    title={locked.action}
+                    detail="You need a photo of your ID"
+                    onPress={() => router.push("/(auth)/verify/citizen-step1")}
+                  />
+                ) : null}
+              </View>
+            )}
+
+            {!report.isOwnReport && !locked && (
               <View style={styles.actions}>
                 <TouchableOpacity
                   style={[styles.btn, styles.btnPrimary]}
@@ -284,7 +309,7 @@ export default function CommunityReportDetail() {
             )}
 
             {report.isOwnReport && (
-              <Text style={styles.hint}>This is your report. Other people can confirm or dispute it.</Text>
+              <Text style={styles.hint}>This is your report. Verified citizens can confirm or dispute it.</Text>
             )}
 
             {report.myConfirmation && (

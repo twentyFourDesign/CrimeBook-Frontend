@@ -1,5 +1,7 @@
 export type IdentityVerificationStatus = "none" | "pending" | "approved" | "rejected";
 
+export type ConfirmAccess = "allowed" | "not_verified" | "in_review" | "rejected";
+
 export type OnboardingIntent = "STANDARD_CITIZEN" | "VERIFIED_COMMUNITY" | "POLICE";
 
 export type AppUser = {
@@ -149,6 +151,8 @@ export type CommunityReportPayload = {
   communityConfirmCount: number;
   isPoliceVerified: boolean;
   createdAt: string;
+  /** Only verified citizens can confirm or dispute. Decided by the server. */
+  confirmAccess: ConfirmAccess;
   myConfirmation: {
     isConfirmed: boolean;
     comment: string | null;
