@@ -1,6 +1,8 @@
 import { Slot } from "expo-router";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { LogBox } from "react-native";
+import { useFonts } from "expo-font";
+import { FONTS } from "../src/theme/fonts";
 import { AuthProvider } from "../src/auth/AuthContext";
 import { AppDataCacheProvider } from "../src/cache/AppDataCacheContext";
 import { ReportDraftProvider } from "../src/report/ReportDraftContext";
@@ -26,6 +28,9 @@ function PushBootstrapper() {
 }
 
 export default function RootLayout() {
+  // Screens show straight away in the system font if a font is slow or fails, so SOS never waits on one.
+  useFonts(FONTS);
+
   return (
     <SafeAreaProvider>
       <ThemeProvider>

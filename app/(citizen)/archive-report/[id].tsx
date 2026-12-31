@@ -115,5 +115,5 @@ const styles = StyleSheet.create({
   row: { gap: 2 },
   label: { fontSize: 13, color: "#64748B" },
   value: { fontSize: 15, color: "#0F172A", lineHeight: 21 },
-  link: { fontSize: 15, color: "#2563EB", textDecorationLine: "underline" },
+  link: { fontSize: 15, color: "#095497", textDecorationLine: "underline" },
 });
