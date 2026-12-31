@@ -31,6 +31,15 @@ export const CATEGORY_COLORS: Record<string, { bg: string; fg: string }> = {
   MISSING_PERSON: { bg: "#ECFEFF", fg: "#0891B2" },
   VANDALISM: { bg: "#FEFCE8", fg: "#CA8A04" },
   SUSPICIOUS_ACTIVITY: { bg: "#F8FAFC", fg: "#475569" },
+  BURGLARY: { bg: "#FFFBEB", fg: "#B45309" },
+  THEFT: { bg: "#FFFBEB", fg: "#D97706" },
+  VEHICLE_CRIME: { bg: "#ECFEFF", fg: "#0E7490" },
+  ARSON: { bg: "#FFF7ED", fg: "#C2410C" },
+  CYBERCRIME: { bg: "#F0F9FF", fg: "#0284C7" },
+  HARASSMENT: { bg: "#FDF2F8", fg: "#BE185D" },
+  STALKING: { bg: "#F5F3FF", fg: "#6D28D9" },
+  DISTURBANCE: { bg: "#FEFCE8", fg: "#854D0E" },
+  WEAPON_VIOLATION: { bg: "#FEF2F2", fg: "#991B1B" },
   OTHER: { bg: "#F1F5F9", fg: "#64748B" },
 };
 
