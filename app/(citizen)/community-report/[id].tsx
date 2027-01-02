@@ -29,6 +29,7 @@ import type {
 import { themed } from "../../../src/theme/themed";
 import { useTheme } from "../../../src/theme/ThemeContext";
 import { Fact } from "../../../src/components/common/ProfileParts";
+import { ReportPlaceholder } from "../../../src/components/community/SourceImage";
 import { ScreenTitle } from "../../../src/components/common/ScreenTitle";
 import { crimeLabel, dateTime, shortDate } from "../../../src/constants/labels";
 
@@ -208,6 +209,9 @@ export default function CommunityReportDetail() {
 
         {report && (
           <>
+            <View style={{ marginBottom: 16 }}>
+              <ReportPlaceholder />
+            </View>
             <Text style={styles.body}>{report.description}</Text>
             <View style={{ marginTop: 20, marginBottom: 24 }}>
               <Fact label="When" value={dateTime(report.incidentTime)} />
