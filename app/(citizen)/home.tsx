@@ -1,17 +1,18 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { RefreshControl, ScrollView, StyleSheet, TouchableOpacity, View, useWindowDimensions } from "react-native";
 import { StatusBar } from "expo-status-bar";
-import { useRouter } from "expo-router";
+import { useFocusEffect, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { CitizenShell } from "../../src/components/citizen/CitizenShell";
 import { HomeMap } from "../../src/components/citizen/HomeMap";
 import { ProgressLine, reportStages } from "../../src/components/common/Line";
 import { Slab } from "../../src/components/common/Slab";
 import { Skeleton } from "../../src/components/common/Skeleton";
+import { LinkRow } from "../../src/components/common/LinkRow";
 import { Heading, Text } from "../../src/components/common/Text";
 import { Wordmark } from "../../src/components/common/Wordmark";
 import { useAuth } from "../../src/auth/AuthContext";
-import { fetchAssistantStatus, fetchMyReports } from "../../src/auth/api";
+import { fetchAssistantStatus, fetchMyReports, fetchSecurityReports, type SecurityReport } from "../../src/auth/api";
 import { useAppDataCache } from "../../src/cache/AppDataCacheContext";
 import { crimeLabel } from "../../src/constants/labels";
 import { useCachedData } from "../../src/hooks/useCachedData";
@@ -41,6 +42,15 @@ function Home() {
   );
   const reports = data ?? [];
   const latest = reports[0];
+
+  const [unread, setUnread] = useState<SecurityReport | null>(null);
+  useFocusEffect(
+    useCallback(() => {
+      fetchSecurityReports()
+        .then((r) => setUnread(r.reports.find((x) => !x.isRead) ?? null))
+        .catch(() => undefined);
+    }, [])
+  );
 
   // Hidden until the assistant is switched on for the live site.
   const [assistant, setAssistant] = useState(false);
@@ -88,6 +98,16 @@ function Home() {
         contentContainerStyle={styles.content}
         refreshControl={<RefreshControl refreshing={revalidating} onRefresh={refresh} tintColor={colors.accent} />}
       >
+        {unread ? (
+          <View style={styles.unread}>
+            <LinkRow
+              icon="notifications"
+              title="New security report"
+              detail={unread.period}
+              onPress={() => router.push(`/(citizen)/security-report/${unread.id}`)}
+            />
+          </View>
+        ) : null}
         {loading && !latest ? (
           <View style={{ gap: 14 }}>
             <Skeleton width={220} height={30} />
@@ -142,6 +162,7 @@ const styles = StyleSheet.create({
   report: { flex: 1.75 },
   sos: { flex: 1 },
   content: { paddingHorizontal: 20, paddingTop: 14, paddingBottom: 24 },
+  unread: { marginTop: -14, marginBottom: 6 },
   titleRow: { flexDirection: "row", alignItems: "center", gap: 12 },
   title: { flex: 1 },
   place: { fontSize: 16, lineHeight: 23, marginBottom: 14 },

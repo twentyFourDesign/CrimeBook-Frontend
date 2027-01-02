@@ -285,6 +285,7 @@ export default function ProfileScreen() {
             {loading || error ? <ListState loading={loading && !profile} error={error} onRetry={refresh} /> : null}
 
             <LinkRow icon="document-text" title="Your reports" count={myReports.length} onPress={() => router.push("/(citizen)/my-reports")} />
+            <LinkRow icon="newspaper" title="Security reports" detail="Crimes reported near your home, daily, weekly or monthly" onPress={() => router.push("/(citizen)/security-reports")} />
             <LinkRow icon="people" title="Group invites" count={pendingInvites} onPress={() => router.push("/(citizen)/invites")} />
             <LinkRow
               icon="medal"
