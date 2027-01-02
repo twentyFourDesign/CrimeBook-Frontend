@@ -749,6 +749,65 @@ export function updateSafetyRadius(radiusKm: number) {
   });
 }
 
+export type SecurityReportFrequency = "DAILY" | "WEEKLY" | "MONTHLY";
+
+export type SecurityReport = {
+  id: string;
+  frequency: SecurityReportFrequency;
+  /** In words, for example "December 2026" */
+  period: string;
+  summary: {
+    radiusKm: number;
+    total: number;
+    previousTotal: number;
+    confirmed: number;
+    types: { category: string; count: number }[];
+    recent: {
+      id: string;
+      category: string;
+      reportedAt: string;
+      distanceKm: number;
+      direction: string | null;
+      confirmed: boolean;
+    }[];
+  };
+  isRead: boolean;
+  createdAt: string;
+};
+
+export type SecurityReportsPayload = {
+  settings: {
+    frequency: SecurityReportFrequency | "OFF";
+    emailEnabled: boolean;
+    radiusKm: number;
+    hasHome: boolean;
+  };
+  reports: SecurityReport[];
+};
+
+export function fetchSecurityReports() {
+  return requestAuthenticated<SecurityReportsPayload>("/api/citizen/security-reports", { method: "GET" });
+}
+
+export function updateSecurityReports(body: Partial<Omit<SecurityReportsPayload["settings"], "hasHome">>) {
+  return requestAuthenticated<SecurityReportsPayload>("/api/citizen/security-reports", {
+    method: "PATCH",
+    body: JSON.stringify(body),
+  });
+}
+
+export function fetchSecurityReport(id: string) {
+  return requestAuthenticated<{ report: SecurityReport }>(`/api/citizen/security-reports/${encodeURIComponent(id)}`, {
+    method: "GET",
+  });
+}
+
+export function markSecurityReportRead(id: string) {
+  return requestAuthenticated<{ isRead: boolean }>(`/api/citizen/security-reports/${encodeURIComponent(id)}`, {
+    method: "POST",
+  });
+}
+
 export function registerDeviceToken(body: {
   token: string;
   platform: "ios" | "android" | "web";

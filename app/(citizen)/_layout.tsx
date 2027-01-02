@@ -2,11 +2,13 @@ import { Redirect, Stack, useSegments } from "expo-router";
 import { LoadingState } from "../../src/components/common/LoadingState";
 import { useAuth } from "../../src/auth/AuthContext";
 import { citizenNeedsVerification } from "../../src/auth/routing";
+import { useOpenSecurityReportPush } from "../../src/notifications/useOpenSecurityReportPush";
 
 /** Citizen routes: `Slot` (same pattern as police layout) — avoids native Stack mount issues on Fabric. */
 export default function CitizenLayout() {
   const { user, loading } = useAuth();
   const segments = useSegments();
+  useOpenSecurityReportPush();
 
   if (loading) {
     return <LoadingState fullScreen message="Loading…" />;

@@ -33,6 +33,11 @@ export function usePushNotifications() {
             vibrationPattern: [0, 250, 250, 250],
             lockscreenVisibility: Notifications.AndroidNotificationVisibility.PUBLIC,
           });
+          // Separate from alerts, so people can quieten one without the other.
+          await Notifications.setNotificationChannelAsync("crimebook_reports", {
+            name: "Security reports",
+            importance: Notifications.AndroidImportance.DEFAULT,
+          });
         }
 
         const existingPerm = await Notifications.getPermissionsAsync();
