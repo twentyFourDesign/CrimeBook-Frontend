@@ -46,3 +46,6 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# Firebase app config, supplied by EAS as GOOGLE_SERVICES_JSON
+google-services.json
