@@ -2,7 +2,7 @@ import { Alert, KeyboardAvoidingView, Platform, RefreshControl, ScrollView, View
 import { StatusBar } from "expo-status-bar";
 import { Field, TextLink } from "../../src/components/common/Field";
 import { LinkRow } from "../../src/components/common/LinkRow";
-import { DarkModeSetting, ProfileHead, Section, Setting } from "../../src/components/common/ProfileParts";
+import { DarkModeSetting, ProfileHead, Section, Setting, StatusStrip } from "../../src/components/common/ProfileParts";
 import { ListState } from "../../src/components/common/ScreenTitle";
 import { Slab } from "../../src/components/common/Slab";
 import { Text } from "../../src/components/common/Text";
@@ -128,7 +128,7 @@ export default function ProfileScreen() {
         folder: "avatars" });
       const res = await updateCitizenProfile({ avatarUrl: uploaded.url });
       setCitizenProfile(res.profile);
-      await refreshUser();
+      refreshUser().catch(() => {});
     } catch (e) {
       Alert.alert("Upload failed", e instanceof Error ? e.message : "Try again.");
     } finally {
@@ -166,7 +166,7 @@ export default function ProfileScreen() {
       const cp = res.profile.citizenProfile;
       setHomeLat(cp?.homeLatitude != null ? String(cp.homeLatitude) : "");
       setHomeLng(cp?.homeLongitude != null ? String(cp.homeLongitude) : "");
-      await refreshUser();
+      refreshUser().catch(() => {});
       Alert.alert("Saved", "Home location has been updated.");
     } catch (e) {
       Alert.alert("Save failed", e instanceof Error ? e.message : "Try again.");
@@ -196,7 +196,7 @@ export default function ProfileScreen() {
         occupation: occupation.trim() || null,
         preferredLanguage: preferredLanguage.trim() || "en" });
       setCitizenProfile(res.profile);
-      await refreshUser();
+      refreshUser().catch(() => {});
       Alert.alert("Saved", "Your profile has been updated.");
     } catch (e) {
       Alert.alert("Save failed", e instanceof Error ? e.message : "Try again.");
@@ -263,6 +263,7 @@ export default function ProfileScreen() {
   return (
     <CitizenShell bleed>
       <StatusBar style="light" />
+      <StatusStrip />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined} keyboardVerticalOffset={88}>
         <ScrollView
           contentContainerStyle={{ paddingBottom: 40 }}

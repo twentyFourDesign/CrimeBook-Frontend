@@ -31,12 +31,13 @@ import {
   IncidentCommentsResponse,
   SosUpdateResult,
 } from "./types";
+import { ApiError, send } from "./http";
 import { readTokens, saveTokens } from "./storage";
 
 const API_BASE_URL = process.env.EXPO_PUBLIC_API_BASE_URL ?? "http://localhost:3000";
 
 async function request<T>(path: string, options: RequestInit): Promise<T> {
-  const response = await fetch(`${API_BASE_URL}${path}`, {
+  const response = await send(`${API_BASE_URL}${path}`, {
     ...options,
     headers: {
       "Content-Type": "application/json",
@@ -49,11 +50,11 @@ async function request<T>(path: string, options: RequestInit): Promise<T> {
   try {
     payload = JSON.parse(text);
   } catch {
-    throw new Error(`Invalid server response (${response.status})`);
+    throw new ApiError(`Invalid server response (${response.status})`, response.status);
   }
 
   if (!response.ok || !payload.success) {
-    throw new Error(payload.message || "Request failed");
+    throw new ApiError(payload.message || "Request failed", response.status);
   }
   return payload.data as T;
 }
@@ -115,7 +116,7 @@ async function requestAuthenticatedMultipart<T>(path: string, form: FormData): P
   if (!tokens) throw new Error("Not signed in");
 
   const run = async (accessToken: string) =>
-    fetch(`${API_BASE_URL}${path}`, {
+    send(`${API_BASE_URL}${path}`, {
       method: "POST",
       headers: {
         Authorization: `Bearer ${accessToken}`,
@@ -135,28 +136,28 @@ async function requestAuthenticatedMultipart<T>(path: string, form: FormData): P
   try {
     payload = JSON.parse(text);
   } catch {
-    throw new Error(`Invalid server response (${response.status})`);
+    throw new ApiError(`Invalid server response (${response.status})`, response.status);
   }
 
   if (!response.ok || !payload.success) {
-    throw new Error(payload.message || "Request failed");
+    throw new ApiError(payload.message || "Request failed", response.status);
   }
   return payload.data as T;
 }
 
-async function requestAuthenticated<T>(path: string, options: RequestInit = {}): Promise<T> {
+async function requestAuthenticated<T>(path: string, options: RequestInit = {}, safeToRepeat?: boolean): Promise<T> {
   const tokens = await readTokens();
   if (!tokens) throw new Error("Not signed in");
 
   const run = async (accessToken: string) =>
-    fetch(`${API_BASE_URL}${path}`, {
+    send(`${API_BASE_URL}${path}`, {
       ...options,
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${accessToken}`,
         ...(options.headers ?? {}),
       },
-    });
+    }, safeToRepeat);
 
   let response = await run(tokens.accessToken);
   if (response.status === 401) {
@@ -170,11 +171,11 @@ async function requestAuthenticated<T>(path: string, options: RequestInit = {}):
   try {
     payload = JSON.parse(text);
   } catch {
-    throw new Error(`Invalid server response (${response.status})`);
+    throw new ApiError(`Invalid server response (${response.status})`, response.status);
   }
 
   if (!response.ok || !payload.success) {
-    throw new Error(payload.message || "Request failed");
+    throw new ApiError(payload.message || "Request failed", response.status);
   }
   return payload.data as T;
 }
@@ -250,7 +251,7 @@ export function updateCitizenProfile(body: {
   return requestAuthenticated<{ user: AppUser; profile: CitizenProfilePayload }>("/api/citizen/profile", {
     method: "PATCH",
     body: JSON.stringify(body),
-  });
+  }, true);
 }
 
 export function updateUsername(username: string) {
@@ -274,7 +275,7 @@ export function updateOfficerProfile(body: {
   return requestAuthenticated<{ profile: OfficerProfilePayload }>("/api/police/profile", {
     method: "PATCH",
     body: JSON.stringify(body),
-  });
+  }, true);
 }
 
 export function fetchReportDetail(reportId: string) {
@@ -733,7 +734,7 @@ export function updatePrivacySettings(body: {
   return requestAuthenticated<{ settings: Record<string, unknown> }>("/api/citizen/privacy-settings", {
     method: "PATCH",
     body: JSON.stringify(body),
-  });
+  }, true);
 }
 
 export function fetchSafetyRadius() {

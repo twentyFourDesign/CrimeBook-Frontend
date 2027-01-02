@@ -2,7 +2,7 @@ import { Alert, KeyboardAvoidingView, Platform, RefreshControl, ScrollView, View
 import { StatusBar } from "expo-status-bar";
 import { Field, TextLink } from "../../src/components/common/Field";
 import { LinkRow } from "../../src/components/common/LinkRow";
-import { DarkModeSetting, Fact, ProfileHead, Section } from "../../src/components/common/ProfileParts";
+import { DarkModeSetting, Fact, ProfileHead, Section, StatusStrip } from "../../src/components/common/ProfileParts";
 import { ListState } from "../../src/components/common/ScreenTitle";
 import { Slab } from "../../src/components/common/Slab";
 import { sentenceCase } from "../../src/constants/labels";
@@ -96,7 +96,8 @@ export default function PoliceProfileScreen() {
     if (Number.isNaN(la) || Number.isNaN(lo)) { Alert.alert("Invalid Input", "Please enter valid coordinates."); return; }
     try {
       const res = await updateOfficerProfile({ currentLatitude: la, currentLongitude: lo });
-      setOfficerProfile(res.profile); await refreshUser();
+      setOfficerProfile(res.profile);
+      refreshUser().catch(() => {});
       Alert.alert("Success", "Patrol location updated.");
     } catch { Alert.alert("Update failed", "Could not save location."); }
   };
@@ -126,6 +127,7 @@ export default function PoliceProfileScreen() {
   return (
     <PoliceShell bleed>
       <StatusBar style="light" />
+      <StatusStrip />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined} keyboardVerticalOffset={88}>
         <ScrollView
           contentContainerStyle={{ paddingBottom: 40 }}

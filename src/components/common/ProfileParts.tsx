@@ -21,13 +21,19 @@ function initials(name: string) {
   return name.slice(0, 2).toUpperCase() || "?";
 }
 
+/** Keeps the phone's status bar on navy while the page scrolls under it. */
+export function StatusStrip() {
+  const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
+  return <View style={{ height: insets.top, backgroundColor: colors.fill }} />;
+}
+
 /** The navy block at the top of the citizen and officer profiles. */
 export function ProfileHead({ name, avatarUrl, uploading, onChangePhoto, lines }: HeadProps) {
   const styles = useStyles();
   const { colors } = useTheme();
-  const insets = useSafeAreaInsets();
   return (
-    <View style={[styles.head, { paddingTop: insets.top + 24 }]}>
+    <View style={styles.head}>
       <Pressable onPress={onChangePhoto} disabled={uploading} accessibilityRole="button" accessibilityLabel="Change photo">
         <View style={styles.photo}>
           {uploading ? (
@@ -108,7 +114,7 @@ export function DarkModeSetting() {
 }
 
 const useStyles = themed((ui) => ({
-  head: { flexDirection: "row", gap: 18, backgroundColor: ui.fill, paddingHorizontal: 20, paddingBottom: 24 },
+  head: { flexDirection: "row", gap: 18, backgroundColor: ui.fill, paddingHorizontal: 20, paddingVertical: 24 },
   photo: { width: 92, height: 92, backgroundColor: ui.fillAlt, alignItems: "center", justifyContent: "center" },
   image: { width: 92, height: 92 },
   change: { fontSize: 15, fontWeight: "700", color: ui.onFill, paddingVertical: 10 },

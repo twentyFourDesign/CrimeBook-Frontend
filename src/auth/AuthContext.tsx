@@ -10,6 +10,7 @@ import {
   verifyLoginOtp,
   verifySignupOtp,
 } from "./api";
+import { signInRejected } from "./http";
 import { clearTokens, readTokens, saveTokens } from "./storage";
 import { AppUser } from "./types";
 
@@ -43,14 +44,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           const me = await fetchMe(tokens.accessToken);
           setUser(me.user);
           return;
-        } catch {
+        } catch (e) {
+          if (!signInRejected(e)) return;
           const refreshed = await refreshToken({ refreshToken: tokens.refreshToken });
           await saveTokens(refreshed);
           const me = await fetchMe(refreshed.accessToken);
           setUser(me.user);
         }
-      } catch {
-        await clearTokens();
+      } catch (e) {
+        // Keep the saved sign-in when the phone is only offline.
+        if (signInRejected(e)) await clearTokens();
         setUser(null);
       } finally {
         setLoading(false);
@@ -69,13 +72,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     try {
       const me = await fetchMe(tokens.accessToken);
       setUser(me.user);
-    } catch {
+    } catch (e) {
+      // A weak connection must not sign anyone out.
+      if (!signInRejected(e)) return;
       try {
         const refreshed = await refreshToken({ refreshToken: tokens.refreshToken });
         await saveTokens(refreshed);
         const me = await fetchMe(refreshed.accessToken);
         setUser(me.user);
-      } catch {
+      } catch (e) {
+        if (!signInRejected(e)) return;
         await clearTokens();
         setUser(null);
       }
