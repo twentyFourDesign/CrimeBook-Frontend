@@ -4,6 +4,7 @@ import { Text, TextInput } from "../../src/components/common/Text";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import * as ImagePicker from "expo-image-picker";
+import { SafeScreen } from "../../src/components/common/SafeScreen";
 import { StatusBar } from "expo-status-bar";
 import { Icon } from "../../src/components/common/Icon";
 import { useReportDraft } from "../../src/report/ReportDraftContext";
@@ -93,7 +94,7 @@ export default function ReportStep5() {
   };
 
   return (
-    <View style={styles.wrapper}>
+    <SafeScreen hasFooter>
       <StatusBar style="auto" />
       <ScrollView
         contentContainerStyle={layout.scrollContentStyle}
@@ -149,12 +150,11 @@ export default function ReportStep5() {
           }}
         />
       </ReportFooter>
-    </View>
+    </SafeScreen>
   );
 }
 
 const useStyles = themed((ui) => ({
-  wrapper: { flex: 1, backgroundColor: ui.bg },
   sectionDesc: { fontSize: 17, lineHeight: 25, color: ui.textSecondary, marginBottom: 20 },
   uploadRow: { flexDirection: "row", gap: 4, marginHorizontal: -20, marginBottom: 24 },
   thumbRow: { flexDirection: "row", flexWrap: "wrap", gap: 10, marginBottom: 16 },

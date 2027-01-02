@@ -1,8 +1,9 @@
-import { View, ScrollView } from "react-native";
+import { ScrollView } from "react-native";
 import { Text, TextInput } from "../../src/components/common/Text";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Setting } from "../../src/components/common/ProfileParts";
+import { SafeScreen } from "../../src/components/common/SafeScreen";
 import { StatusBar } from "expo-status-bar";
 import { useReportDraft } from "../../src/report/ReportDraftContext";
 import { ReportProgress } from "../../src/report/ReportProgress";
@@ -36,7 +37,7 @@ export default function ReportStep2() {
   };
 
   return (
-    <View style={styles.wrapper}>
+    <SafeScreen hasFooter>
       <StatusBar style="auto" />
       <ScrollView
         contentContainerStyle={layout.scrollContentStyle}
@@ -66,12 +67,11 @@ export default function ReportStep2() {
       <ReportFooter>
         <ReportContinueButton onPress={onContinue} />
       </ReportFooter>
-    </View>
+    </SafeScreen>
   );
 }
 
 const useStyles = themed((ui) => ({
-  wrapper: { flex: 1, backgroundColor: ui.bg },
   fieldLabel: { fontSize: 17, fontWeight: "700", color: ui.text, marginTop: 20, marginBottom: 8 },
   input: { backgroundColor: ui.surfaceFaint, borderBottomWidth: 2, borderBottomColor: ui.borderStrong, paddingHorizontal: 14, paddingVertical: 14, minHeight: 52, fontSize: 17, color: ui.text, marginBottom: 16 },
 }));
