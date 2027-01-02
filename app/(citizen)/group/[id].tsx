@@ -12,6 +12,7 @@ import {
 } from "react-native";
 import { Text, TextInput } from "../../../src/components/common/Text";
 import { CrimeBookLoader } from "../../../src/components/common/CrimeBookLoader";
+import { FormSheet } from "../../../src/components/common/FormSheet";
 import { LoadingState } from "../../../src/components/common/LoadingState";
 import { Icon } from "../../../src/components/common/Icon";
 import * as ImagePicker from "expo-image-picker";
@@ -460,6 +461,7 @@ export default function GroupDetail() {
   }
 
   return (
+    <>
     <CitizenShell>
       <StatusBar style="auto" />
       <View style={{ paddingHorizontal: 20 }}>
@@ -496,6 +498,7 @@ export default function GroupDetail() {
       {activeTab === "feed" && (
         <FlatList
           data={posts}
+          keyboardShouldPersistTaps="handled"
           keyExtractor={(item) => item.id}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} />}
           contentContainerStyle={styles.listContainer}
@@ -621,6 +624,7 @@ export default function GroupDetail() {
           ) : (
             <FlatList
               data={messages}
+              keyboardShouldPersistTaps="handled"
               keyExtractor={(item) => item.id}
               contentContainerStyle={styles.chatListContent}
               renderItem={({ item }) => (
@@ -759,51 +763,43 @@ export default function GroupDetail() {
           </View>
         </TouchableOpacity>
       </Modal>
-
-      <Modal
-        animationType="fade"
-        transparent={true}
-        visible={inviteModalVisible}
-        onRequestClose={() => setInviteModalVisible(false)}
-      >
-        <View style={styles.modalOverlay}>
-          <View style={styles.modalContent}>
-            <Text style={styles.modalTitle}>Invite someone</Text>
-            <Text style={styles.modalSubtitle}>Enter an email to invite someone to {group.name}.</Text>
-            <TextInput
-              style={styles.modalInput}
-              placeholder="name@example.com"
-              keyboardType="email-address"
-              autoCapitalize="none"
-              value={inviteEmail}
-              onChangeText={setInviteEmail}
-            />
-            <View style={styles.modalButtons}>
-              <TouchableOpacity
-                style={styles.modalCancelBtn}
-                onPress={() => {
-                  setInviteModalVisible(false);
-                  setInviteEmail("");
-                }}
-              >
-                <Text style={styles.modalCancelText}>Cancel</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={[styles.modalInviteBtn, !inviteEmail.trim() && styles.modalInviteBtnDisabled]}
-                onPress={handleInvite}
-                disabled={isInviting || !inviteEmail.trim()}
-              >
-                {isInviting ? (
-                  <CrimeBookLoader size="small" barColor={ui.onFill} ballColor={ui.onFillSoft} />
-                ) : (
-                  <Text style={styles.modalInviteText}>Send invite</Text>
-                )}
-              </TouchableOpacity>
-            </View>
-          </View>
-        </View>
-      </Modal>
     </CitizenShell>
+
+      <FormSheet visible={inviteModalVisible} onClose={() => setInviteModalVisible(false)}>
+        <Text style={styles.modalTitle}>Invite someone</Text>
+        <Text style={styles.modalSubtitle}>Enter an email to invite someone to {group.name}.</Text>
+        <TextInput
+          style={styles.modalInput}
+          placeholder="name@example.com"
+          keyboardType="email-address"
+          autoCapitalize="none"
+          value={inviteEmail}
+          onChangeText={setInviteEmail}
+        />
+        <View style={styles.modalButtons}>
+          <TouchableOpacity
+            style={styles.modalCancelBtn}
+            onPress={() => {
+              setInviteModalVisible(false);
+              setInviteEmail("");
+            }}
+          >
+            <Text style={styles.modalCancelText}>Cancel</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={[styles.modalInviteBtn, !inviteEmail.trim() && styles.modalInviteBtnDisabled]}
+            onPress={handleInvite}
+            disabled={isInviting || !inviteEmail.trim()}
+          >
+            {isInviting ? (
+              <CrimeBookLoader size="small" barColor={ui.onFill} ballColor={ui.onFillSoft} />
+            ) : (
+              <Text style={styles.modalInviteText}>Send invite</Text>
+            )}
+          </TouchableOpacity>
+        </View>
+      </FormSheet>
+    </>
   );
 }
 
@@ -876,7 +872,6 @@ const useStyles = themed((ui) => ({
   backBtn: { backgroundColor: ui.surfaceFaint, paddingHorizontal: 20, paddingVertical: 10, },
   backBtnText: { color: ui.textSecondary, fontWeight: "600" },
   modalOverlay: { flex: 1, backgroundColor: "rgba(4,24,47,0.6)", justifyContent: "flex-end" },
-  modalContent: { backgroundColor: ui.bg, padding: 24, paddingBottom: 36 },
   modalTitle: { fontSize: 24, lineHeight: 30, fontWeight: "700", color: ui.text },
   modalSubtitle: { fontSize: 16, color: ui.textSecondary, marginBottom: 20, lineHeight: 23 },
   modalInput: { backgroundColor: ui.surfaceFaint, borderBottomWidth: 2, borderBottomColor: ui.borderStrong, paddingHorizontal: 14, paddingVertical: 14, minHeight: 52, fontSize: 17, color: ui.text, marginBottom: 16 },

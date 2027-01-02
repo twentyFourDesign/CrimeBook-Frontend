@@ -50,7 +50,7 @@ export default function SosPinsSettingsScreen() {
   return (
     <CitizenShell>
       <StatusBar style="auto" />
-      <ScrollView contentContainerStyle={styles.container} showsVerticalScrollIndicator={false}>
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.container} showsVerticalScrollIndicator={false}>
         <ScreenTitle title="SOS settings" back="/(citizen)/profile" />
 
         {pinsConfigured === null ? (

@@ -77,7 +77,7 @@ export default function CreateGroupScreen() {
   return (
     <CitizenShell>
       <StatusBar style="auto" />
-      <ScrollView contentContainerStyle={styles.container} showsVerticalScrollIndicator={false}>
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.container} showsVerticalScrollIndicator={false}>
         <ScreenTitle title="Start a group" back="/(citizen)/communities" />
 
         <Field label="Name" placeholder="Allen Avenue neighbours" value={name} onChangeText={setName} />

@@ -2,7 +2,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { StatusBar } from "expo-status-bar";
 import {
   Alert,
-  Modal,
   RefreshControl,
   ScrollView,
   View,
@@ -13,6 +12,7 @@ import {
 import { Heading, Text, TextInput } from "../../../src/components/common/Text";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Field } from "../../../src/components/common/Field";
+import { FormSheet } from "../../../src/components/common/FormSheet";
 import { LinkRow } from "../../../src/components/common/LinkRow";
 import { Section } from "../../../src/components/common/ProfileParts";
 import { ListState, ScreenTitle } from "../../../src/components/common/ScreenTitle";
@@ -288,9 +288,10 @@ export default function InvestigationDetail() {
   const reached = stops.indexOf(activeCaseStatus || activeStatus);
 
   return (
+    <>
     <PoliceShell>
       <StatusBar style="auto" />
-      <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} style={{ flex: 1 }}>
+      <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1 }}>
         <ScrollView
           contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 40 }}
           showsVerticalScrollIndicator={false}
@@ -371,22 +372,19 @@ export default function InvestigationDetail() {
             </>
           )}
         </ScrollView>
-
-        <Modal visible={appealOpen} transparent animationType="slide" onRequestClose={() => setAppealOpen(false)}>
-          <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={styles.scrim}>
-            <ScrollView style={styles.sheet} contentContainerStyle={{ padding: 24, paddingBottom: 36 }} keyboardShouldPersistTaps="handled">
-              <Heading size={28} style={{ marginBottom: 18 }}>Ask the public for help</Heading>
-              <Field label="Title" value={appealTitle} onChangeText={setAppealTitle} placeholder="Did you see a red motorcycle?" />
-              <Field label="What should people tell you?" value={appealDescription} onChangeText={setAppealDescription} multiline />
-              <View style={{ flexDirection: "row", gap: 4 }}>
-                <Slab label="Cancel" tone="quiet" onPress={() => setAppealOpen(false)} style={{ flex: 1 }} />
-                <Slab label="Send appeal" onPress={submitAppeal} busy={appealSaving} style={{ flex: 2 }} />
-              </View>
-            </ScrollView>
-          </KeyboardAvoidingView>
-        </Modal>
       </KeyboardAvoidingView>
     </PoliceShell>
+
+      <FormSheet visible={appealOpen} onClose={() => setAppealOpen(false)}>
+        <Heading size={28} style={{ marginBottom: 18 }}>Ask the public for help</Heading>
+        <Field label="Title" value={appealTitle} onChangeText={setAppealTitle} placeholder="Did you see a red motorcycle?" />
+        <Field label="What should people tell you?" value={appealDescription} onChangeText={setAppealDescription} multiline />
+        <View style={{ flexDirection: "row", gap: 4 }}>
+          <Slab label="Cancel" tone="quiet" onPress={() => setAppealOpen(false)} style={{ flex: 1 }} />
+          <Slab label="Send appeal" onPress={submitAppeal} busy={appealSaving} style={{ flex: 2 }} />
+        </View>
+      </FormSheet>
+    </>
   );
 }
 
@@ -405,6 +403,4 @@ const useStyles = themed((ui) => ({
   sent: { fontSize: 14, color: ui.textSecondary, marginTop: 4 },
   reply: { flex: 1, minHeight: 52, maxHeight: 120, paddingHorizontal: 14, paddingVertical: 14, fontSize: 17, backgroundColor: ui.surfaceFaint, borderBottomWidth: 2, borderBottomColor: ui.borderStrong, color: ui.text },
   send: { width: 52, height: 52, alignItems: "center", justifyContent: "center", backgroundColor: ui.fill },
-  scrim: { flex: 1, justifyContent: "flex-end", backgroundColor: "rgba(4,24,47,0.6)" },
-  sheet: { flexGrow: 0, backgroundColor: ui.bg },
 }));

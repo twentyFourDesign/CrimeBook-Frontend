@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Modal, RefreshControl, ScrollView, TouchableOpacity, View } from "react-native";
+import { RefreshControl, ScrollView, TouchableOpacity, View } from "react-native";
 import { Text, TextInput } from "../../../src/components/common/Text";
 import { Icon } from "../../../src/components/common/Icon";
 import { useLocalSearchParams, useRouter } from "expo-router";
@@ -17,6 +17,7 @@ import {
   fetchReportComments,
   submitReportComment,
 } from "../../../src/auth/api";
+import { FormSheet } from "../../../src/components/common/FormSheet";
 import { LinkRow } from "../../../src/components/common/LinkRow";
 import type { 
   ConfirmAccess,
@@ -186,13 +187,14 @@ export default function CommunityReportDetail() {
   const locked = report && !report.isOwnReport && report.confirmAccess !== "allowed" ? LOCKED[report.confirmAccess] : null;
 
   return (
+    <>
     <CitizenShell>
       <StatusBar style="auto" />
 
       {loading && !report ? (
         <LoadingState fullScreen message="Loading incident details…" />
       ) : (
-      <ScrollView
+      <ScrollView keyboardShouldPersistTaps="handled"
         style={styles.scroll}
         contentContainerStyle={styles.container}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => load("refresh")} />}
@@ -375,91 +377,84 @@ export default function CommunityReportDetail() {
         )}
       </ScrollView>
       )}
-
-      <Modal visible={modalOpen} transparent animationType="fade">
-        <View style={styles.modalBackdrop}>
-          <View style={styles.modalCard}>
-            <Text style={styles.modalTitle}>
-              {pendingConfirm ? "Confirm this report?" : "Dispute this report?"}
-            </Text>
-            <Text style={styles.modalHint}>Optional comment (max 2000 characters)</Text>
-            <TextInput
-              style={styles.input}
-              multiline
-              placeholder="Add context…"
-              value={commentDraft}
-              onChangeText={setCommentDraft}
-              maxLength={2000}
-            />
-            <View style={styles.modalActions}>
-              <TouchableOpacity
-                style={[styles.btn, styles.btnOutline, { flex: 1 }]}
-                onPress={() => setModalOpen(false)}
-                disabled={submitting}
-              >
-                <Text style={styles.btnOutlineText}>Cancel</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={[styles.btn, styles.btnPrimary, { flex: 1 }]}
-                onPress={submit}
-                disabled={submitting}
-              >
-                {submitting ? (
-                  <CrimeBookLoader size="small" barColor={ui.onFill} ballColor={ui.onFillSoft} />
-                ) : (
-                  <Text style={styles.btnPrimaryText}>Submit</Text>
-                )}
-              </TouchableOpacity>
-            </View>
-          </View>
-        </View>
-      </Modal>
-
-      <Modal visible={resolveModalOpen} transparent animationType="fade">
-        <View style={styles.modalBackdrop}>
-          <View style={styles.modalCard}>
-            <Text style={styles.modalTitle}>
-              {resolveStatus === "CONFIRMED" ? "It is settled" : "It is not settled"}
-            </Text>
-            <Text style={styles.modalHint}>
-              {resolveStatus === "CONFIRMED"
-                ? "Add anything officers should know. You can leave this empty."
-                : "Tell officers what is still going on."}
-            </Text>
-            <TextInput
-              style={styles.input}
-              multiline
-              placeholder="Add your notes…"
-              value={commentDraft}
-              onChangeText={setCommentDraft}
-              maxLength={2000}
-            />
-            <View style={styles.modalActions}>
-              <TouchableOpacity
-                style={[styles.btn, styles.btnOutline, { flex: 1 }]}
-                onPress={() => setResolveModalOpen(false)}
-                disabled={isResolving}
-              >
-                <Text style={styles.btnOutlineText}>Go Back</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={[styles.btn, resolveStatus === "CONFIRMED" ? styles.btnPrimary : { backgroundColor: ui.sos }, { flex: 1 }]}
-                onPress={onResolve}
-                disabled={isResolving}
-              >
-                {isResolving ? (
-                  <CrimeBookLoader size="small" barColor={ui.onFill} ballColor={ui.onFillSoft} />
-                ) : (
-                  <Text style={styles.btnPrimaryText}>
-                    {resolveStatus === "CONFIRMED" ? "Confirm Solved" : "Send Dispute"}
-                  </Text>
-                )}
-              </TouchableOpacity>
-            </View>
-          </View>
-        </View>
-      </Modal>
     </CitizenShell>
+
+      <FormSheet visible={modalOpen} onClose={() => setModalOpen(false)}>
+        <Text style={styles.modalTitle}>
+          {pendingConfirm ? "Confirm this report?" : "Dispute this report?"}
+        </Text>
+        <Text style={styles.modalHint}>Optional comment (max 2000 characters)</Text>
+        <TextInput
+          style={styles.input}
+          multiline
+          placeholder="Add context…"
+          value={commentDraft}
+          onChangeText={setCommentDraft}
+          maxLength={2000}
+        />
+        <View style={styles.modalActions}>
+          <TouchableOpacity
+            style={[styles.btn, styles.btnOutline, { flex: 1 }]}
+            onPress={() => setModalOpen(false)}
+            disabled={submitting}
+          >
+            <Text style={styles.btnOutlineText}>Cancel</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={[styles.btn, styles.btnPrimary, { flex: 1 }]}
+            onPress={submit}
+            disabled={submitting}
+          >
+            {submitting ? (
+              <CrimeBookLoader size="small" barColor={ui.onFill} ballColor={ui.onFillSoft} />
+            ) : (
+              <Text style={styles.btnPrimaryText}>Submit</Text>
+            )}
+          </TouchableOpacity>
+        </View>
+      </FormSheet>
+
+      <FormSheet visible={resolveModalOpen} onClose={() => setResolveModalOpen(false)}>
+        <Text style={styles.modalTitle}>
+          {resolveStatus === "CONFIRMED" ? "It is settled" : "It is not settled"}
+        </Text>
+        <Text style={styles.modalHint}>
+          {resolveStatus === "CONFIRMED"
+            ? "Add anything officers should know. You can leave this empty."
+            : "Tell officers what is still going on."}
+        </Text>
+        <TextInput
+          style={styles.input}
+          multiline
+          placeholder="Add your notes…"
+          value={commentDraft}
+          onChangeText={setCommentDraft}
+          maxLength={2000}
+        />
+        <View style={styles.modalActions}>
+          <TouchableOpacity
+            style={[styles.btn, styles.btnOutline, { flex: 1 }]}
+            onPress={() => setResolveModalOpen(false)}
+            disabled={isResolving}
+          >
+            <Text style={styles.btnOutlineText}>Go Back</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={[styles.btn, resolveStatus === "CONFIRMED" ? styles.btnPrimary : { backgroundColor: ui.sos }, { flex: 1 }]}
+            onPress={onResolve}
+            disabled={isResolving}
+          >
+            {isResolving ? (
+              <CrimeBookLoader size="small" barColor={ui.onFill} ballColor={ui.onFillSoft} />
+            ) : (
+              <Text style={styles.btnPrimaryText}>
+                {resolveStatus === "CONFIRMED" ? "Confirm Solved" : "Send Dispute"}
+              </Text>
+            )}
+          </TouchableOpacity>
+        </View>
+      </FormSheet>
+    </>
   );
 }
 
@@ -483,8 +478,6 @@ const useStyles = themed((ui) => ({
   confBadge: { fontSize: 16, color: ui.text },
   confComment: { fontSize: 16, color: ui.textSecondary, marginTop: 6 },
   confTime: { fontSize: 15, color: ui.textSecondary, marginTop: 4 },
-  modalBackdrop: { flex: 1, backgroundColor: "rgba(4,24,47,0.6)", justifyContent: "flex-end" },
-  modalCard: { backgroundColor: ui.bg, padding: 24, paddingBottom: 36 },
   modalTitle: { fontSize: 24, lineHeight: 30, fontWeight: "700", color: ui.text },
   modalHint: { fontSize: 16, lineHeight: 23, color: ui.textSecondary, marginTop: 6 },
   input: { marginTop: 14, minHeight: 100, backgroundColor: ui.surfaceFaint, borderBottomWidth: 2, borderBottomColor: ui.borderStrong, padding: 14, fontSize: 17, textAlignVertical: "top" },

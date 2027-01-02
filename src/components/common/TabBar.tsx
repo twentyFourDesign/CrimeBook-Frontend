@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { router, type Href } from "expo-router";
 import { Icon, type IconName } from "./Icon";
+import { useKeyboardOpen } from "./KeyboardArea";
 import { Text } from "./Text";
 import { useTheme } from "../../theme/ThemeContext";
 
@@ -11,6 +12,8 @@ export type Tab = { label: string; icon: IconName; href: Href; active: boolean }
 export function TabBar({ tabs }: { tabs: Tab[] }) {
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
+  // Leaves the room above the keyboard to the field being typed in.
+  if (useKeyboardOpen()) return null;
   return (
     <View style={[styles.bar, { backgroundColor: colors.surfaceFaint, paddingBottom: Math.max(insets.bottom, 6) }]}>
       {tabs.map((t) => {
