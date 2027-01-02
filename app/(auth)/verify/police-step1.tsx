@@ -1,9 +1,10 @@
-import { View, TouchableOpacity, ScrollView, Alert } from "react-native";
+import { TouchableOpacity, ScrollView, Alert } from "react-native";
 import { ScreenTitle } from "../../../src/components/common/ScreenTitle";
 import { Slab } from "../../../src/components/common/Slab";
 import { Text, TextInput } from "../../../src/components/common/Text";
 import { CrimeBookLoader } from "../../../src/components/common/CrimeBookLoader";
 import { useRouter } from "expo-router";
+import { SafeScreen } from "../../../src/components/common/SafeScreen";
 import { StatusBar } from "expo-status-bar";
 import * as ImagePicker from "expo-image-picker";
 import { useState } from "react";
@@ -81,7 +82,7 @@ export default function PoliceStep1() {
   };
 
   return (
-    <View style={styles.wrapper}>
+    <SafeScreen>
       <StatusBar style="auto" />
       <ScrollView contentContainerStyle={styles.container} showsVerticalScrollIndicator={false}>
         <ScreenTitle title="Join as an officer" subtitle="An administrator checks your application before you can use the officer side of the app." back />
@@ -122,13 +123,12 @@ export default function PoliceStep1() {
 
         <Slab label="Send application" trailing="arrow-forward" onPress={onSubmit} busy={submitting} style={{ marginTop: 28 }} />
       </ScrollView>
-    </View>
+    </SafeScreen>
   );
 }
 
 const useStyles = themed((ui) => ({
-  wrapper: { flex: 1, backgroundColor: ui.bg },
-  container: { paddingHorizontal: 20, paddingTop: 56, paddingBottom: 40 },
+  container: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 24 },
   label: { fontSize: 16, fontWeight: "600", color: ui.text, marginBottom: 6 },
   input: { backgroundColor: ui.surfaceFaint, borderBottomWidth: 2, borderBottomColor: ui.borderStrong, paddingHorizontal: 14, paddingVertical: 14, minHeight: 52, fontSize: 17, color: ui.text, marginBottom: 16 },
   uploadBtn: { backgroundColor: ui.accentSoft, paddingHorizontal: 18, minHeight: 60, justifyContent: "center" },

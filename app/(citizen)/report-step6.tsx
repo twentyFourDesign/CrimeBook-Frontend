@@ -1,5 +1,4 @@
-import { ScrollView, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { ScrollView } from "react-native";
 import { ProgressLine } from "../../src/components/common/Line";
 import { Fact } from "../../src/components/common/ProfileParts";
 import { Slab } from "../../src/components/common/Slab";
@@ -8,6 +7,7 @@ import { ForensicBreakdown } from "../../src/components/report/ForensicBreakdown
 import { dateTime } from "../../src/constants/labels";
 import { useRouter } from "expo-router";
 import { useState } from "react";
+import { SafeScreen } from "../../src/components/common/SafeScreen";
 import { StatusBar } from "expo-status-bar";
 import * as Location from "expo-location";
 import { useReportDraft } from "../../src/report/ReportDraftContext";
@@ -23,7 +23,6 @@ import {
   computeAuthenticityScore,
   type AuthenticityAnalysis } from "../../src/report/authenticityEngine";
 import { themed } from "../../src/theme/themed";
-import { useTheme } from "../../src/theme/ThemeContext";
 
 const ANALYSIS_STEPS = [
   "Photos and files",
@@ -37,9 +36,7 @@ const STEP_TIMINGS = [0, 700, 1400, 2100, 2800, 3600];
 
 export default function ReportStep6() {
   const styles = useStyles();
-  const { colors: ui } = useTheme();
   const router = useRouter();
-  const insets = useSafeAreaInsets();
   const layout = useReportScreenLayout();
   const { draft, resetDraft } = useReportDraft();
   const { user } = useAuth();
@@ -149,9 +146,9 @@ export default function ReportStep6() {
 
   if (analyzing) {
     return (
-      <View style={{ flex: 1, backgroundColor: ui.bg }}>
+      <SafeScreen hasFooter>
         <StatusBar style="auto" />
-        <ScrollView contentContainerStyle={[layout.scrollContentStyle, { paddingTop: insets.top + 40 }]}>
+        <ScrollView contentContainerStyle={[layout.scrollContentStyle, { paddingTop: 40 }]}>
           {showingResult ? (
             <>
               <Heading size={36}>Ready to send</Heading>
@@ -174,7 +171,7 @@ export default function ReportStep6() {
             <Slab label="Send report" trailing="arrow-forward" onPress={finalizeSubmission} busy={submitting} />
           </ReportFooter>
         ) : null}
-      </View>
+      </SafeScreen>
     );
   }
 
@@ -189,7 +186,7 @@ export default function ReportStep6() {
   ];
 
   return (
-    <View style={{ flex: 1, backgroundColor: ui.bg }}>
+    <SafeScreen hasFooter>
       <StatusBar style="auto" />
       <ScrollView contentContainerStyle={layout.scrollContentStyle} showsVerticalScrollIndicator={false}>
         <ReportScreenHeader step={6} title="Check your report" />
@@ -202,7 +199,7 @@ export default function ReportStep6() {
       <ReportFooter>
         <Slab label="Check and send" trailing="arrow-forward" onPress={onSubmit} busy={submitting} />
       </ReportFooter>
-    </View>
+    </SafeScreen>
   );
 }
 

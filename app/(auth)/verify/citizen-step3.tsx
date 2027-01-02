@@ -1,9 +1,10 @@
-import { View, ScrollView, Alert } from "react-native";
+import { ScrollView, Alert } from "react-native";
 import { Slab } from "../../../src/components/common/Slab";
 import { ReportProgress } from "../../../src/report/ReportProgress";
 import { ReportScreenHeader } from "../../../src/components/report/ReportScreenHeader";
 import { Text } from "../../../src/components/common/Text";
 import { useRouter } from "expo-router";
+import { SafeScreen } from "../../../src/components/common/SafeScreen";
 import { StatusBar } from "expo-status-bar";
 import { useVerificationDraft } from "../../../src/verification/VerificationDraftContext";
 import { useAuth } from "../../../src/auth/AuthContext";
@@ -35,7 +36,7 @@ export default function CitizenStep3() {
   };
 
   return (
-    <View style={styles.wrapper}>
+    <SafeScreen>
       <StatusBar style="auto" />
       <ScrollView contentContainerStyle={styles.container} showsVerticalScrollIndicator={false}>
         <ReportScreenHeader step={3} totalSteps={3} title="Verify who you are" />
@@ -55,13 +56,12 @@ export default function CitizenStep3() {
 
         <Slab label="Send for review" trailing="arrow-forward" onPress={onSubmit} busy={submitting} />
       </ScrollView>
-    </View>
+    </SafeScreen>
   );
 }
 
 const useStyles = themed((ui) => ({
-  wrapper: { flex: 1, backgroundColor: ui.bg },
-  container: { paddingHorizontal: 20, paddingTop: 52, paddingBottom: 40 },
+  container: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 24 },
   sectionTitle: { fontSize: 24, lineHeight: 30, fontWeight: "700", color: ui.text, marginTop: 20, marginBottom: 6 },
   sectionDesc: { fontSize: 16, color: ui.textSecondary, lineHeight: 24, marginBottom: 18 },
   summaryLine: { fontSize: 18, lineHeight: 26, fontWeight: "600", color: ui.text, marginBottom: 16 },

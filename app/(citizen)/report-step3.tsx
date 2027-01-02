@@ -5,6 +5,7 @@ import { CrimeBookLoader } from "../../src/components/common/CrimeBookLoader";
 import { useRouter } from "expo-router";
 import { useRef, useState } from "react";
 import { MAP_DARK, MAP_LIGHT } from "../../src/theme/mapStyle";
+import { SafeScreen } from "../../src/components/common/SafeScreen";
 import { StatusBar } from "expo-status-bar";
 import { Icon } from "../../src/components/common/Icon";
 import * as Location from "expo-location";
@@ -56,7 +57,7 @@ export default function ReportStep3() {
   };
 
   return (
-    <View style={styles.wrapper}>
+    <SafeScreen hasFooter>
       <StatusBar style="auto" />
       <ScrollView
         contentContainerStyle={layout.scrollContentStyle}
@@ -180,12 +181,11 @@ export default function ReportStep3() {
           </View>
         )}
       </ReportFooter>
-    </View>
+    </SafeScreen>
   );
 }
 
 const useStyles = themed((ui) => ({
-  wrapper: { flex: 1, backgroundColor: ui.bg },
   fieldLabel: { fontSize: 17, fontWeight: "700", color: ui.text, marginBottom: 8 },
   input: { backgroundColor: ui.surfaceFaint, borderBottomWidth: 2, borderBottomColor: ui.borderStrong, paddingHorizontal: 14, paddingVertical: 14, minHeight: 52, fontSize: 17, color: ui.text, marginBottom: 16 },
   mapBox: { height: 300, marginHorizontal: -20, marginBottom: 12, backgroundColor: ui.surfaceFaint },
