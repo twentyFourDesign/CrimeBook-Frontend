@@ -40,7 +40,7 @@ export function Slab({ label, icon, tone = "navy", tall, trailing, busy, disable
       ]}
     >
       {busy ? (
-        <View style={styles.busy}>
+        <View style={[styles.busy, !tall && styles.busyBar]}>
           <CrimeBookLoader size="small" barColor={fg} ballColor={colors.onFillSoft} />
         </View>
       ) : (
@@ -60,5 +60,7 @@ const styles = StyleSheet.create({
   bar: { minHeight: 60, paddingHorizontal: 20, paddingVertical: 12, flexDirection: "row", alignItems: "center", gap: 12 },
   label: { flex: 1 },
   tall: { padding: 18, justifyContent: "space-between", alignItems: "flex-start", minHeight: 120 },
+  // The loader's own box is 100 tall; the bars sit just below its middle.
+  busyBar: { height: 36, transform: [{ translateY: -7 }] },
   busy: { flex: 1, alignSelf: "center", alignItems: "center", justifyContent: "center" },
 });
