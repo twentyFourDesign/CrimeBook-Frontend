@@ -84,7 +84,7 @@ export default function PoliceStep1() {
   return (
     <SafeScreen>
       <StatusBar style="auto" />
-      <ScrollView contentContainerStyle={styles.container} showsVerticalScrollIndicator={false}>
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.container} showsVerticalScrollIndicator={false}>
         <ScreenTitle title="Join as an officer" subtitle="An administrator checks your application before you can use the officer side of the app." back />
 
         <Text style={styles.label}>Badge number</Text>

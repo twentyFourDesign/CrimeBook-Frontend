@@ -2,6 +2,7 @@ import { Slot } from "expo-router";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { LogBox } from "react-native";
 import { useAppFonts } from "../src/theme/fonts";
+import { KeyboardArea } from "../src/components/common/KeyboardArea";
 import { FontsReady } from "../src/components/common/Text";
 import { AuthProvider } from "../src/auth/AuthContext";
 import { AppDataCacheProvider } from "../src/cache/AppDataCacheContext";
@@ -39,7 +40,9 @@ export default function RootLayout() {
           <AppDataCacheProvider>
             <VerificationDraftProvider>
               <ReportDraftProvider>
-                <Slot />
+                <KeyboardArea>
+                  <Slot />
+                </KeyboardArea>
               </ReportDraftProvider>
             </VerificationDraftProvider>
           </AppDataCacheProvider>

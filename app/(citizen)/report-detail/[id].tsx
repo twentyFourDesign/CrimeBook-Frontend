@@ -480,7 +480,7 @@ export default function ReportDetailScreen() {
 
   return (
     <CitizenShell>
-      <ScrollView
+      <ScrollView keyboardShouldPersistTaps="handled"
         contentContainerStyle={styles.container}
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => load("refresh")} />}

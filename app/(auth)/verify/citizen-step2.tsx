@@ -27,7 +27,7 @@ export default function CitizenStep2() {
   return (
     <SafeScreen>
       <StatusBar style="auto" />
-      <ScrollView contentContainerStyle={styles.container} showsVerticalScrollIndicator={false}>
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.container} showsVerticalScrollIndicator={false}>
         <ReportScreenHeader step={2} totalSteps={3} title="Verify who you are" />
         <ReportProgress currentStep={2} totalSteps={3} />
 
