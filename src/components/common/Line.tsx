@@ -1,5 +1,5 @@
 import React from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Image, Pressable, StyleSheet, View, type ImageSourcePropType } from "react-native";
 import { Icon, type IconName } from "./Icon";
 import { Text } from "./Text";
 import { useTheme } from "../../theme/ThemeContext";
@@ -92,12 +92,14 @@ type StopProps = {
   noteColor?: string;
   aside?: string;
   last?: boolean;
+  /** Small picture on the right, with the aside below it */
+  picture?: ImageSourcePropType;
   onPress?: () => void;
   children?: React.ReactNode;
 };
 
 /** One incident on a list, joined to the next by the line. */
-export function LineStop({ icon, title, place, note, noteColor, aside, last, onPress, children }: StopProps) {
+export function LineStop({ icon, title, place, note, noteColor, aside, last, picture, onPress, children }: StopProps) {
   const { colors } = useTheme();
   return (
     <Pressable
@@ -113,12 +115,18 @@ export function LineStop({ icon, title, place, note, noteColor, aside, last, onP
       <View style={styles.stopBody}>
         <View style={styles.stopTop}>
           <Text style={styles.stopTitle} numberOfLines={2}>{title}</Text>
-          {aside ? <Text style={[styles.aside, { color: colors.textSecondary }]}>{aside}</Text> : null}
+          {aside && !picture ? <Text style={[styles.aside, { color: colors.textSecondary }]}>{aside}</Text> : null}
         </View>
         <Text style={{ fontSize: 15, lineHeight: 21, color: colors.textSecondary }} numberOfLines={1}>{place}</Text>
         {note ? <Text style={{ fontSize: 15, lineHeight: 21, fontWeight: "500", color: noteColor ?? colors.text }}>{note}</Text> : null}
         {children}
       </View>
+      {picture ? (
+        <View style={styles.pictureCol}>
+          <Image source={picture} style={styles.picture} resizeMode="cover" accessible={false} />
+          {aside ? <Text style={[styles.aside, { color: colors.textSecondary }]}>{aside}</Text> : null}
+        </View>
+      ) : null}
     </Pressable>
   );
 }
@@ -134,5 +142,7 @@ const styles = StyleSheet.create({
   stopBody: { flex: 1, paddingBottom: 18 },
   stopTop: { flexDirection: "row", alignItems: "flex-start", gap: 10 },
   stopTitle: { flex: 1, fontSize: 18, lineHeight: 24, fontWeight: "700" },
+  pictureCol: { alignItems: "flex-end", gap: 2, paddingBottom: 18 },
+  picture: { width: 88, height: 66 },
   aside: { fontSize: 15, lineHeight: 24 },
 });

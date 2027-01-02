@@ -13,7 +13,7 @@ import {
   formatDate,
   sentence,
 } from "../../../src/components/community/archive-helpers";
-import { SourceImage } from "../../../src/components/community/SourceImage";
+import { picturedSource, ReportPlaceholder, SourceImage } from "../../../src/components/community/SourceImage";
 import { themed } from "../../../src/theme/themed";
 import { useTheme } from "../../../src/theme/ThemeContext";
 
@@ -48,6 +48,7 @@ export default function ArchiveReportScreen() {
     load();
   }, [load]);
 
+  const pictured = report ? picturedSource(report) : undefined;
   const figures = report ? archiveFigures(report) : [];
 
   return (
@@ -67,9 +68,7 @@ export default function ArchiveReportScreen() {
           <>
             <Text style={styles.credit}>Archive report</Text>
             <Text style={styles.title}>{report.title}</Text>
-            {report.sources.map((s) => (
-              <SourceImage key={s.url} source={s} />
-            ))}
+            {pictured ? <SourceImage source={pictured} /> : <ReportPlaceholder />}
             <Text style={styles.body}>{report.summary}</Text>
             {report.reviewStatus === "UNREVIEWED" && (
               <Text style={styles.warning}>Not yet checked by a person against its source.</Text>
