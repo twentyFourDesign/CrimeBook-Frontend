@@ -8,7 +8,7 @@
       "developmentClient": true,
       "distribution": "internal",
       "env": {
-        "EXPO_PUBLIC_API_BASE_URL": "https://crimebook.vercel.app"
+        "EXPO_PUBLIC_API_BASE_URL": "https://crimebook.24group.com.ng"
       }
     },
     "preview": {
@@ -17,12 +17,12 @@
         "buildType": "apk"
       },
       "env": {
-        "EXPO_PUBLIC_API_BASE_URL": "https://crimebook.vercel.app"
+        "EXPO_PUBLIC_API_BASE_URL": "https://crimebook.24group.com.ng"
       }
     },
     "production": {
       "env": {
-        "EXPO_PUBLIC_API_BASE_URL": "https://crimebook.vercel.app"
+        "EXPO_PUBLIC_API_BASE_URL": "https://crimebook.24group.com.ng"
       }
     }
   },

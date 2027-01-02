@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "CrimeBook",
-    "slug": "crime-reporting",
+    "slug": "crimebook",
     "scheme": "crime-reporting",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -83,7 +83,7 @@
     ],
     "extra": {
       "eas": {
-        "projectId": "db96c2b3-4e0e-4e3b-b80f-31dacf1b8cd9"
+        "projectId": "95476a1a-08b7-4970-9446-aa0ed4cc83f0"
       }
     }
   }
