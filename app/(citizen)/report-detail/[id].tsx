@@ -40,6 +40,7 @@ import { themed } from "../../../src/theme/themed";
 import { useTheme } from "../../../src/theme/ThemeContext";
 import { MAP_DARK, MAP_LIGHT } from "../../../src/theme/mapStyle";
 import { ProgressLine, reportStages } from "../../../src/components/common/Line";
+import { ReportPlaceholder } from "../../../src/components/community/SourceImage";
 import { ScreenTitle } from "../../../src/components/common/ScreenTitle";
 import { Slab } from "../../../src/components/common/Slab";
 import { crimeLabel, dateTime, sentenceCase, shortDate, statusLabel } from "../../../src/constants/labels";
@@ -505,6 +506,11 @@ export default function ReportDetailScreen() {
 
         {report && (
           <>
+            {report.media.some((m) => m.mediaType === "PHOTO" || isLikelyImage(m.fileUrl)) ? null : (
+              <View style={{ marginBottom: 20 }}>
+                <ReportPlaceholder />
+              </View>
+            )}
             <ProgressLine stages={reportStages(report)} />
             <View style={{ marginTop: 8, marginBottom: 24 }}>
               <Row label="Case number" value={report.caseNumber ?? "No case opened yet"} />

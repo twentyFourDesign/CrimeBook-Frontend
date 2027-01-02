@@ -5,6 +5,7 @@ import { crimeIcon } from "../../constants/crimeIcons";
 import { useRouter } from "expo-router";
 import type { FeedReportItem, VoteType } from "../../auth/types";
 import { getCategoryLabel, getConfirmations } from "./feed-helpers";
+import { PLACEHOLDER_SMALL } from "./SourceImage";
 import { LineStop } from "../common/Line";
 import { ListState } from "../common/ScreenTitle";
 import { useTheme } from "../../theme/ThemeContext";
@@ -43,6 +44,7 @@ export function IncidentFeedList({
           note={showVerifiedBadge || r.isPoliceVerified ? "Verified by police" : getConfirmations(r)}
           noteColor={showVerifiedBadge || r.isPoliceVerified ? colors.success : undefined}
           aside={new Date(r.createdAt).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}
+          picture={PLACEHOLDER_SMALL}
           last={i === reports.length - 1}
           onPress={() => router.push(`/(citizen)/community-report/${r.id}`)}
         >

@@ -30,7 +30,7 @@ function ArchiveCard({ item }: { item: ArchiveIncident }) {
             {formatDate(item)}, {item.state}
           </Text>
         </View>
-        {pictured ? <SourceThumb source={pictured} /> : null}
+        <SourceThumb source={pictured} />
       </View>
       <Text style={styles.body}>{item.summary}</Text>
       <Text style={styles.meta}>
