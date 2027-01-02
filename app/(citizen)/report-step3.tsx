@@ -3,13 +3,14 @@ import { Slab } from "../../src/components/common/Slab";
 import { Text, TextInput } from "../../src/components/common/Text";
 import { CrimeBookLoader } from "../../src/components/common/CrimeBookLoader";
 import { useRouter } from "expo-router";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { MAP_DARK, MAP_LIGHT } from "../../src/theme/mapStyle";
 import { StatusBar } from "expo-status-bar";
 import { Icon } from "../../src/components/common/Icon";
 import * as Location from "expo-location";
 import MapView, { PROVIDER_GOOGLE, Region } from "react-native-maps";
 import { useReportDraft } from "../../src/report/ReportDraftContext";
+import { addressAt, coordsOf } from "../../src/report/geocode";
 import { ReportProgress } from "../../src/report/ReportProgress";
 import { ReportScreenHeader } from "../../src/components/report/ReportScreenHeader";
 import { ReportContinueButton } from "../../src/components/report/ReportContinueButton";
@@ -32,30 +33,26 @@ export default function ReportStep3() {
   const [gpsLng, setGpsLng] = useState<number | null>(draft.longitude);
 
   const [region, setRegion] = useState<Region>({
-    latitude: draft.latitude || 3.3792, // Default to a center point or Lagos
-    longitude: draft.longitude || 6.5244,
+    latitude: draft.latitude || 6.5244, // Default to Lagos
+    longitude: draft.longitude || 3.3792,
     latitudeDelta: 0.005,
     longitudeDelta: 0.005 });
 
-  const reverseGeocode = async (lat: number, lng: number) => {
-    const apiKey = process.env.EXPO_PUBLIC_GOOGLE_MAPS_API_KEY;
-    if (!apiKey) return;
-    try {
-      const res = await fetch(
-        `https://maps.googleapis.com/maps/api/geocode/json?latlng=${lat},${lng}&key=${apiKey}`
-      );
-      const data = (await res.json()) as {
-        status?: string;
-        results?: Array<{ formatted_address?: string }>;
-      };
-      if (data.status === "OK" && data.results && data.results[0]?.formatted_address) {
-        const addr = data.results[0].formatted_address;
-        setLocation(addr);
-        updateDraft({ locationText: addr, latitude: lat, longitude: lng });
-      }
-    } catch {
-      // ignore
-    }
+  // True when the address was typed after the pin was last placed.
+  const typedSincePin = useRef(false);
+  const pinMoves = useRef(0);
+
+  const placePin = async (lat: number, lng: number) => {
+    const move = ++pinMoves.current;
+    typedSincePin.current = false;
+    setGpsLat(lat);
+    setGpsLng(lng);
+    updateDraft({ latitude: lat, longitude: lng });
+    const address = await addressAt({ latitude: lat, longitude: lng });
+    // Skip if the pin moved again or the person started typing meanwhile.
+    if (!address || move !== pinMoves.current || typedSincePin.current) return;
+    setLocation(address);
+    updateDraft({ locationText: address });
   };
 
   return (
@@ -76,7 +73,10 @@ export default function ReportStep3() {
           placeholder="Allen Avenue, Ikeja"
           placeholderTextColor={ui.textTertiary}
           value={location}
-          onChangeText={setLocation}
+          onChangeText={(text) => {
+            typedSincePin.current = true;
+            setLocation(text);
+          }}
         />
 
         {error ? <Text style={styles.errorText}>{error}</Text> : null}
@@ -103,38 +103,12 @@ export default function ReportStep3() {
               const lat = pos.coords.latitude;
               const lng = pos.coords.longitude;
 
-              let displayText = location.trim();
-              const apiKey = process.env.EXPO_PUBLIC_GOOGLE_MAPS_API_KEY;
-              if (!displayText && apiKey) {
-                try {
-                  const res = await fetch(
-                    `https://maps.googleapis.com/maps/api/geocode/json?latlng=${lat},${lng}&key=${apiKey}`
-                  );
-                  const data = (await res.json()) as {
-                    status?: string;
-                    results?: Array<{ formatted_address?: string }>;
-                  };
-                  if (data.status === "OK" && data.results && data.results[0]?.formatted_address) {
-                    displayText = data.results[0].formatted_address;
-                    setLocation(displayText);
-                  }
-                } catch {
-                  // ignore reverse geocode error, still use lat/lng
-                }
-              }
-
-              updateDraft({
-                locationText: displayText || draft.locationText,
-                latitude: lat,
-                longitude: lng });
-              setGpsLat(lat);
-              setGpsLng(lng);
               setRegion({
                 latitude: lat,
                 longitude: lng,
                 latitudeDelta: 0.005,
                 longitudeDelta: 0.005 });
-              reverseGeocode(lat, lng);
+              await placePin(lat, lng);
             } catch {
               setError("Could not fetch your current location. Try again or type it manually.");
             } finally {
@@ -149,11 +123,11 @@ export default function ReportStep3() {
             provider={PROVIDER_GOOGLE}
             style={styles.map}
             region={region}
-            onRegionChangeComplete={(newRegion) => {
+            onRegionChangeComplete={(newRegion, details) => {
+              // The map also reports its own first load and animations.
+              if (details?.isGesture === false) return;
               setRegion(newRegion);
-              setGpsLat(newRegion.latitude);
-              setGpsLng(newRegion.longitude);
-              reverseGeocode(newRegion.latitude, newRegion.longitude);
+              placePin(newRegion.latitude, newRegion.longitude);
             }}
           />
           <View style={styles.mapPinContainer} pointerEvents="none">
@@ -177,34 +151,22 @@ export default function ReportStep3() {
             setError(null);
             setResolving(true);
             try {
-              const apiKey = process.env.EXPO_PUBLIC_GOOGLE_MAPS_API_KEY;
-              let lat: number | null = draft.latitude;
-              let lng: number | null = draft.longitude;
+              const hasPin = gpsLat != null && gpsLng != null;
+              let lat = gpsLat;
+              let lng = gpsLng;
 
-              if (apiKey) {
-                const encoded = encodeURIComponent(text);
-                const res = await fetch(
-                  `https://maps.googleapis.com/maps/api/geocode/json?address=${encoded}&key=${apiKey}`
-                );
-                const data = (await res.json()) as { status?: string; results?: Array<{ geometry?: { location?: { lat: number; lng: number } } }> };
-                if (data.status === "OK" && data.results && data.results[0]?.geometry?.location) {
-                  lat = data.results[0].geometry.location.lat;
-                  lng = data.results[0].geometry.location.lng;
-                } else if (!draft.latitude || !draft.longitude) {
-                  setError("Couldn't auto-detect coordinates from this address. You can still continue.");
+              if (!hasPin || typedSincePin.current) {
+                const found = await coordsOf(text);
+                if (found) {
+                  lat = found.latitude;
+                  lng = found.longitude;
                 }
               }
 
               updateDraft({
                 locationText: text,
-                latitude: lat ?? null,
-                longitude: lng ?? null });
-              router.push("/(citizen)/report-step4");
-            } catch {
-              if (!draft.latitude || !draft.longitude) {
-                setError("Location lookup failed. You can still continue.");
-              }
-              updateDraft({ locationText: text });
+                latitude: lat,
+                longitude: lng });
               router.push("/(citizen)/report-step4");
             } finally {
               setResolving(false);
