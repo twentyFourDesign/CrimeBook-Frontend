@@ -989,3 +989,17 @@ export function submitReportComment(reportId: string, content: string) {
     }
   );
 }
+
+export type AssistantMessage = { role: "user" | "assistant"; content: string };
+
+export function fetchAssistantStatus() {
+  return requestAuthenticated<{ available: boolean }>("/api/citizen/assistant", { method: "GET" });
+}
+
+/** The server keeps none of this, so the app sends the recent conversation each time. */
+export function askAssistant(messages: AssistantMessage[], location: { latitude: number; longitude: number } | null) {
+  return requestAuthenticated<{ reply: string; emergency: boolean }>("/api/citizen/assistant", {
+    method: "POST",
+    body: JSON.stringify({ messages, location }),
+  });
+}

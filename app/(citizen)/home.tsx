@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { RefreshControl, ScrollView, StyleSheet, TouchableOpacity, View, useWindowDimensions } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { useRouter } from "expo-router";
@@ -10,7 +11,7 @@ import { Skeleton } from "../../src/components/common/Skeleton";
 import { Heading, Text } from "../../src/components/common/Text";
 import { Wordmark } from "../../src/components/common/Wordmark";
 import { useAuth } from "../../src/auth/AuthContext";
-import { fetchMyReports } from "../../src/auth/api";
+import { fetchAssistantStatus, fetchMyReports } from "../../src/auth/api";
 import { useAppDataCache } from "../../src/cache/AppDataCacheContext";
 import { crimeLabel } from "../../src/constants/labels";
 import { useCachedData } from "../../src/hooks/useCachedData";
@@ -41,6 +42,14 @@ function Home() {
   const reports = data ?? [];
   const latest = reports[0];
 
+  // Hidden until the assistant is switched on for the live site.
+  const [assistant, setAssistant] = useState(false);
+  useEffect(() => {
+    fetchAssistantStatus()
+      .then((r) => setAssistant(r.available))
+      .catch(() => null);
+  }, []);
+
   return (
     <CitizenShell bleed>
       <StatusBar style={isDark ? "light" : "dark"} />
@@ -65,6 +74,15 @@ function Home() {
         />
         <Slab tall label="SOS" icon="siren" tone="sos" style={styles.sos} onPress={() => router.push("/(citizen)/sos")} />
       </View>
+      {assistant ? (
+        <Slab
+          tone="quiet"
+          icon="chatbubbles"
+          label="Ask about safety"
+          trailing="arrow-forward"
+          onPress={() => router.push("/(citizen)/assistant")}
+        />
+      ) : null}
 
       <ScrollView
         contentContainerStyle={styles.content}
