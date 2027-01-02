@@ -426,7 +426,15 @@ export type ArchiveIncident = {
   note: string | null;
   reviewStatus: "UNREVIEWED" | "CONFIRMED";
   compiledOn: string;
-  sources: { url: string; publisher: string; title: string | null; publishedOn: string | null }[];
+  sources: ArchiveSource[];
+};
+
+export type ArchiveSource = {
+  url: string;
+  publisher: string;
+  title: string | null;
+  publishedOn: string | null;
+  image?: { url: string; credit: string | null; alt: string | null; illustrative: boolean } | null;
 };
 
 export function fetchArchive(page: number, area?: { state?: string; lga?: string }) {

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
+import { ArchivePreview } from "../../src/components/community/ArchivePreview";
 import { LinkRow } from "../../src/components/common/LinkRow";
 import { ScreenTitle } from "../../src/components/common/ScreenTitle";
 import { Slab } from "../../src/components/common/Slab";
@@ -100,6 +101,7 @@ export default function CommunityHub() {
               onPress={() => router.push("/research-pilot")}
             />
           ) : null}
+          <ArchivePreview />
         </View>
       </ScrollView>
     </CitizenShell>

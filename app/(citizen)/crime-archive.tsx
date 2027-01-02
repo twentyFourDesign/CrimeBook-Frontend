@@ -6,6 +6,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { fetchArchive, type ArchiveIncident } from "../../src/auth/api";
 import { CitizenShell } from "../../src/components/citizen/CitizenShell";
 import { formatDate } from "../../src/components/community/archive-helpers";
+import { picturedSource, SourceThumb } from "../../src/components/community/SourceImage";
 import { ScreenTitle } from "../../src/components/common/ScreenTitle";
 import { themed } from "../../src/theme/themed";
 import { useTheme } from "../../src/theme/ThemeContext";
@@ -13,6 +14,7 @@ import { useTheme } from "../../src/theme/ThemeContext";
 function ArchiveCard({ item }: { item: ArchiveIncident }) {
   const styles = useStyles();
   const router = useRouter();
+  const pictured = picturedSource(item);
   return (
     <TouchableOpacity
       style={styles.card}
@@ -20,11 +22,16 @@ function ArchiveCard({ item }: { item: ArchiveIncident }) {
       accessibilityRole="button"
       onPress={() => router.push(`/(citizen)/archive-report/${item.id}`)}
     >
-      <Text style={styles.credit}>{item.reportedBy}</Text>
-      <Text style={styles.cardTitle}>{item.title}</Text>
-      <Text style={styles.meta}>
-        {formatDate(item)}, {item.state}
-      </Text>
+      <View style={styles.top}>
+        <View style={styles.topText}>
+          <Text style={styles.credit}>{item.reportedBy}</Text>
+          <Text style={styles.cardTitle}>{item.title}</Text>
+          <Text style={styles.meta}>
+            {formatDate(item)}, {item.state}
+          </Text>
+        </View>
+        {pictured ? <SourceThumb source={pictured} /> : null}
+      </View>
       <Text style={styles.body}>{item.summary}</Text>
       <Text style={styles.meta}>
         {[
@@ -126,6 +133,8 @@ const useStyles = themed((ui) => ({
   notice: { backgroundColor: ui.accentSoft, marginHorizontal: -20, paddingHorizontal: 20, paddingVertical: 14, marginBottom: 8 },
   noticeText: { fontSize: 16, color: ui.text, lineHeight: 23 },
   card: { borderBottomWidth: 1, borderBottomColor: ui.border, paddingVertical: 20, gap: 4 },
+  top: { flexDirection: "row", gap: 14 },
+  topText: { flex: 1, gap: 4 },
   credit: { fontSize: 15, fontWeight: "700", color: ui.accent },
   cardTitle: { fontSize: 24, lineHeight: 30, fontWeight: "700", color: ui.text },
   body: { fontSize: 17, color: ui.text, lineHeight: 26 },
